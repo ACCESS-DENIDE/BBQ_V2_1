@@ -8,12 +8,12 @@ Multiplayer top-down shooter. With abilities and items like risk of rain. And mo
 
 Can process mod types like:
 
-[] Ability
-[] Wall
-[] Floor
-[] Weapon
-[] Special weapon
-[] Prop
+- [ ] Ability
+- [ ] Wall
+- [ ] Floor
+- [ ] Weapon
+- [ ] Special weapon
+- [ ] Prop
 
 WIKI/Documentation will be availible...
 Some day...
