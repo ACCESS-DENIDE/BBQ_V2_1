@@ -455,3 +455,5 @@ func GetConnectedPeers()->Array:
 	return []
 	
 
+func QuickLobby():
+	pass
