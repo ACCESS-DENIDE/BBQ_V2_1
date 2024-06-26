@@ -1,0 +1,457 @@
+extends Node
+
+
+## Класс, ответственный за все сетевые взаимодействия, если у функции нет описания, значит вам НЕ НУЖНО её вызывать
+
+## True когда подключенк серверу, или сам сервер, иначе False
+var is_online:bool=false
+## True когда пир является сервером
+var is_server:bool=false
+## Содержит уникальный сетевой идентификатор своего пира
+var net_id:int=0
+## Список возможных режимов
+enum MULTIPLAYER_MODE {Steamworks=0, LAN=1}
+## Содержит текущий сетевой режим: 0-Steam, 1-LAN
+var cur_mode:MULTIPLAYER_MODE=MULTIPLAYER_MODE.Steamworks
+
+#syncer variabels
+## Список некритичных переменных для автоматической синхронизации
+var unrel_list:Array
+## Список критичных переменных для автоматической синхронизации
+var rel_list:Array
+## Список переменных для синхронизаци при изменении
+var on_change_list:Dictionary
+## Упакованные данные некритичных переменных для автоматической синхронизации
+var unrel_sheet:Dictionary
+## Упакованные данные критичных переменных для автоматической синхронизации
+var rel_sheet:Dictionary
+## Таймер синхронизации
+var timer:Timer
+## Промежуток синхронизации
+var sync_clock:float=0.05
+## Переменные, синхронизация которых не принимается
+var blocked_sync:Array
+## Направление синхронизации
+enum REPLICATION_MODE {FromServer=0, FromOwner=1}
+
+## Сигнал, вызываемый на сервере при подключении нового пира
+signal peer_connected(int)
+## Сигнал, вызываемый на сервере при отключении
+signal peer_disconnected(int)
+## Сигнал, вызываемый на сервере при создании сервера
+signal server_created(int)
+## Сигнал, вызываемый на сервере при закрытии сервера
+signal server_closed()
+## Сигнал, вызываемый на сервере при закрытии
+signal connected_to_server(int)
+## Сигнал, вызываемый на клиенте при подключении к серверу
+signal disconnected_from_server()
+## Сигнал, вызываемый на клиенте при отключении от сервера
+signal connection_failed()
+## Сигнал, вызываемый на клиенте при ошибке подключения
+
+func _ready():
+	timer=Timer.new()
+	add_child(timer)
+	timer.timeout.connect(SendSync)
+	
+
+func Initialize():
+	var dict={}
+	SteamNet.Initiate(dict, int(GlobalData.Core["AppID"]))
+	LANnet.Initiate()
+
+func _process(_delta):
+	
+	if(!is_online):
+		return
+	
+	
+	LoadUnrel()
+	LoadRel()
+	LoadOnChange()
+	
+	
+
+func StartDataSync():
+	timer.start(sync_clock)
+	pass
+
+func StopDataSync():
+	timer.stop()
+	pass
+
+
+func SendSync():
+	if(rel_sheet.keys().size()>0):
+		URPC(self ,"LoadVariabels", [rel_sheet])
+	
+	if(unrel_sheet.keys().size()>0):
+		URPC(self ,"LoadVariabels", [unrel_sheet], [], false)
+	
+	unrel_sheet.clear()
+	rel_sheet.clear()
+
+
+## Функция упаковки некритичных переменных
+func LoadUnrel():
+	for i in unrel_list:
+		var str_name=i.split(".")[0]
+		var ref = get_node(str_name)
+		unrel_sheet[i+".comm"]=ref.get(i.split(".")[1])
+	pass
+
+
+## Функция упаковки критичных переменных
+func LoadRel():
+	for i in rel_list:
+		var ref = get_node(i.split(".")[0])
+		rel_sheet[i+".comm"]=ref.get(i.split(".")[1])
+
+## Функция упаковки переменных при изменении
+func LoadOnChange():
+	for i in on_change_list.keys():
+		var ref = get_node(i.split(".")[0])
+		var val=ref.get(i.split(".")[1])
+		if(on_change_list[i]!=val):
+			rel_sheet[i+".unic"]=val
+			on_change_list[i]=val
+
+
+## Функция вызываемая при подключении нового пира
+func NewPeerConnected(id:int):
+	if(!is_server):
+		return
+	
+	peer_connected.emit(id)
+	
+	pass
+
+## Функция вызываемая при отключении нового пира
+func PeerDisconnected(id:int):
+	if(!is_server):
+		return
+	
+	peer_disconnected.emit(id)
+	
+	pass
+
+## Функция вызываемая при создании сервера
+func ServerCreated(my_id:int):
+	is_server=true
+	is_online=true
+	net_id=my_id
+	
+	server_created.emit(my_id)
+	StartDataSync()
+
+## Функция вызываемая при подключении к серверу
+func ConnectedToServer(my_id:int):
+	is_server=false
+	is_online=true
+	net_id=my_id
+	
+	connected_to_server.emit(my_id)
+	
+	StartDataSync()
+
+## Функция вызываемая при отключении от сервера
+func DisconnectedFromServer():
+	is_server=false
+	is_online=false
+	
+	disconnected_from_server.emit()
+	StopDataSync()
+
+## Функция вызываемая при ощибке подключения
+func ConnectionFailed():
+	is_server=false
+	is_online=false
+	connection_failed.emit()
+
+## Функция вызываемая при закрытии сервера
+func CloseServer():
+	is_server=false
+	is_online=false
+	server_closed.emit()
+	StopDataSync()
+
+## Функция создания лобби, на вход получает словарь с данными лобби:
+## display_name-Отображаемое имя
+## stat-Статус для стим-лобби(Private, Friends, Public, Invisible)
+## port- Порт для LAN лобби
+## max_players-максимум игроков
+func HostLobby(params:Dictionary):
+	if(is_online):
+		return
+	
+	match cur_mode:
+		0:
+			SteamNet.HostSteam(params["display_name"], params["stat"], params["max_players"])
+		1:
+			LANnet.HostLAN(params["port"], params["max_players"])
+
+## Функция подключения к лобби, на вход получает словарь с данными лобби:
+## lobby_id-ID лобби в системе стима
+## ip-IP адрес для LAN лобби
+## port- Порт для LAN лобби
+func ConnectToLobby(params:Dictionary):
+	if(is_online):
+		return
+	
+	match cur_mode:
+		0:
+			SteamNet.ConnectSteam(params["lobby_id"])
+		1:
+			LANnet.ConnectLAN(params["ip"], params["port"])
+
+## Функция выхода из лобби
+func Leave():
+	if(!is_online):
+		return
+	
+	match cur_mode:
+		0:
+			SteamNet.LeaveLobby()
+		1:
+			LANnet.LeaveLan()
+	pass
+
+## Устанавливает текущий режим мультиплеера, если возможно
+func SetMultiplayerMode(new_mode:MULTIPLAYER_MODE):
+	if(is_online):
+		return
+	cur_mode=new_mode
+
+
+## Возвращает текущщий режим мультиплеера
+func GetMultiplayerMode()->MULTIPLAYER_MODE:
+	return cur_mode
+
+## Универсальная процедура удалённого вызова процедур
+## caller-ссылка на владельца процедуры
+## procedure_name-Имя вызываемой процедуры
+## args-аргументы в виде массива
+## peers- пиры, на которых нужно вызвать процедуру
+func URPC(caller:Node ,procedure_name:String, args:Array, peers:Array=[], is_reliable:bool=true):
+	
+	var packet:Dictionary={}
+	
+	packet["function"]=procedure_name
+	packet["args"]=args
+	packet["sender"]=net_id
+	packet["call_path"]=caller.get_path()
+	
+	print("Remote procedure call by: ["+str(net_id)+"], function: "+ procedure_name+". Arguments: "+str(args)+". On peers: "+str(peers))
+	
+	match cur_mode:
+		0:
+			SteamNet.SendP2P(packet, peers, is_reliable)
+		1:
+			if(is_reliable):
+				if(peers.size()>0):
+					for i in peers:
+						rpc_id(i, "GetUniversalRPCReliable", packet)
+				else:
+					if(is_server):
+						rpc("GetUniversalRPCReliable", packet)
+					else:
+						rpc_id(1, "GetUniversalRPCReliable", packet)
+			else:
+				if(peers.size()>0):
+					for i in peers:
+						rpc_id(i, "GetUniversalRPC", packet)
+				else:
+					if(is_server):
+						rpc("GetUniversalRPC", packet)
+					else:
+						rpc_id(1, "GetUniversalRPC", packet)
+
+## Универсальная процедура удалённого вызова процедуры на владельце
+## procedure_name-Имя вызываемой процедуры
+## args-аргументы в виде массива
+## node- нода, владельцу которой нужно передать управление
+func URPCOwner(procedure_name:String, args:Array, node:Node, is_reliable:bool=true):
+	
+	var repl_owner:int
+	if("owner_id" in node):
+		repl_owner=node.owner_id
+	else:
+		repl_owner=GetServerID()
+	
+	
+	var packet:Dictionary={}
+	
+	packet["function"]=procedure_name
+	packet["args"]=args
+	packet["sender"]=net_id
+	packet["call_path"]=node.get_path()
+	
+	match cur_mode:
+		0:
+			SteamNet.SendP2P(packet, [repl_owner], is_reliable)
+		1:
+			if(is_reliable):
+				rpc_id(repl_owner, "GetUniversalRPCReliable", packet)
+			else:
+				rpc_id(repl_owner,"GetUniversalRPC", packet)
+
+
+
+@rpc("any_peer", "unreliable")
+func GetUniversalRPC(packet:Dictionary):
+	if(packet.keys().has("function")):
+		var rpc_func:Callable
+		if(packet["function"]=="LoadVariabels"):
+			rpc_func=Callable(self, "LoadVariabels")
+		else:
+			var caller=get_node(packet["call_path"])
+			rpc_func=Callable(caller, packet["function"])
+		rpc_func.call(packet["args"], multiplayer.get_remote_sender_id())
+	pass
+
+@rpc("any_peer", "reliable")
+func GetUniversalRPCReliable(packet:Dictionary):
+	if(packet.keys().has("function")):
+		var rpc_func:Callable
+		if(packet["function"]=="LoadVariabels"):
+			rpc_func=Callable(self, "LoadVariabels")
+		else:
+			var caller=get_node(packet["call_path"])
+			rpc_func=Callable(caller, packet["function"])
+		rpc_func.call(packet["args"], multiplayer.get_remote_sender_id())
+	pass
+
+
+
+## Добавляет переменную в автореплецируемые
+## ref-ссылка на источник переменной
+## prop_name-имя переменной
+func AddToFrameReplication(ref:Node, prop_name:String, destination:REPLICATION_MODE=REPLICATION_MODE.FromServer, is_reliable:bool=false):
+	var repl_owner:int
+	if("owner_id" in ref):
+		repl_owner=ref.owner_id
+	else:
+		repl_owner=GetServerID()
+	
+	if(destination==REPLICATION_MODE.FromServer && !is_server):
+		return
+	if(destination==REPLICATION_MODE.FromOwner && (repl_owner!=net_id)):
+		return
+	
+	var path:String=str(ref.get_path())
+	
+	
+	
+	if(is_reliable):
+		rel_list.push_back(path+"."+prop_name)
+	else:
+		unrel_list.push_back(path+"."+prop_name)
+
+
+## Добавляет переменную в автореплецируемые при изменении
+## ref-ссылка на источник переменной
+## prop_name-имя переменной
+func AddToChangeReplication(ref:Node, prop_name:String, destination:REPLICATION_MODE=REPLICATION_MODE.FromServer):
+	var repl_owner:int
+	if("owner_id" in ref):
+		repl_owner=ref.owner_id
+	else:
+		repl_owner=GetServerID()
+	
+	if(destination==REPLICATION_MODE.FromServer && !is_server):
+		return
+	if(destination==REPLICATION_MODE.FromOwner && (repl_owner!=net_id)):
+		return
+	
+	var path=ref.get_path()
+	
+	on_change_list[str(path)+"."+prop_name]=ref.get(prop_name)
+
+## Единоразово обновляет переменную
+## ref-ссылка на источник переменной
+## prop_name-имя переменной
+func OneTimeSync(ref:Node, prop_name:String, destination:REPLICATION_MODE=REPLICATION_MODE.FromServer, is_reliable:bool=true):
+	var repl_owner:int
+	if("owner_id" in ref):
+		repl_owner=ref.owner_id
+	else:
+		repl_owner=GetServerID()
+	
+	if(destination==REPLICATION_MODE.FromServer && !is_server):
+		return
+	if(destination==REPLICATION_MODE.FromOwner && (repl_owner!=net_id)):
+		return
+	
+	
+	var path=ref.get_path()
+	var val=ref.get(prop_name)
+	if(is_reliable):
+		rel_sheet[str(path)+"."+prop_name+"."+"unic"]=val
+	else:
+		unrel_sheet[str(path)+"."+prop_name+".unic"]=val
+
+## блокирует обновление переменной
+## ref-ссылка на источник переменной
+## prop_name-имя переменной
+func BlockSync(ref:Node, prop:String):
+	blocked_sync.push_back(str(ref.get_path())+"."+prop)
+
+func LoadVariabels(data:Array, caller:int):
+	var variable_data:Dictionary=data[0]
+	
+	
+	
+	for i in variable_data.keys():
+		var path:String=i.split(".")[0]
+		var param:String=i.split(".")[1]
+		var unic:String=i.split(".")[2]
+		
+		var ref=get_node(path)
+		if(ref==null):
+			print("Error, variable not found")
+		else:
+			if(!(blocked_sync.has(path+"."+param))):
+				if(is_server):
+					var repl_owner:int
+					if("owner_id" in ref):
+						repl_owner=ref.owner_id
+					else:
+						repl_owner=GetServerID()
+					if(repl_owner==caller):
+						ref.set(param, variable_data[i])
+						if(unic=="unic"):
+							ref.OnSyncVar(param)
+				else:
+					if(caller==GetServerID()):
+						ref.set(param, variable_data[i])
+						if(unic=="unic"):
+							ref.OnSyncVar(param)
+	
+
+
+## Возвращает ID сервера
+func GetServerID()->int:
+	if(!is_online):
+		return -1
+	match cur_mode:
+		0:
+			return SteamNet.lobby_host_id
+		1:
+			return 1
+	return -1
+
+## Возвращает список всех пиров
+func GetConnectedPeers()->Array:
+	if(!is_online):
+		return []
+	
+	match cur_mode:
+			0:
+				return SteamNet.GetLobbyMembers()
+			1:
+				return LANnet.connected_peers
+	
+	return []
+	
+

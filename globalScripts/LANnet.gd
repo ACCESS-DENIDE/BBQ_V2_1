@@ -1,0 +1,80 @@
+extends Node
+
+## ВАМ СЮДА НЕ НАДО
+
+var connected_peers:Array
+
+enum ERROR_CODES_LAN {Ok=1, common_err=-1, no_ip=-2, wrong_port=-3}
+
+
+func Initiate():
+	ConnectSignals()
+
+func ConnectSignals():
+	multiplayer.connected_to_server.connect(ConnectedToServer)
+	multiplayer.peer_connected.connect(NewPeerConnected)
+	multiplayer.peer_disconnected.connect(PeerDisconnected)
+	multiplayer.server_disconnected.connect(ServerDisconnected)
+	multiplayer.connection_failed.connect(ConnectionFailed)
+
+
+#Signals
+
+func ConnectionFailed():
+	Networking.ConnectionFailed()
+
+func ConnectedToServer():
+	Networking.ConnectedToServer(multiplayer.get_unique_id())
+
+func ServerDisconnected():
+	Networking.DisconnectedFromServer()
+
+func NewPeerConnected(peer:int):
+	if(Networking.is_server):
+		Networking.NewPeerConnected(peer)
+		connected_peers.push_back(peer)
+
+func PeerDisconnected(peer:int):
+	if(Networking.is_server):
+		Networking.PeerDisconnected(peer)
+		connected_peers.erase(peer)
+	
+
+#End signals
+
+func HostLAN(port:int, max_players:int)->int:
+	connected_peers.clear()
+	var peer = ENetMultiplayerPeer.new()
+	peer.create_server(port, max_players)
+	if peer.get_connection_status() == MultiplayerPeer.CONNECTION_DISCONNECTED:
+		return ERROR_CODES_LAN.common_err
+	multiplayer.multiplayer_peer = peer
+	Networking.ServerCreated(1)
+	connected_peers.push_back(1)
+	return ERROR_CODES_LAN.Ok
+	
+
+func ConnectLAN(ip:String, port:int)->int:
+	
+	if ip == "":
+		return ERROR_CODES_LAN.no_ip
+	
+	if (port<1 || port>65535):
+		return ERROR_CODES_LAN.wrong_port
+	
+	var peer = ENetMultiplayerPeer.new()
+	peer.create_client(ip, int(port))
+	
+	if peer.get_connection_status() == MultiplayerPeer.CONNECTION_DISCONNECTED:
+		return ERROR_CODES_LAN.common_err
+	
+	multiplayer.multiplayer_peer = peer
+	
+	return ERROR_CODES_LAN.Ok
+
+
+func LeaveLan():
+	if(Networking.is_server):
+		Networking.CloseServer()
+	multiplayer.multiplayer_peer=null
+
