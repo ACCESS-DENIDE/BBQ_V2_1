@@ -2,9 +2,7 @@
 
 
 
-Multiplayer top-down shooter. With abilities and items like risk of rain. And mod support. \
-
-Текущая версия в разработке%"v 0.1.0"
+Multiplayer top-down shooter. With abilities and items like risk of rain. And mod support. 
 
 ## Modding
 
