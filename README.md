@@ -67,19 +67,14 @@ NodeName.gd
 Пример:
 Вы создаёте главное меню с одним скриптом
 в итоге получится что-то вроде:
-    res:// \
-    | \
-    addons \
-    | \
-    assets \
-    | \
-    UI \
-        | \
-        inGameUI \
-        | \
-        shopUI \
-        | \
-        mainMenu \
-            | \
-            MainMenu.tscn \
-            MainMenu.gd \
+```mermaid
+graph TD;
+  res://-->addons;
+  res://-->assets;
+  res://-->UI;
+  UI-->shop;
+  UI-->inGameUI;
+  UI-->mainMenu;
+  mainMenu-->MainMenu.tscn;
+  mainMenu-->MainMenu.gd;
+```
