@@ -3,7 +3,7 @@
 
 
 Multiplayer top-down shooter. With abilities and items like risk of rain. And mod support. \
-http://93.100.228.51:9000/Access_Denied/bbq_v2.1/-/milestones/11#tab-issues+s
+%11+s
 
 ## Modding
 
