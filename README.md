@@ -4,7 +4,7 @@
 
 Multiplayer top-down shooter. With abilities and items like risk of rain. And mod support. \
 
-#11+s
+https://gitlab.com/gitlab-org/gitlab/-/issues/11+s
 
 ## Modding
 
