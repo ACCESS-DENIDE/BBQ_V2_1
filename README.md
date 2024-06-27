@@ -3,7 +3,8 @@
 
 
 Multiplayer top-down shooter. With abilities and items like risk of rain. And mod support. \
-%"v 0.1.0+s"
+
+#11+s
 
 ## Modding
 
