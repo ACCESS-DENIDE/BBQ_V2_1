@@ -35,31 +35,37 @@ var blocked_sync:Array
 enum REPLICATION_MODE {FromServer=0, FromOwner=1}
 
 ## Сигнал, вызываемый на сервере при подключении нового пира
-signal peer_connected(int)
+signal peer_connected(peer_id:int)
 ## Сигнал, вызываемый на сервере при отключении
-signal peer_disconnected(int)
+signal peer_disconnected(peer_id:int)
 ## Сигнал, вызываемый на сервере при создании сервера
-signal server_created(int)
+signal server_created(server_id:int)
 ## Сигнал, вызываемый на сервере при закрытии сервера
 signal server_closed()
-## Сигнал, вызываемый на сервере при закрытии
-signal connected_to_server(int)
 ## Сигнал, вызываемый на клиенте при подключении к серверу
-signal disconnected_from_server()
+signal connected_to_server(connected_server_id:int)
 ## Сигнал, вызываемый на клиенте при отключении от сервера
-signal connection_failed()
+signal disconnected_from_server()
 ## Сигнал, вызываемый на клиенте при ошибке подключения
+signal connection_failed()
+## Сигнал срабатывающий при получении текстового сообщения
+signal message_recieved(sender_id:int, msg:String)
+## Сигнал срабатывающий при обновлении данных лобби
+signal lobby_data_update()
+## Сигнал старта игры
+signal game_start()
 
 func _ready():
 	timer=Timer.new()
 	add_child(timer)
 	timer.timeout.connect(SendSync)
-	
-
-func Initialize():
+##Инициализация мультиплеера
+func Initialize()->bool:
 	var dict={}
 	SteamNet.Initiate(dict, int(GlobalData.Core["AppID"]))
 	LANnet.Initiate()
+	
+	return true
 
 func _process(_delta):
 	
@@ -70,8 +76,14 @@ func _process(_delta):
 	LoadUnrel()
 	LoadRel()
 	LoadOnChange()
-	
-	
+
+
+func RecievedMessage(id:int, msg:String):
+	message_recieved.emit(id, msg)
+
+func DataUpdate():
+	lobby_data_update.emit()
+
 
 func StartDataSync():
 	timer.start(sync_clock)
@@ -127,7 +139,7 @@ func NewPeerConnected(id:int):
 	
 	pass
 
-## Функция вызываемая при отключении нового пира
+## Функция вызываемая при отключении пира
 func PeerDisconnected(id:int):
 	if(!is_server):
 		return
@@ -146,12 +158,12 @@ func ServerCreated(my_id:int):
 	StartDataSync()
 
 ## Функция вызываемая при подключении к серверу
-func ConnectedToServer(my_id:int):
+func ConnectedToServer(server_id:int):
 	is_server=false
 	is_online=true
-	net_id=my_id
+	net_id=SteamNet.steam_id
 	
-	connected_to_server.emit(my_id)
+	connected_to_server.emit(server_id)
 	
 	StartDataSync()
 
@@ -175,6 +187,9 @@ func CloseServer():
 	is_online=false
 	server_closed.emit()
 	StopDataSync()
+
+func StartGameSignal():
+	game_start.emit()
 
 ## Функция создания лобби, на вход получает словарь с данными лобби:
 ## display_name-Отображаемое имя
@@ -242,16 +257,15 @@ func URPC(caller:Node ,procedure_name:String, args:Array, peers:Array=[], is_rel
 	packet["sender"]=net_id
 	packet["call_path"]=caller.get_path()
 	
-	print("Remote procedure call by: ["+str(net_id)+"], function: "+ procedure_name+". Arguments: "+str(args)+". On peers: "+str(peers))
-	
 	match cur_mode:
 		0:
-			SteamNet.SendP2P(packet, peers, is_reliable)
+			SteamNet.SteamP2PSend(peers, packet, is_reliable)
 		1:
 			if(is_reliable):
 				if(peers.size()>0):
-					for i in peers:
-						rpc_id(i, "GetUniversalRPCReliable", packet)
+					if(is_server):
+						for i in peers:
+							rpc_id(i, "GetUniversalRPCReliable", packet)
 				else:
 					if(is_server):
 						rpc("GetUniversalRPCReliable", packet)
@@ -259,8 +273,9 @@ func URPC(caller:Node ,procedure_name:String, args:Array, peers:Array=[], is_rel
 						rpc_id(1, "GetUniversalRPCReliable", packet)
 			else:
 				if(peers.size()>0):
-					for i in peers:
-						rpc_id(i, "GetUniversalRPC", packet)
+					if(is_server):
+						for i in peers:
+							rpc_id(i, "GetUniversalRPC", packet)
 				else:
 					if(is_server):
 						rpc("GetUniversalRPC", packet)
@@ -289,7 +304,7 @@ func URPCOwner(procedure_name:String, args:Array, node:Node, is_reliable:bool=tr
 	
 	match cur_mode:
 		0:
-			SteamNet.SendP2P(packet, [repl_owner], is_reliable)
+			SteamNet.SteamP2PSend([repl_owner], packet, is_reliable)
 		1:
 			if(is_reliable):
 				rpc_id(repl_owner, "GetUniversalRPCReliable", packet)
@@ -436,7 +451,7 @@ func GetServerID()->int:
 		return -1
 	match cur_mode:
 		0:
-			return SteamNet.lobby_host_id
+			return SteamNet.lobby_host_steam_id
 		1:
 			return 1
 	return -1
@@ -455,5 +470,57 @@ func GetConnectedPeers()->Array:
 	return []
 	
 
+## Начинает поиск быстрого лобби
 func QuickLobby():
 	pass
+
+## Отменяет поиск быстрого лобби
+func CancelQuickLobby():
+	pass
+
+## Отправляет сообщение в текстовый чат
+func SendTexstMessage(msg:String):
+	if(!is_online):
+		return -1
+	match cur_mode:
+		0:
+			return SteamNet.SendTexstMessage(msg)
+		1:
+			return LANnet.SendTexstMessage(msg)
+	return -1
+
+## Обновляет данные лобби на сервере
+func UpdateDataOnServer(var_name:String, new_val:String):
+	if(!is_online):
+		return
+	match cur_mode:
+		0:
+			SteamNet.SetDataByName(var_name, new_val)
+		1:
+			return LANnet.UpdateLobbyData(var_name, new_val)
+
+## Читает данные лобби на сервере
+func GetDataFromLobby(var_name:String)->String:
+	
+	
+	if(!is_online):
+		return ""
+	match cur_mode:
+		0:
+			return SteamNet.GetDataByName(var_name)
+		1:
+			return LANnet.RequestLobbyData(var_name)
+	return ""
+
+
+## Отправляет сигнал начала игры
+func StartGame():
+	if(!is_online):
+		return ""
+	match cur_mode:
+		0:
+			return SteamNet.SendStartSignal()
+		1:
+			return LANnet.SendStartSignal()
+	return ""
+
