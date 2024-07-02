@@ -2,6 +2,8 @@ extends Node
 
 ## ВАМ СЮДА НЕ НАДО
 
+
+var lobby_data:Dictionary
 var connected_peers:Array
 
 enum ERROR_CODES_LAN {Ok=1, common_err=-1, no_ip=-2, wrong_port=-3}
@@ -24,7 +26,7 @@ func ConnectionFailed():
 	Networking.ConnectionFailed()
 
 func ConnectedToServer():
-	Networking.ConnectedToServer(multiplayer.get_unique_id())
+	Networking.ConnectedToServer(1)
 
 func ServerDisconnected():
 	Networking.DisconnectedFromServer()
@@ -33,6 +35,8 @@ func NewPeerConnected(peer:int):
 	if(Networking.is_server):
 		Networking.NewPeerConnected(peer)
 		connected_peers.push_back(peer)
+		rpc("LoadLobbyData", lobby_data)
+
 
 func PeerDisconnected(peer:int):
 	if(Networking.is_server):
@@ -78,3 +82,48 @@ func LeaveLan():
 		Networking.CloseServer()
 	multiplayer.multiplayer_peer=null
 
+
+func SendTexstMessage(msg:String):
+	if(multiplayer.get_unique_id()==1):
+		rpc("GetMessageOnClient", msg, 1)
+	else:
+		rpc("GetMessageOnServer", msg)
+
+@rpc("authority", "reliable")
+func GetMessageOnClient(msg:String, sender:int):
+	Networking.RecievedMessage(sender, msg)
+
+@rpc("any_peer", "reliable")
+func GetMessageOnServer(msg:String):
+	Networking.RecievedMessage(multiplayer.get_remote_sender_id(), msg)
+	rpc("GetMessageOnClient", msg, multiplayer.get_remote_sender_id())
+
+func UpdateLobbyData(prop_name:String, val:String):
+	if(multiplayer.get_unique_id()!=1):
+		return
+	lobby_data[prop_name]=val
+	rpc("LoadLobbyData", lobby_data)
+	Networking.DataUpdate()
+
+
+
+@rpc("authority", "reliable")
+func LoadLobbyData(new_lobby_data:Dictionary):
+	lobby_data=new_lobby_data
+	Networking.DataUpdate()
+
+
+
+func RequestLobbyData(prop_name:String)->String:
+	if(lobby_data.has(prop_name)):
+		return lobby_data[prop_name]
+	return ""
+
+func SendStartSignal():
+	if(multiplayer.get_unique_id()==1):
+		rpc("GameStartReciever")
+		GameStartReciever()
+
+@rpc("authority", "reliable")
+func GameStartReciever():
+	Networking.StartGameSignal()
