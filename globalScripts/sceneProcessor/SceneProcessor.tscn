@@ -1,0 +1,18 @@
+[gd_scene load_steps=4 format=3 uid="uid://dg6ualdemd8r6"]
+
+[ext_resource type="Script" path="res://globalScripts/sceneProcessor/SceneProcessor.gd" id="1_tptjd"]
+
+[sub_resource type="Environment" id="Environment_qp4hx"]
+
+[sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_7kns4"]
+
+[node name="SceneProcessor" type="Node"]
+script = ExtResource("1_tptjd")
+
+[node name="World" type="Node3D" parent="."]
+
+[node name="UI_layer" type="CanvasLayer" parent="."]
+
+[node name="Enviroment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_qp4hx")
+camera_attributes = SubResource("CameraAttributesPractical_7kns4")

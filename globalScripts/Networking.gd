@@ -52,6 +52,8 @@ signal connection_failed()
 signal message_recieved(sender_id:int, msg:String)
 ## Сигнал срабатывающий при обновлении данных лобби
 signal lobby_data_update()
+## Вызывается при изменении количества подключенных пиров
+signal lobby_peers_update(peer_list:Array)
 ## Сигнал старта игры
 signal game_start()
 
@@ -80,6 +82,13 @@ func _process(_delta):
 
 func RecievedMessage(id:int, msg:String):
 	message_recieved.emit(id, msg)
+
+func UpdatePeerList():
+	match cur_mode:
+		0:
+			lobby_peers_update.emit(SteamNet.GetLobbyPeers())
+		1:
+			lobby_peers_update.emit(LANnet.connected_peers)
 
 func DataUpdate():
 	lobby_data_update.emit()
@@ -161,8 +170,11 @@ func ServerCreated(my_id:int):
 func ConnectedToServer(server_id:int):
 	is_server=false
 	is_online=true
-	net_id=SteamNet.steam_id
-	
+	match cur_mode:
+		0:
+			net_id=SteamNet.steam_id
+		1:
+			net_id=multiplayer.get_unique_id()
 	connected_to_server.emit(server_id)
 	
 	StartDataSync()
@@ -379,7 +391,7 @@ func AddToChangeReplication(ref:Node, prop_name:String, destination:REPLICATION_
 	if(destination==REPLICATION_MODE.FromOwner && (repl_owner!=net_id)):
 		return
 	
-	var path=ref.get_path()
+	var path:String=ref.get_path()
 	
 	on_change_list[str(path)+"."+prop_name]=ref.get(prop_name)
 
@@ -436,12 +448,14 @@ func LoadVariabels(data:Array, caller:int):
 					if(repl_owner==caller):
 						ref.set(param, variable_data[i])
 						if(unic=="unic"):
-							ref.OnSyncVar(param)
+							if(ref.has_method("OnSyncVar")):
+								ref.OnSyncVar(param)
 				else:
 					if(caller==GetServerID()):
 						ref.set(param, variable_data[i])
 						if(unic=="unic"):
-							ref.OnSyncVar(param)
+							if(ref.has_method("OnSyncVar")):
+								ref.OnSyncVar(param)
 	
 
 
@@ -463,7 +477,7 @@ func GetConnectedPeers()->Array:
 	
 	match cur_mode:
 			0:
-				return SteamNet.GetLobbyMembers()
+				return SteamNet.GetLobbyPeers()
 			1:
 				return LANnet.connected_peers
 	

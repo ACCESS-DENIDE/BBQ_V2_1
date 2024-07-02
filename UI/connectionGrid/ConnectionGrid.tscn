@@ -1,0 +1,53 @@
+[gd_scene load_steps=2 format=3 uid="uid://cm7vu432tmx0g"]
+
+[ext_resource type="Script" path="res://UI/connectionGrid/ConnectionGrid.gd" id="1_rc6nq"]
+
+[node name="ConnectionGrid" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_rc6nq")
+
+[node name="GridContainer" type="GridContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="IP_text" type="TextEdit" parent="GridContainer"]
+custom_minimum_size = Vector2(200, 40)
+layout_mode = 2
+text = "127.0.0.1"
+placeholder_text = "IP_TEXT_INPUT"
+
+[node name="Port_text" type="TextEdit" parent="GridContainer"]
+custom_minimum_size = Vector2(200, 40)
+layout_mode = 2
+text = "25565"
+placeholder_text = "PORT_TEXT_INPUT"
+
+[node name="GridContainer" type="GridContainer" parent="GridContainer"]
+layout_mode = 2
+columns = 2
+
+[node name="Host_button" type="Button" parent="GridContainer/GridContainer"]
+layout_mode = 2
+text = "HOST_BUTTON"
+
+[node name="Connect_button" type="Button" parent="GridContainer/GridContainer"]
+layout_mode = 2
+text = "CONNECT_BUTTON"
+
+[connection signal="pressed" from="GridContainer/GridContainer/Host_button" to="." method="OnHostPress"]
+[connection signal="pressed" from="GridContainer/GridContainer/Connect_button" to="." method="OnConnectPress"]

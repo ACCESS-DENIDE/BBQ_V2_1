@@ -36,12 +36,16 @@ func NewPeerConnected(peer:int):
 		Networking.NewPeerConnected(peer)
 		connected_peers.push_back(peer)
 		rpc("LoadLobbyData", lobby_data)
+		rpc("SyncPeerList", connected_peers)
+		Networking.UpdatePeerList()
 
 
 func PeerDisconnected(peer:int):
 	if(Networking.is_server):
 		Networking.PeerDisconnected(peer)
 		connected_peers.erase(peer)
+		rpc("SyncPeerList", connected_peers)
+		Networking.UpdatePeerList()
 	
 
 #End signals
@@ -73,7 +77,6 @@ func ConnectLAN(ip:String, port:int)->int:
 		return ERROR_CODES_LAN.common_err
 	
 	multiplayer.multiplayer_peer = peer
-	
 	return ERROR_CODES_LAN.Ok
 
 
@@ -127,3 +130,8 @@ func SendStartSignal():
 @rpc("authority", "reliable")
 func GameStartReciever():
 	Networking.StartGameSignal()
+
+@rpc("authority", "reliable")
+func SyncPeerList(new_peer_list:Array):
+	connected_peers=new_peer_list
+	Networking.UpdatePeerList()

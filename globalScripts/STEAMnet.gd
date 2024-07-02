@@ -83,6 +83,7 @@ func OnLobbyCreated(error_code, id):
 		Steam.setLobbyData(lobby_id, "lobby_name", lobby_name)
 		GetLobbyMembers()
 		Networking.ServerCreated(id)
+		Networking.UpdatePeerList()
 	else:
 		lobby_id=-1
 		lobby_name=""
@@ -103,6 +104,7 @@ func OnLobbyJoined(id:int, _permiss:int, _is_lock:bool, response:int):
 		lobby_name=Steam.getLobbyData(id, "lobby_name")
 		lobby_host_steam_id=int(Steam.getLobbyData(id, "lobby_host_id"))
 		GetLobbyMembers()
+		Networking.UpdatePeerList()
 		if(steam_id!=lobby_host_steam_id):
 			Networking.ConnectedToServer(id)
 			StartMessagingWithServer(lobby_host_steam_id, 1)
@@ -118,7 +120,7 @@ func OnLobbyJoined(id:int, _permiss:int, _is_lock:bool, response:int):
 #game_id-id of game
 func OnLobbyInvited(_inviter_id:int, _invited_lobby_id:int, _game_id:int):
 	#TODO Invite processor
-	
+	ConnectSteam(_invited_lobby_id)
 	pass
 
 
@@ -129,8 +131,6 @@ func OnLobbyInvited(_inviter_id:int, _invited_lobby_id:int, _game_id:int):
 #changer_id-id of user, who made change
 #chat_state- return of stateChange
 func OnLobbyChatMemberUpdate(_id:int, changed_id:int, _changer_id:int, chat_state:int):
-	print("Lobby chat update")
-	GetLobbyMembers()
 	match chat_state:
 		1:
 			Networking.NewPeerConnected(changed_id)
@@ -138,7 +138,7 @@ func OnLobbyChatMemberUpdate(_id:int, changed_id:int, _changer_id:int, chat_stat
 		2:
 			Networking.PeerDisconnected(changed_id)
 			GetLobbyMembers()
-
+	Networking.UpdatePeerList()
 
 #On texst chat message recieve
 #id-lobby id
@@ -207,6 +207,13 @@ func LeaveLobby():
 	lobby_members.clear()
 	lobby_id=0
 	Networking.DisconnectedFromServer()
+
+func GetLobbyPeers():
+	var ret:Array=[]
+	GetLobbyMembers()
+	for i in lobby_members:
+		ret.append(i["steam_id"])
+	return ret
 
 func GetLobbyMembers():
 	if(!is_initiated):
