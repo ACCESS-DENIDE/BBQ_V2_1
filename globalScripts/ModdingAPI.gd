@@ -4,14 +4,13 @@ const api_version:float=0.1
 
 const mod_folder_path:String="res://Mods//"
 
-var AbilityMods:Array
-var MapFloorMods:Array
-var MapWallMods:Array
-var WeaponMods:Array
-var SpecialWeaponMods:Array
-##TODO Add PropMods
-var PropMods:Array
-var SpawnableMods:Array
+var ability_mods:Array
+var map_floor_mods:Array
+var map_wall_mods:Array
+var gun_mods:Array
+var special_weapon_mods:Array
+var prop_mods:Array
+var entity_mods:Array
 
 
 signal ModLoaded(path:String)
@@ -23,14 +22,14 @@ func Initialize():
 	if(GlobalData.Settings["ShowModLoadInfo"]):
 		var string_info:String
 		string_info="Mod load completed, loaded:\n
-		Walls: "+str(MapWallMods.size())+"\n
-		Floors: "+str(MapFloorMods.size())+"\n
-		Ability: "+str(AbilityMods.size())+"\n
-		Weapons: "+str(WeaponMods.size())+"\n
-		Special weapons: "+str(SpecialWeaponMods.size())+"\n
-		Props: "+str(PropMods.size())+"\n
-		Other: "+str(SpawnableMods.size())
-		OS.alert(string_info, "Success")
+		Walls: "+str(map_wall_mods.size())+"\n
+		Floors: "+str(map_floor_mods.size())+"\n
+		Ability: "+str(ability_mods.size())+"\n
+		Weapons: "+str(gun_mods.size())+"\n
+		Special weapons: "+str(special_weapon_mods.size())+"\n
+		Props: "+str(prop_mods.size())+"\n
+		Entity: "+str(entity_mods.size())
+		OS.alert(string_info, "Mods loaded successfuly")
 
 func LoadMods():
 	LoadModsFromDir("res://Mods")
@@ -60,30 +59,55 @@ func LoadModsFromDir(dir:String):
 				return
 			match loaded_json["type"]:
 				"map_floor":
-					if(!CheckModTags(loaded_json, file_path, ["texture_path", "step_sound_path"])):
+					if(!CheckModTags(loaded_json, file_path, ["speed_modifier_chance", "paths_to_scene", "step_sound"])):
 						return
-					#var test_zone:MapFloor=MapFloor.new()
-					#test_zone.Initialize(loaded_json, file_path)
-					#MapFloorMods.append(test_zone)
+					var new_floor:MapFloor=MapFloor.new()
+					new_floor.Initialize(loaded_json, file_path)
+					map_floor_mods.append(new_floor)
 				"map_wall":
-					if(!CheckModTags(loaded_json, file_path, ["texture_path", "hit_sound_path"])):
+					if(!CheckModTags(loaded_json, file_path, ["paths_to_scene", "pierce_chance", "hit_sound"])):
 						return
-					#var test_zone:MapWall=MapWall.new()
-					#test_zone.Initialize(loaded_json, file_path)
-					#MapWallMods.append(test_zone)
+					var new_wall:MapWall=MapWall.new()
+					new_wall.Initialize(loaded_json, file_path)
+					map_wall_mods.append(new_wall)
+				"ability":
+					if(!CheckModTags(loaded_json, file_path, ["paths_to_script", "reload_base"])):
+						return
+					var new_abil:AbilityBase=AbilityBase.new()
+					new_abil.Initialize(loaded_json, file_path)
+					ability_mods.append(new_abil)
+				"gun":
+					if(!CheckModTags(loaded_json, file_path, ["effective_distance", "damage", 
+					"spread", "mag_size", "reload_time", "rounds_per_second", "raycasts_per_shot", 
+					"price", "is_auto", "is_penetration", "paths_to_scene", "shoot_sound", "reload_sound"])):
+						return
+					
+					var new_gun:GunBase=GunBase.new()
+					new_gun.Initialize(loaded_json, file_path)
+					gun_mods.append(new_gun)
+					
+				"special_gun":
+					if(!CheckModTags(loaded_json, file_path, ["paths_to_script", "paths_to_scene", "price", "description"])):
+						return
+					var new_abil:AbilityBase=AbilityBase.new()
+					new_abil.Initialize(loaded_json, file_path)
+					special_weapon_mods.append(new_abil)
+				"prop":
+					if(!CheckModTags(loaded_json, file_path, ["paths_to_script", "paths_to_scene"])):
+						return
+					var new_prop:PropBase=PropBase.new()
+					new_prop.Initialize(loaded_json, file_path)
+					prop_mods.append(new_prop)
+				"entity":
+					if(!CheckModTags(loaded_json, file_path, ["paths_to_script", "paths_to_scene"])):
+						return
+					var new_entity:EntityBase=EntityBase.new()
+					new_entity.Initialize(loaded_json, file_path)
+					prop_mods.append(new_entity)
 				_:
 					CriticalLoadError("Unknown mod type", file_path)
 	
 	pass
-
-
-func GetNewAPIEntry()->LuaAPI:
-	var new_api:LuaAPI=LuaAPI.new()
-	
-	new_api.bind_libraries(["base", "table", "string"])
-	new_api.push_variant("TestGDAPI", TestGDApiFunc)
-	
-	return new_api
 
 
 func TestGDApiFunc(a:int, b:int):
@@ -121,9 +145,10 @@ func CheckFileExistance(path:String, root_path:String)->bool:
 	return true
 
 func CheckFunctionExistance(program:String, function:String, path:String, root_path:String)->bool:
-	var test_api:LuaAPI=LuaAPI.new()
-	test_api.do_string(program)
-	if(!test_api.function_exists(function)):
+	var script := GDScript.new()
+	script.source_code = program
+	
+	if(!script.has_method(function)):
 		CriticalLoadError("Function < "+function+ " > not found in location: "+path, root_path)
 		return false
 	return true
@@ -134,12 +159,12 @@ func CheckFileFormat(path:String, root_path:String, format:String)->bool:
 		return false
 	return true
 
-func LoadScript(script_dist:String, ref:LuaAPI, functions:Array, root_path:String)->bool:
+func LoadScript(script_dist:String, script_owner:Node3D, functions:Array, root_path:String)->bool:
 	
 	if(!CheckFileExistance(script_dist, root_path)):
 		return false
 	
-	if(!CheckFileFormat(script_dist, root_path, "lua")):
+	if(!CheckFileFormat(script_dist, root_path, "gd")):
 		return false
 	
 	var script_file:FileAccess=FileAccess.open(mod_folder_path+script_dist,FileAccess.READ)
@@ -149,7 +174,11 @@ func LoadScript(script_dist:String, ref:LuaAPI, functions:Array, root_path:Strin
 		if(!CheckFunctionExistance(internal_script, i, mod_folder_path+script_dist, root_path)):
 			return false
 	
-	ref.do_string(internal_script)
+	var script := GDScript.new()
+	script.source_code = internal_script
+	script.reload()
+	script_owner.set_script(script)
+	
 	return true
 
 func LoadTextures(path:String, root_path:String)->ImageTexture:
@@ -165,7 +194,7 @@ func LoadTextures(path:String, root_path:String)->ImageTexture:
 	
 	var err=img.load(mod_folder_path+path)
 	
-	var texture_size:int=int(GlobalData.Core["TextureSize"])
+	var texture_size:int=int(GlobalData.Core["MinimalTextureSize"])
 	if(err!=OK):
 		return ret
 	ret=ImageTexture.new()
@@ -192,17 +221,6 @@ func LoadTextures(path:String, root_path:String)->ImageTexture:
 	
 	return ret
 
-func GetCropedTexture(img:Texture, x:int, y:int)->AtlasTexture:
-	var texture_size:int=int(GlobalData.Core["TextureSize"])
-	var reg:Rect2=Rect2(texture_size*x, texture_size*y,texture_size, texture_size)
-	var ret:AtlasTexture=AtlasTexture.new()
-	
-	ret.atlas=img
-	ret.region=reg
-	
-	
-	return ret
-
 func LoadAudio(path:String, root_path:String)->AudioStreamOggVorbis:
 	var new_as:AudioStreamOggVorbis=AudioStreamOggVorbis.new()
 	if(!CheckFileExistance(path, root_path)):
@@ -216,3 +234,19 @@ func LoadAudio(path:String, root_path:String)->AudioStreamOggVorbis:
 	return new_as
 	
 	
+
+func LoadScene(path:String, root_path:String, parrent:Node3D)->Node3D:
+	if(!CheckFileExistance(path, root_path)):
+		return null
+	
+	if(!CheckFileFormat(path, root_path, "glb")):
+		return null
+	var gltf_document_load = GLTFDocument.new()
+	var gltf_state_load = GLTFState.new()
+	gltf_document_load.append_from_file("/path/to/file.gltf", gltf_state_load)
+	var gltf_scene_root_node = gltf_document_load.generate_scene(gltf_state_load)
+	parrent.add_child(gltf_scene_root_node)
+	return gltf_scene_root_node
+	
+	
+
