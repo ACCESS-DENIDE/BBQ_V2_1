@@ -13,7 +13,7 @@ func Initialize():
 func LoadHardcodedData(type:String):
 	match type:
 		"Core":
-			Core["TextureSize"]=int(32)
+			Core["MinimalTextureSize"]=int(32)
 			Core["AppID"]=int(480)
 			Core["ObjectScale"]=int(4)
 			Core["ZoomMax"]=float(1)
