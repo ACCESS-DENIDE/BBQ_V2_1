@@ -1,0 +1,22 @@
+{
+"type":"gun",
+"author":"ACD",
+"uid":"test_gun_mod",
+"api_version":0.0,
+"display_name":"Test Gun Mod",
+"effective_distance":100,
+"damage":20,
+"spread":3,
+"mag_size":30,
+"reload_time":2,
+"rounds_per_second":10,
+"raycasts_per_shot":1,
+"price":100,
+"is_auto":true,
+"is_penetration":true,
+"paths_to_scene":"testMods//Apple.gltf",
+"shoot_sound":"testMods//test_sound.ogg",
+"reload_start_sound":"testMods//test_sound.ogg",
+"reload_end_sound":"testMods//test_sound.ogg",
+"recoil":10
+}

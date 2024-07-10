@@ -2,7 +2,7 @@ extends Node
 
 const api_version:float=0.1
 
-const mod_folder_path:String="res://Mods//"
+const mod_folder_path:String="res://mods//"
 
 var ability_mods:Array
 var map_floor_mods:Array
@@ -32,7 +32,7 @@ func Initialize():
 		OS.alert(string_info, "Mods loaded successfuly")
 
 func LoadMods():
-	LoadModsFromDir("res://Mods")
+	LoadModsFromDir(mod_folder_path)
 	pass
 
 
@@ -79,7 +79,7 @@ func LoadModsFromDir(dir:String):
 				"gun":
 					if(!CheckModTags(loaded_json, file_path, ["effective_distance", "damage", 
 					"spread", "mag_size", "reload_time", "rounds_per_second", "raycasts_per_shot", 
-					"price", "is_auto", "is_penetration", "paths_to_scene", "shoot_sound", "reload_sound"])):
+					"price", "is_auto", "is_penetration", "paths_to_scene", "shoot_sound", "reload_end_sound", "reload_start_sound", "recoil"])):
 						return
 					
 					var new_gun:GunBase=GunBase.new()
@@ -138,7 +138,7 @@ func CheckVersion(dic:Dictionary, path:String)->bool:
 	return true
 
 func CheckFileExistance(path:String, root_path:String)->bool:
-	var mod_folder:DirAccess=DirAccess.open("res://Mods")
+	var mod_folder:DirAccess=DirAccess.open(mod_folder_path)
 	if(!mod_folder.file_exists(path)):
 		CriticalLoadError("File not found in location: "+path, root_path)
 		return false
@@ -239,11 +239,11 @@ func LoadScene(path:String, root_path:String, parrent:Node3D)->Node3D:
 	if(!CheckFileExistance(path, root_path)):
 		return null
 	
-	if(!CheckFileFormat(path, root_path, "glb")):
+	if(!CheckFileFormat(path, root_path, "gltf")):
 		return null
 	var gltf_document_load = GLTFDocument.new()
 	var gltf_state_load = GLTFState.new()
-	gltf_document_load.append_from_file("/path/to/file.gltf", gltf_state_load)
+	gltf_document_load.append_from_file("res://mods//"+path, gltf_state_load)
 	var gltf_scene_root_node = gltf_document_load.generate_scene(gltf_state_load)
 	parrent.add_child(gltf_scene_root_node)
 	return gltf_scene_root_node

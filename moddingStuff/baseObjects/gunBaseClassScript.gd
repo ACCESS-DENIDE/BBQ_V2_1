@@ -13,9 +13,11 @@ class_name GunBase
 @export var is_auto:bool
 @export var is_penetrating:bool
 @export var ref_to_model:String
+var ref_to_sourse:String
 
 @export var shoot_sound:AudioStreamOggVorbis
-@export var reload_sound:AudioStreamOggVorbis
+@export var reload_start_sound:AudioStreamOggVorbis
+@export var reload_end_sound:AudioStreamOggVorbis
 var MID:String
 
 func Initialize(mod_dictionary:Dictionary, file_paths:String):
@@ -33,5 +35,7 @@ func Initialize(mod_dictionary:Dictionary, file_paths:String):
 	is_penetrating=mod_dictionary["is_penetration"]
 	ref_to_model=mod_dictionary["paths_to_scene"]
 	shoot_sound=ModdingApi.LoadAudio(mod_dictionary["shoot_sound"], file_paths)
-	reload_sound=ModdingApi.LoadAudio(mod_dictionary["reload_sound"], file_paths)
+	reload_start_sound=ModdingApi.LoadAudio(mod_dictionary["reload_start_sound"], file_paths)
+	reload_end_sound=ModdingApi.LoadAudio(mod_dictionary["reload_end_sound"], file_paths)
+	ref_to_sourse=file_paths
 

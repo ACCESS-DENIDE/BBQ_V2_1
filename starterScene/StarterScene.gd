@@ -5,6 +5,7 @@ extends Node
 func _ready():
 	GlobalData.Initialize()
 	Networking.Initialize()
+	ModdingApi.Initialize()
 	
 	SceneProcessor.LoadUI(preload("res://UI/mainMenu/MainMenu.tscn"))
 	Networking.SetMultiplayerMode(Networking.MULTIPLAYER_MODE.LAN)

@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bqwuq3jy3otl4"
-path="res://.godot/imported/SpinnyCubeTest.gltf-bfed05c08d48774c2716a4ba3f185c53.scn"
+uid="uid://ci4v0eo5j3nqm"
+path="res://.godot/imported/Apple.gltf-78865123a606972ad750106d97edac96.scn"
 
 [deps]
 
-source_file="res://SpinnyCubeTest.gltf"
-dest_files=["res://.godot/imported/SpinnyCubeTest.gltf-bfed05c08d48774c2716a4ba3f185c53.scn"]
+source_file="res://mods/testMods/Apple.gltf"
+dest_files=["res://.godot/imported/Apple.gltf-78865123a606972ad750106d97edac96.scn"]
 
 [params]
 

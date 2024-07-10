@@ -12,3 +12,6 @@ func Initialize(mod_dictionary:Dictionary, _file_paths:String):
 	reload_base=mod_dictionary["reload_base"]
 	script_paths=mod_dictionary["paths_to_script"]
 	
+
+func Use(user:Player):
+	pass

@@ -1,13 +1,6 @@
-[gd_scene load_steps=3 format=3 uid="uid://0ey6lchgik47"]
+[gd_scene load_steps=2 format=3 uid="uid://0ey6lchgik47"]
 
 [ext_resource type="Script" path="res://starterScene/StarterScene.gd" id="1_0k8a0"]
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_cb1do"]
-
 [node name="StarterScene" type="Node"]
 script = ExtResource("1_0k8a0")
-
-[node name="StaticBody3D" type="StaticBody3D" parent="."]
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D"]
-shape = SubResource("BoxShape3D_cb1do")
