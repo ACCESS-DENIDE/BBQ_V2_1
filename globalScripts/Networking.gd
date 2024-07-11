@@ -33,6 +33,11 @@ var sync_clock:float=0.05
 var blocked_sync:Array
 ## Направление синхронизации
 enum REPLICATION_MODE {FromServer=0, FromOwner=1}
+## Ссылка на лист для лобби в стиме
+var calb_list:ItemList
+## Найденные в последний поиск лобби
+var found_arr:Array
+
 
 ## Сигнал, вызываемый на сервере при подключении нового пира
 signal peer_connected(peer_id:int)
@@ -538,3 +543,31 @@ func StartGame():
 			return LANnet.SendStartSignal()
 	return ""
 
+## Запуск лобби по имени с дальнейшим отображением в списке
+func StartLobbySearch(search_name:String, dist:SteamNet.SEARCH_DIST, calb_list_ref:ItemList):
+	if(cur_mode!=MULTIPLAYER_MODE.Steamworks):
+		return -1
+	
+	calb_list=calb_list_ref
+	found_arr.clear()
+	calb_list.clear()
+	SteamNet.SearchLobbies(dist, search_name, SearchCalback)
+
+## Подключение к лобби, найденному в процессе поиска
+func ConnectToListedLobby(id:int):
+	if(cur_mode!=MULTIPLAYER_MODE.Steamworks):
+		return -1
+	
+	if(found_arr.size()==0):
+		return -1
+	
+	SteamNet.ConnectSteam(found_arr[id])
+	
+
+## Системный калюэк для поиска
+func SearchCalback(result:Array):
+	found_arr=result
+	for i in result:
+		var lobby_name:String=Steam.getLobbyData(i, "lobby_name")
+		if(lobby_name!=""):
+			calb_list.add_item(lobby_name)

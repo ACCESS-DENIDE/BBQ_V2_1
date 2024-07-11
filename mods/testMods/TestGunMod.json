@@ -12,7 +12,7 @@
 "rounds_per_second":10,
 "raycasts_per_shot":1,
 "price":100,
-"is_auto":true,
+"is_auto":false,
 "is_penetration":true,
 "paths_to_scene":"testMods//Apple.gltf",
 "shoot_sound":"testMods//test_sound.ogg",

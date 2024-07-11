@@ -35,6 +35,8 @@ var network_rotation:float=0
 var owner_id:int
 var recoil_force:Vector3
 
+var is_shoot_btn:bool=false
+
 func Initialize(ini_mode:PLAYER_MODE, new_owner_id:int):
 	mode=ini_mode
 	is_initiated=true
@@ -48,16 +50,26 @@ func Initialize(ini_mode:PLAYER_MODE, new_owner_id:int):
 		camera.queue_free()
 		camera=null
 	else:
+		Networking.AddToChangeReplication(self, "is_shoot_btn", Networking.REPLICATION_MODE.FromOwner)
 		Networking.AddToFrameReplication(self, "position", Networking.REPLICATION_MODE.FromOwner)
 		Networking.AddToFrameReplication(self, "rotation", Networking.REPLICATION_MODE.FromOwner)
 
 func _process(delta):
-	if(Input.is_action_pressed("Primary")):
-		Shoot()
-	if(Input.is_action_just_released("Primary")):
-		is_shoot_hold=false
-	if(Input.is_action_just_pressed("Reload")):
-		StartReload()
+	if(Networking.is_server):
+		if(is_shoot_btn):
+			Shoot()
+		else:
+			is_shoot_hold=false
+	if(mode==0):
+		if(Input.is_action_just_pressed("Primary")):
+			is_shoot_btn=true
+		if(Input.is_action_just_released("Primary")):
+			is_shoot_btn=false
+		if(Input.is_action_just_pressed("Reload")):
+			if(Networking.is_server):
+				StartReload([], Networking.GetServerID())
+			else:
+				Networking.URPC(self, "StartReload", [])
 
 func _physics_process(_delta):
 	if(!is_initiated):
@@ -128,7 +140,7 @@ func Shoot():
 			is_shoot_hold=true
 		
 		if(bulets_in_clip==0):
-			StartReload()
+			StartReload([], -1)
 			$AudioStreams/Empty_clip_sound.play()
 			return
 		
@@ -145,10 +157,17 @@ func Shoot():
 				print(hited)
 		$AudioStreams/Shoot_sound.play()
 		print(bulets_in_clip)
-		recoil_force.x=sin(rotation.y)*recoil
-		recoil_force.z=cos(rotation.y)*recoil
 		
-		
+		if(name=="1"):
+			ApplyForce([rotation, recoil], Networking.GetServerID())
+		else:
+			Networking.URPC(self, "ApplyForce", [rotation, recoil], [owner_id])
+
+func ApplyForce(args:Array, caller:int):
+	if(caller!=Networking.GetServerID()):
+		return
+	recoil_force.x=sin(args[0].y)*args[1]
+	recoil_force.z=cos(args[0].y)*args[1]
 
 func SetGun(new_gun:GunBase):
 	for i in gun_holder.get_children():
@@ -169,7 +188,9 @@ func DealDamage():
 	print("HIT")
 	pass
 
-func StartReload():
+func StartReload(args:Array, caller:int):
+	if(caller!=owner_id):
+		return
 	if(!is_reloaded):
 		return
 	print("Start Reload")
