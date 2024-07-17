@@ -29,6 +29,17 @@ animation/fps=30
 animation/trimming=false
 animation/remove_immutable_tracks=true
 import_script/path=""
-_subresources={}
+_subresources={
+"materials": {
+"Material_001": {
+"use_external/enabled": false,
+"use_external/path": "res://mods/testMods/Material_001.tres"
+},
+"Material_002": {
+"use_external/enabled": false,
+"use_external/path": "res://mods/testMods/Material_002.tres"
+}
+}
+}
 gltf/naming_version=1
 gltf/embedded_image_handling=1

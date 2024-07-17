@@ -14,7 +14,7 @@
 "price":100,
 "is_auto":false,
 "is_penetration":true,
-"paths_to_scene":"testMods//Apple.gltf",
+"paths_to_scene":"testMods//Mudila.gltf",
 "shoot_sound":"testMods//test_sound.ogg",
 "reload_start_sound":"testMods//test_sound.ogg",
 "reload_end_sound":"testMods//test_sound.ogg",

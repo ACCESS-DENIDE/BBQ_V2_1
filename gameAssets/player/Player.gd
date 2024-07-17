@@ -37,6 +37,20 @@ var recoil_force:Vector3
 
 var is_shoot_btn:bool=false
 
+var gun_animation_player:AnimationPlayer
+
+var hp_max:int
+var hp_cur:int
+
+var shield_max:int
+var shield_cur:int
+
+var my_team:GameplayProcessor.TEAM
+
+signal on_hit
+signal on_deats
+
+
 func Initialize(ini_mode:PLAYER_MODE, new_owner_id:int):
 	mode=ini_mode
 	is_initiated=true
@@ -53,6 +67,14 @@ func Initialize(ini_mode:PLAYER_MODE, new_owner_id:int):
 		Networking.AddToChangeReplication(self, "is_shoot_btn", Networking.REPLICATION_MODE.FromOwner)
 		Networking.AddToFrameReplication(self, "position", Networking.REPLICATION_MODE.FromOwner)
 		Networking.AddToFrameReplication(self, "rotation", Networking.REPLICATION_MODE.FromOwner)
+
+func Spawn():
+	pass
+
+func Deats():
+	on_deats.emit()
+	
+	pass
 
 func _process(delta):
 	if(Networking.is_server):
@@ -141,7 +163,8 @@ func Shoot():
 		
 		if(bulets_in_clip==0):
 			StartReload([], -1)
-			$AudioStreams/Empty_clip_sound.play()
+			
+			SceneProcessor.loaded_scene.PlayAudio($AudioStreams/Empty_clip_sound)
 			return
 		
 		bulets_in_clip-=1
@@ -155,10 +178,10 @@ func Shoot():
 				if(hited["collider"].has_method("DealDamage")):
 					hited["collider"].DealDamage()
 				print(hited)
-		$AudioStreams/Shoot_sound.play()
+		SceneProcessor.loaded_scene.PlayAudio($AudioStreams/Shoot_sound)
 		print(bulets_in_clip)
-		
-		if(name=="1"):
+		SceneProcessor.loaded_scene.PlayAnimation(gun_animation_player, "Main_Rig|Dance_Menu")
+		if(name==str(Networking.GetServerID())):
 			ApplyForce([rotation, recoil], Networking.GetServerID())
 		else:
 			Networking.URPC(self, "ApplyForce", [rotation, recoil], [owner_id])
@@ -178,6 +201,10 @@ func SetGun(new_gun:GunBase):
 	var ref_to_model:String=gun.ref_to_model
 	var path_to_file:String=gun.ref_to_sourse
 	ModdingApi.LoadScene(ref_to_model, path_to_file, gun_holder)
+	for i in gun_holder.get_children():
+		for g in i.get_children():
+			if(g.has_method("play")):
+				gun_animation_player=g
 	$AudioStreams/Reload_start_sound.stream=gun.reload_start_sound
 	$AudioStreams/Reload_end_sound.stream=gun.reload_end_sound
 	$AudioStreams/Shoot_sound.stream=gun.shoot_sound
@@ -197,7 +224,7 @@ func StartReload(args:Array, caller:int):
 	is_reloaded=false
 	bulets_in_clip=0
 	$Timer_folder/Reload_timer.start(gun.reload_time)
-	$AudioStreams/Reload_start_sound.play()
+	SceneProcessor.loaded_scene.PlayAudio($AudioStreams/Reload_start_sound)
 
 
 
@@ -205,7 +232,7 @@ func ReloadDone():
 	var clip_size:int=gun.clip_size
 	bulets_in_clip=clip_size
 	is_reloaded=true
-	$AudioStreams/Reload_end_sound.play()
+	SceneProcessor.loaded_scene.PlayAudio($AudioStreams/Reload_end_sound)
 	print("EndReload")
 
 func AbilityUse():

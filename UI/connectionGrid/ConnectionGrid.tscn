@@ -84,4 +84,4 @@ text = "Connect"
 [connection signal="pressed" from="GridContainer/GridContainer/Connect_button" to="." method="OnConnectPress"]
 [connection signal="pressed" from="SteamConnector/GridContainer/Button" to="." method="OnCreatePress"]
 [connection signal="pressed" from="SteamConnector/GridContainer/Button2" to="." method="OnSearchPress"]
-[connection signal="pressed" from="SteamConnector/Button" to="." method="ObConnectPress"]
+[connection signal="pressed" from="SteamConnector/Button" to="." method="OnConnectSteamPress"]

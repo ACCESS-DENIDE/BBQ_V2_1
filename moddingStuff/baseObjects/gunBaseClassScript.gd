@@ -38,4 +38,5 @@ func Initialize(mod_dictionary:Dictionary, file_paths:String):
 	reload_start_sound=ModdingApi.LoadAudio(mod_dictionary["reload_start_sound"], file_paths)
 	reload_end_sound=ModdingApi.LoadAudio(mod_dictionary["reload_end_sound"], file_paths)
 	ref_to_sourse=file_paths
+	
 

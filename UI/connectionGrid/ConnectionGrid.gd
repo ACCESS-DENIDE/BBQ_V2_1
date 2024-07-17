@@ -17,16 +17,18 @@ func OnConnectPress():
 	SceneProcessor.LoadScene(preload("res://scenes/inGameScene/InGameScene.tscn"))
 
 
-func ObConnectPress():
+func OnConnectSteamPress():
 	Networking.SetMultiplayerMode(Networking.MULTIPLAYER_MODE.Steamworks)
-	
+	Networking.ConnectToListedLobby($SteamConnector/ItemList.get_selected_items()[0])
+	SceneProcessor.LoadScene(preload("res://scenes/inGameScene/InGameScene.tscn"))
 	pass # Replace with function body.
 
 
 func OnCreatePress():
 	Networking.SetMultiplayerMode(Networking.MULTIPLAYER_MODE.Steamworks)
 	Networking.HostLobby({"display_name":$SteamConnector/TextEdit.text, "max_players":32, "stat":SteamNet.LOBBY_STATUS.Invisible})
-	pass # Replace with function body.
+	SceneProcessor.LoadScene(preload("res://scenes/inGameScene/InGameScene.tscn"))
+	SceneProcessor.loaded_scene.AddPlayer(Networking.net_id)
 
 
 func OnSearchPress():
