@@ -9,7 +9,7 @@ class_name SpecialGunBase
 @export var ref_to_script:String
 var MID:String
 
-func Initialize(mod_dictionary:Dictionary, _file_paths:String):
+func Initialize(mod_dictionary:Dictionary, file_paths:String)->void:
 	MID=mod_dictionary["author"]+":"+mod_dictionary["uid"]
 	price=mod_dictionary["price"]
 	ref_to_model=mod_dictionary["paths_to_scene"]
@@ -17,5 +17,5 @@ func Initialize(mod_dictionary:Dictionary, _file_paths:String):
 	description=mod_dictionary["description"]
 
 
-func Shoot(user:Player):
+func Shoot(user:Player)->void:
 	pass

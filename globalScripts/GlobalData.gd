@@ -6,11 +6,11 @@ var ClientVariables:Dictionary
 var Settings:Dictionary
 
 
-func Initialize():
+func Initialize()->void:
 	tree_exited.connect(SaveData)
 	LoadStoredData()
 
-func LoadHardcodedData(type:String):
+func LoadHardcodedData(type:String)->void:
 	match type:
 		"Core":
 			Core["MinimalTextureSize"]=int(32)
@@ -33,10 +33,9 @@ func LoadHardcodedData(type:String):
 			
 		"Settings":
 			Settings["ShowModLoadInfo"]=bool(false)
-			pass
 
 
-func LoadStoredData():
+func LoadStoredData()->void:
 	var dir:DirAccess=DirAccess.open("res://")
 	if(!dir.dir_exists("data")):
 		dir.make_dir("data")
@@ -73,7 +72,7 @@ func LoadStoredData():
 		LoadHardcodedData("Settings")
 	
 
-func SaveData():
+func SaveData()->void:
 	var dir:DirAccess=DirAccess.open("res://")
 	if(!dir.dir_exists("data")):
 		dir.make_dir("data")
@@ -94,4 +93,3 @@ func SaveData():
 	store=FileAccess.open("res://data//settings.json", FileAccess.WRITE)
 	store.store_string(JSON.stringify(Settings, "\t"))
 	store.close()
-	pass

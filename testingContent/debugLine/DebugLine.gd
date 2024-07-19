@@ -2,7 +2,7 @@ extends Node3D
 
 class_name DebugLine
 
-func Initiate(pos1:Vector3, pos2:Vector3):
+func Initiate(pos1:Vector3, pos2:Vector3)->void:
 	var mesh_inst:MeshInstance3D=$MeshInstance3D
 	var immediate_mesh:ImmediateMesh=ImmediateMesh.new()
 	
@@ -15,6 +15,6 @@ func Initiate(pos1:Vector3, pos2:Vector3):
 	
 
 
-func OnTimerEnd():
+func OnTimerEnd()->void:
 	get_parent().remove_child(self)
 	queue_free()

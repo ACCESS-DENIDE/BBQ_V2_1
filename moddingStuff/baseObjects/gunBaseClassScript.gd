@@ -20,7 +20,7 @@ var ref_to_sourse:String
 @export var reload_end_sound:AudioStreamOggVorbis
 var MID:String
 
-func Initialize(mod_dictionary:Dictionary, file_paths:String):
+func Initialize(mod_dictionary:Dictionary, file_paths:String)->void:
 	MID=mod_dictionary["author"]+":"+mod_dictionary["uid"]
 	dist=mod_dictionary["effective_distance"]
 	damage=mod_dictionary["damage"]

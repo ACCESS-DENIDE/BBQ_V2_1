@@ -62,19 +62,19 @@ signal lobby_peers_update(peer_list:Array)
 ## Сигнал старта игры
 signal game_start()
 
-func _ready():
+func _ready()->void:
 	timer=Timer.new()
 	add_child(timer)
 	timer.timeout.connect(SendSync)
 ##Инициализация мультиплеера
 func Initialize()->bool:
-	var dict={}
+	var dict:Dictionary={}
 	SteamNet.Initiate(dict, int(GlobalData.Core["AppID"]))
 	LANnet.Initiate()
 	
 	return true
 
-func _process(_delta):
+func _process(delta:float)->void:
 	
 	if(!is_online):
 		return
@@ -85,30 +85,30 @@ func _process(_delta):
 	LoadOnChange()
 
 
-func RecievedMessage(id:int, msg:String):
+func RecievedMessage(id:int, msg:String)->void:
 	message_recieved.emit(id, msg)
 
-func UpdatePeerList():
+func UpdatePeerList()->void:
 	match cur_mode:
 		0:
 			lobby_peers_update.emit(SteamNet.GetLobbyPeers())
 		1:
 			lobby_peers_update.emit(LANnet.connected_peers)
 
-func DataUpdate():
+func DataUpdate()->void:
 	lobby_data_update.emit()
 
 
-func StartDataSync():
+func StartDataSync()->void:
 	timer.start(sync_clock)
-	pass
 
-func StopDataSync():
+
+func StopDataSync()->void:
 	timer.stop()
-	pass
 
 
-func SendSync():
+
+func SendSync()->void:
 	if(rel_sheet.keys().size()>0):
 		URPC(self ,"LoadVariabels", [rel_sheet])
 	
@@ -120,50 +120,48 @@ func SendSync():
 
 
 ## Функция упаковки некритичных переменных
-func LoadUnrel():
-	for i in unrel_list:
-		var str_name=i.split(".")[0]
-		var ref = get_node(str_name)
+func LoadUnrel()->void:
+	for i:String in unrel_list:
+		var str_name:String=i.split(".")[0]
+		var ref:Node3D = get_node(str_name)
 		unrel_sheet[i+".comm"]=ref.get(i.split(".")[1])
-	pass
+
 
 
 ## Функция упаковки критичных переменных
-func LoadRel():
-	for i in rel_list:
-		var ref = get_node(i.split(".")[0])
+func LoadRel()->void:
+	for i:String in rel_list:
+		var ref:Node3D = get_node(i.split(".")[0])
 		rel_sheet[i+".comm"]=ref.get(i.split(".")[1])
 
 ## Функция упаковки переменных при изменении
-func LoadOnChange():
-	for i in on_change_list.keys():
-		var ref = get_node(i.split(".")[0])
-		var val=ref.get(i.split(".")[1])
+func LoadOnChange()->void:
+	for i:String in on_change_list.keys():
+		var ref:Node3D = get_node(i.split(".")[0])
+		var val:Variant=ref.get(i.split(".")[1])
 		if(on_change_list[i]!=val):
 			rel_sheet[i+".unic"]=val
 			on_change_list[i]=val
 
 
 ## Функция вызываемая при подключении нового пира
-func NewPeerConnected(id:int):
+func NewPeerConnected(id:int)->void:
 	if(!is_server):
 		return
 	
 	peer_connected.emit(id)
-	
-	pass
+
 
 ## Функция вызываемая при отключении пира
-func PeerDisconnected(id:int):
+func PeerDisconnected(id:int)->void:
 	if(!is_server):
 		return
 	
 	peer_disconnected.emit(id)
-	
-	pass
+
 
 ## Функция вызываемая при создании сервера
-func ServerCreated(my_id:int):
+func ServerCreated(my_id:int)->void:
 	is_server=true
 	is_online=true
 	net_id=my_id
@@ -172,7 +170,7 @@ func ServerCreated(my_id:int):
 	StartDataSync()
 
 ## Функция вызываемая при подключении к серверу
-func ConnectedToServer(server_id:int):
+func ConnectedToServer(server_id:int)->void:
 	is_server=false
 	is_online=true
 	match cur_mode:
@@ -185,7 +183,7 @@ func ConnectedToServer(server_id:int):
 	StartDataSync()
 
 ## Функция вызываемая при отключении от сервера
-func DisconnectedFromServer():
+func DisconnectedFromServer()->void:
 	is_server=false
 	is_online=false
 	
@@ -193,19 +191,19 @@ func DisconnectedFromServer():
 	StopDataSync()
 
 ## Функция вызываемая при ощибке подключения
-func ConnectionFailed():
+func ConnectionFailed()->void:
 	is_server=false
 	is_online=false
 	connection_failed.emit()
 
 ## Функция вызываемая при закрытии сервера
-func CloseServer():
+func CloseServer()->void:
 	is_server=false
 	is_online=false
 	server_closed.emit()
 	StopDataSync()
 
-func StartGameSignal():
+func StartGameSignal()->void:
 	game_start.emit()
 
 ## Функция создания лобби, на вход получает словарь с данными лобби:
@@ -213,7 +211,7 @@ func StartGameSignal():
 ## stat-Статус для стим-лобби(Private, Friends, Public, Invisible)
 ## port- Порт для LAN лобби
 ## max_players-максимум игроков
-func HostLobby(params:Dictionary):
+func HostLobby(params:Dictionary)->void:
 	if(is_online):
 		return
 	
@@ -227,7 +225,7 @@ func HostLobby(params:Dictionary):
 ## lobby_id-ID лобби в системе стима
 ## ip-IP адрес для LAN лобби
 ## port- Порт для LAN лобби
-func ConnectToLobby(params:Dictionary):
+func ConnectToLobby(params:Dictionary)->void:
 	if(is_online):
 		return
 	
@@ -238,7 +236,7 @@ func ConnectToLobby(params:Dictionary):
 			LANnet.ConnectLAN(params["ip"], params["port"])
 
 ## Функция выхода из лобби
-func Leave():
+func Leave()->void:
 	if(!is_online):
 		return
 	
@@ -247,10 +245,9 @@ func Leave():
 			SteamNet.LeaveLobby()
 		1:
 			LANnet.LeaveLan()
-	pass
 
 ## Устанавливает текущий режим мультиплеера, если возможно
-func SetMultiplayerMode(new_mode:MULTIPLAYER_MODE):
+func SetMultiplayerMode(new_mode:MULTIPLAYER_MODE)->void:
 	if(is_online):
 		return
 	cur_mode=new_mode
@@ -265,14 +262,16 @@ func GetMultiplayerMode()->MULTIPLAYER_MODE:
 ## procedure_name-Имя вызываемой процедуры
 ## args-аргументы в виде массива
 ## peers- пиры, на которых нужно вызвать процедуру
-func URPC(caller:Node ,procedure_name:String, args:Array, peers:Array=[], is_reliable:bool=true):
+func URPC(caller:Node ,procedure_name:String, args:Array, peers:Array=[], is_reliable:bool=true)->void:
 	
 	var packet:Dictionary={}
 	
 	packet["function"]=procedure_name
 	packet["args"]=args
-	packet["sender"]=net_id
+	packet["sender"]=GetNetworkID()
 	packet["call_path"]=caller.get_path()
+	
+	peers.erase(Networking.GetNetworkID())
 	
 	match cur_mode:
 		0:
@@ -281,7 +280,7 @@ func URPC(caller:Node ,procedure_name:String, args:Array, peers:Array=[], is_rel
 			if(is_reliable):
 				if(peers.size()>0):
 					if(is_server):
-						for i in peers:
+						for i:int in peers:
 							rpc_id(i, "GetUniversalRPCReliable", packet)
 				else:
 					if(is_server):
@@ -291,7 +290,7 @@ func URPC(caller:Node ,procedure_name:String, args:Array, peers:Array=[], is_rel
 			else:
 				if(peers.size()>0):
 					if(is_server):
-						for i in peers:
+						for i:int in peers:
 							rpc_id(i, "GetUniversalRPC", packet)
 				else:
 					if(is_server):
@@ -303,7 +302,7 @@ func URPC(caller:Node ,procedure_name:String, args:Array, peers:Array=[], is_rel
 ## procedure_name-Имя вызываемой процедуры
 ## args-аргументы в виде массива
 ## node- нода, владельцу которой нужно передать управление
-func URPCOwner(procedure_name:String, args:Array, node:Node, is_reliable:bool=true):
+func URPCOwner(procedure_name:String, args:Array, node:Node, is_reliable:bool=true)->void:
 	
 	var repl_owner:int
 	if("owner_id" in node):
@@ -331,35 +330,35 @@ func URPCOwner(procedure_name:String, args:Array, node:Node, is_reliable:bool=tr
 
 
 @rpc("any_peer", "unreliable")
-func GetUniversalRPC(packet:Dictionary):
+func GetUniversalRPC(packet:Dictionary)->void:
 	if(packet.keys().has("function")):
 		var rpc_func:Callable
 		if(packet["function"]=="LoadVariabels"):
 			rpc_func=Callable(self, "LoadVariabels")
 		else:
-			var caller=get_node(packet["call_path"])
+			var caller:Node3D=get_node(packet["call_path"])
 			rpc_func=Callable(caller, packet["function"])
 		rpc_func.call(packet["args"], multiplayer.get_remote_sender_id())
-	pass
+
 
 @rpc("any_peer", "reliable")
-func GetUniversalRPCReliable(packet:Dictionary):
+func GetUniversalRPCReliable(packet:Dictionary)->void:
 	if(packet.keys().has("function")):
 		var rpc_func:Callable
 		if(packet["function"]=="LoadVariabels"):
 			rpc_func=Callable(self, "LoadVariabels")
 		else:
-			var caller=get_node(packet["call_path"])
+			var caller:Node3D=get_node(packet["call_path"])
 			rpc_func=Callable(caller, packet["function"])
 		rpc_func.call(packet["args"], multiplayer.get_remote_sender_id())
-	pass
+
 
 
 
 ## Добавляет переменную в автореплецируемые
 ## ref-ссылка на источник переменной
 ## prop_name-имя переменной
-func AddToFrameReplication(ref:Node, prop_name:String, destination:REPLICATION_MODE=REPLICATION_MODE.FromServer, is_reliable:bool=false):
+func AddToFrameReplication(ref:Node, prop_name:String, destination:REPLICATION_MODE=REPLICATION_MODE.FromServer, is_reliable:bool=false)->void:
 	var repl_owner:int
 	if("owner_id" in ref):
 		repl_owner=ref.owner_id
@@ -368,7 +367,7 @@ func AddToFrameReplication(ref:Node, prop_name:String, destination:REPLICATION_M
 	
 	if(destination==REPLICATION_MODE.FromServer && !is_server):
 		return
-	if(destination==REPLICATION_MODE.FromOwner && (repl_owner!=net_id)):
+	if(destination==REPLICATION_MODE.FromOwner && (repl_owner!=GetNetworkID())):
 		return
 	
 	var path:String=str(ref.get_path())
@@ -384,7 +383,7 @@ func AddToFrameReplication(ref:Node, prop_name:String, destination:REPLICATION_M
 ## Добавляет переменную в автореплецируемые при изменении
 ## ref-ссылка на источник переменной
 ## prop_name-имя переменной
-func AddToChangeReplication(ref:Node, prop_name:String, destination:REPLICATION_MODE=REPLICATION_MODE.FromServer):
+func AddToChangeReplication(ref:Node, prop_name:String, destination:REPLICATION_MODE=REPLICATION_MODE.FromServer)->void:
 	var repl_owner:int
 	if("owner_id" in ref):
 		repl_owner=ref.owner_id
@@ -393,7 +392,7 @@ func AddToChangeReplication(ref:Node, prop_name:String, destination:REPLICATION_
 	
 	if(destination==REPLICATION_MODE.FromServer && !is_server):
 		return
-	if(destination==REPLICATION_MODE.FromOwner && (repl_owner!=net_id)):
+	if(destination==REPLICATION_MODE.FromOwner && (repl_owner!=GetNetworkID())):
 		return
 	
 	var path:String=ref.get_path()
@@ -403,7 +402,7 @@ func AddToChangeReplication(ref:Node, prop_name:String, destination:REPLICATION_
 ## Единоразово обновляет переменную
 ## ref-ссылка на источник переменной
 ## prop_name-имя переменной
-func OneTimeSync(ref:Node, prop_name:String, destination:REPLICATION_MODE=REPLICATION_MODE.FromServer, is_reliable:bool=true):
+func OneTimeSync(ref:Node, prop_name:String, destination:REPLICATION_MODE=REPLICATION_MODE.FromServer, is_reliable:bool=true)->void:
 	var repl_owner:int
 	if("owner_id" in ref):
 		repl_owner=ref.owner_id
@@ -412,12 +411,12 @@ func OneTimeSync(ref:Node, prop_name:String, destination:REPLICATION_MODE=REPLIC
 	
 	if(destination==REPLICATION_MODE.FromServer && !is_server):
 		return
-	if(destination==REPLICATION_MODE.FromOwner && (repl_owner!=net_id)):
+	if(destination==REPLICATION_MODE.FromOwner && (repl_owner!=GetNetworkID())):
 		return
 	
 	
-	var path=ref.get_path()
-	var val=ref.get(prop_name)
+	var path:String=ref.get_path()
+	var val:Variant=ref.get(prop_name)
 	if(is_reliable):
 		rel_sheet[str(path)+"."+prop_name+"."+"unic"]=val
 	else:
@@ -426,20 +425,20 @@ func OneTimeSync(ref:Node, prop_name:String, destination:REPLICATION_MODE=REPLIC
 ## блокирует обновление переменной
 ## ref-ссылка на источник переменной
 ## prop_name-имя переменной
-func BlockSync(ref:Node, prop:String):
+func BlockSync(ref:Node, prop:String)->void:
 	blocked_sync.push_back(str(ref.get_path())+"."+prop)
 
-func LoadVariabels(data:Array, caller:int):
+func LoadVariabels(data:Array, caller:int)->void:
 	var variable_data:Dictionary=data[0]
 	
 	
 	
-	for i in variable_data.keys():
+	for i:String in variable_data.keys():
 		var path:String=i.split(".")[0]
 		var param:String=i.split(".")[1]
 		var unic:String=i.split(".")[2]
 		
-		var ref=get_node(path)
+		var ref:Node3D=get_node(path)
 		if(ref==null):
 			print("Error, variable not found")
 		else:
@@ -490,26 +489,26 @@ func GetConnectedPeers()->Array:
 	
 
 ## Начинает поиск быстрого лобби
-func QuickLobby():
+func QuickLobby()->void:
 	pass
 
 ## Отменяет поиск быстрого лобби
-func CancelQuickLobby():
+func CancelQuickLobby()->void:
 	pass
 
 ## Отправляет сообщение в текстовый чат
-func SendTexstMessage(msg:String):
+func SendTexstMessage(msg:String)->int:
 	if(!is_online):
 		return -1
 	match cur_mode:
 		0:
 			return SteamNet.SendTexstMessage(msg)
 		1:
-			return LANnet.SendTexstMessage(msg)
+			LANnet.SendTexstMessage(msg)
 	return -1
 
 ## Обновляет данные лобби на сервере
-func UpdateDataOnServer(var_name:String, new_val:String):
+func UpdateDataOnServer(var_name:String, new_val:String)->void:
 	if(!is_online):
 		return
 	match cur_mode:
@@ -533,18 +532,18 @@ func GetDataFromLobby(var_name:String)->String:
 
 
 ## Отправляет сигнал начала игры
-func StartGame():
+func StartGame()->void:
 	if(!is_online):
-		return ""
+		return
 	match cur_mode:
 		0:
-			return SteamNet.SendStartSignal()
+			SteamNet.SendStartSignal()
 		1:
-			return LANnet.SendStartSignal()
-	return ""
+			LANnet.SendStartSignal()
+	return 
 
 ## Запуск лобби по имени с дальнейшим отображением в списке
-func StartLobbySearch(search_name:String, dist:SteamNet.SEARCH_DIST, calb_list_ref:ItemList):
+func StartLobbySearch(search_name:String, dist:SteamNet.SEARCH_DIST, calb_list_ref:ItemList)->int:
 	if(cur_mode!=MULTIPLAYER_MODE.Steamworks):
 		return -1
 	
@@ -552,9 +551,10 @@ func StartLobbySearch(search_name:String, dist:SteamNet.SEARCH_DIST, calb_list_r
 	found_arr.clear()
 	calb_list.clear()
 	SteamNet.SearchLobbies(dist, search_name, SearchCalback)
+	return 1
 
 ## Подключение к лобби, найденному в процессе поиска
-func ConnectToListedLobby(id:int):
+func ConnectToListedLobby(id:int)->int:
 	if(cur_mode!=MULTIPLAYER_MODE.Steamworks):
 		return -1
 	
@@ -562,12 +562,23 @@ func ConnectToListedLobby(id:int):
 		return -1
 	
 	SteamNet.ConnectSteam(found_arr[id])
-	
+	return 1
 
 ## Системный калюэк для поиска
-func SearchCalback(result:Array):
+func SearchCalback(result:Array)->void:
 	found_arr=result
-	for i in result:
+	for i:int in result:
 		var lobby_name:String=Steam.getLobbyData(i, "lobby_name")
 		if(lobby_name!=""):
 			calb_list.add_item(lobby_name)
+
+func GetNetworkID()->int:
+	if(!is_online):
+		return -1
+	match cur_mode:
+		0:
+			return SteamNet.steam_id
+		1:
+			
+			return multiplayer.get_unique_id()
+	return -1

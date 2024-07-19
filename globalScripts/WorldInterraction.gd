@@ -4,9 +4,8 @@ extends Node
 
 func Raycast(pos1:Vector3, angle:float, dist:float, caster_coll:CollisionObject3D, team:GameplayProcessor.TEAM, max_intersections:int=1, is_include_enemy:bool=true, is_include_ally:bool=false)->Dictionary:
 	var world:PhysicsDirectSpaceState3D=caster_coll.get_world_3d().direct_space_state
-	var shape:PhysicsShapeQueryParameters3D=PhysicsShapeQueryParameters3D.new()
-	var ignore_rids:Array[RID]
-	var ret:Array[Dictionary]
+	var ignore_rids:Array[RID]=[]
+	var ret:Array[Dictionary]=[]
 	ignore_rids.append(caster_coll.get_rid())
 	if(!is_include_ally):
 		var append_arr:Array[RID]=GameplayProcessor.GetAllyRids(team)

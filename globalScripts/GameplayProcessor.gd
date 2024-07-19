@@ -3,15 +3,15 @@ extends Node
 enum TEAM {RED=-1, NO_TEAM=0, BLUE=1}
 enum GAMEMODES{CTF=0, BF=1, DM=2, TDM=3, CP=4, TGS=5, CK=6, BW=7, VRS=8, SND=9}
 
-var red_arr:Array
-var blue_arr:Array
-var nt_arr:Array
+var red_arr:Array[Node3D]
+var blue_arr:Array[Node3D]
+var nt_arr:Array[Node3D]
 
 var red_base:Node3D
 var blue_base:Node3D
 
-var respawns:Array
-var shuffled_respawns:Array
+var respawns:Array[Node3D]
+var shuffled_respawns:Array[Node3D]
 
 var CurGetAlly:Callable
 var CurGetEnemy:Callable
@@ -32,22 +32,22 @@ func GetEnemyRids(requestor_team:TEAM)->Array[RID]:
 func RequestRespawn(requester:Node3D)->Node3D:
 	return CurRequestRespawn.call(requester)
 
-func AddPlayer(id:int):
+func AddPlayer(id:int)->void:
 	pass
 
-func RemovePlayer(id:int):
+func RemovePlayer(id:int)->void:
 	pass
 
-func OnStartDistribution():
+func OnStartDistribution()->void:
 	pass
 
-func TeamSellected():
+func TeamSellected()->void:
 	pass
 
-func SwitchTeam():
+func SwitchTeam()->void:
 	pass
 
-func SetGamemode(new_gm:GAMEMODES):
+func SetGamemode(new_gm:GAMEMODES)->void:
 	match  new_gm:
 		GAMEMODES.CTF:
 			pass
@@ -74,12 +74,12 @@ func GetTeamedAlly(requestor_team:TEAM)->Array[RID]:
 	var ret:Array[RID]=[]
 	match requestor_team:
 		TEAM.RED:
-			for i in red_arr:
+			for i:Node3D in red_arr:
 				ret.append(i)
 		TEAM.NO_TEAM:
 			ret=[]
 		TEAM.BLUE:
-			for i in blue_arr:
+			for i:Node3D in blue_arr:
 				ret.append(i)
 	return ret
 
@@ -87,21 +87,21 @@ func GetTeamedEnemies(requestor_team:TEAM)->Array[RID]:
 	var ret:Array[RID]=[]
 	match requestor_team:
 		TEAM.RED:
-			for i in blue_arr:
+			for i:Node3D in blue_arr:
 				ret.append(i)
-			for i in nt_arr:
+			for i:Node3D in nt_arr:
 				ret.append(i)
 		TEAM.NO_TEAM:
-			for i in blue_arr:
+			for i:Node3D in blue_arr:
 				ret.append(i)
-			for i in nt_arr:
+			for i:Node3D in nt_arr:
 				ret.append(i)
-			for i in red_arr:
+			for i:Node3D in red_arr:
 				ret.append(i)
 		TEAM.BLUE:
-			for i in nt_arr:
+			for i:Node3D in nt_arr:
 				ret.append(i)
-			for i in red_arr:
+			for i:Node3D in red_arr:
 				ret.append(i)
 	return ret
 
@@ -111,17 +111,17 @@ func GetFreeForAllAlly(requestor_team:TEAM)->Array[RID]:
 
 func GetFreeForAllEnemy(requestor_team:TEAM)->Array[RID]:
 	var ret:Array[RID]=[]
-	for i in blue_arr:
+	for i:Node3D in blue_arr:
 		ret.append(i)
-	for i in nt_arr:
+	for i:Node3D in nt_arr:
 		ret.append(i)
-	for i in red_arr:
+	for i:Node3D in red_arr:
 		ret.append(i)
 	return ret
 
 func GetRandomSpawn(requester:Node3D)->Node3D:
 	if (shuffled_respawns.size()==0):
-		for i in respawns:
+		for i:Node3D in respawns:
 			shuffled_respawns.append(i)
 		shuffled_respawns.shuffle()
 	
@@ -133,15 +133,15 @@ func GetBaseSpawn(requester:Node3D)->Node3D:
 		return red_base
 	else:
 		return blue_base
-	return null
 
-func AddPlayerInTeams(id:int):
+
+func AddPlayerInTeams(id:int)->void:
 	if(red_arr.size()>blue_arr.size()):
 		pass
 	else:
 		pass
 
-func AddPlayerFreeForAll(id:int):
+func AddPlayerFreeForAll(id:int)->void:
 	pass
 
 

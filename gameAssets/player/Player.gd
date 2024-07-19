@@ -5,7 +5,7 @@ class_name Player
 enum PLAYER_MODE {master=0, puppet=1}
 
 @onready var camera:Camera3D = $Camera
-@onready var gun_holder = $Gun_holder
+@onready var gun_holder:Node3D = $Gun_holder
 
 @export var mode:PLAYER_MODE
 
@@ -50,16 +50,20 @@ var my_team:GameplayProcessor.TEAM
 signal on_hit
 signal on_deats
 
+var UID:String=""
 
-func Initialize(ini_mode:PLAYER_MODE, new_owner_id:int):
-	mode=ini_mode
+func Initialize(new_owner_id:int)->void:
+	if(new_owner_id==Networking.GetNetworkID()):
+		mode=PLAYER_MODE.master
+	else:
+		mode=PLAYER_MODE.puppet
 	is_initiated=true
 	owner_id=new_owner_id
 	
 	## TODO: Remove debug gun setter
 	SetGun(ModdingApi.gun_mods[0])
 	
-	if(ini_mode==PLAYER_MODE.puppet):
+	if(mode==PLAYER_MODE.puppet):
 		remove_child(camera)
 		camera.queue_free()
 		camera=null
@@ -68,15 +72,14 @@ func Initialize(ini_mode:PLAYER_MODE, new_owner_id:int):
 		Networking.AddToFrameReplication(self, "position", Networking.REPLICATION_MODE.FromOwner)
 		Networking.AddToFrameReplication(self, "rotation", Networking.REPLICATION_MODE.FromOwner)
 
-func Spawn():
+func Spawn()->void:
 	pass
 
-func Deats():
+func Deats()->void:
 	on_deats.emit()
-	
-	pass
 
-func _process(delta):
+
+func _process(delta:float)->void:
 	if(Networking.is_server):
 		if(is_shoot_btn):
 			Shoot()
@@ -93,7 +96,7 @@ func _process(delta):
 			else:
 				Networking.URPC(self, "StartReload", [])
 
-func _physics_process(_delta):
+func _physics_process(delta:float)->void:
 	if(!is_initiated):
 		return
 	if(mode==0):
@@ -126,7 +129,7 @@ func _physics_process(_delta):
 		rotation=new_rot
 		camera.rotation.y=0-new_rot.y
 
-func Shoot():
+func Shoot()->void:
 	if(is_freezed):
 		return
 	if(is_shocked):
@@ -139,60 +142,60 @@ func Shoot():
 		if(gun==null):
 			##TODO: Add send error to server
 			pass
-		
-		var dist:float=gun.dist
-		var damage:float=gun.damage
-		var spread:float=gun.spread
-		var rps:float=gun.rps
-		var traces_per_shot:int=gun.traces_per_shot
-		var recoil:float=gun.recoil
-		var is_auto:bool=gun.is_auto
-		var is_penetrating:bool=gun.is_penetrating
-		
-		if(!is_reloaded):
-			return
-		rps=(1/float(rps))*1000
-		if(Time.get_ticks_msec()-last_shoot<rps):
-			return
-		
-		if(is_shoot_hold):
-			if(!is_auto):
-				return
 		else:
-			is_shoot_hold=true
-		
-		if(bulets_in_clip==0):
-			StartReload([], -1)
+			var dist:float=gun.dist
+			var damage:float=gun.damage
+			var spread:float=gun.spread
+			var rps:float=gun.rps
+			var traces_per_shot:int=gun.traces_per_shot
+			var recoil:float=gun.recoil
+			var is_auto:bool=gun.is_auto
+			var is_penetrating:bool=gun.is_penetrating
 			
-			SceneProcessor.loaded_scene.PlayAudio($AudioStreams/Empty_clip_sound)
-			return
-		
-		bulets_in_clip-=1
-		
-		var rng=RandomNumberGenerator.new()
-		for i in range(0, traces_per_shot):
-			var generated_angle:float=randf_range(-spread, spread)
-			var spread_angle:float=generated_angle*PI/180
-			var hited:Dictionary=WorldInterraction.Raycast(position, rotation.y+spread_angle, dist, $".", GameplayProcessor.TEAM.NO_TEAM)
-			if(hited!={}):
-				if(hited["collider"].has_method("DealDamage")):
-					hited["collider"].DealDamage()
-				print(hited)
-		SceneProcessor.loaded_scene.PlayAudio($AudioStreams/Shoot_sound)
-		print(bulets_in_clip)
-		SceneProcessor.loaded_scene.PlayAnimation(gun_animation_player, "Main_Rig|Dance_Menu")
-		if(name==str(Networking.GetServerID())):
-			ApplyForce([rotation, recoil], Networking.GetServerID())
-		else:
-			Networking.URPC(self, "ApplyForce", [rotation, recoil], [owner_id])
+			if(!is_reloaded):
+				return
+			rps=(1/float(rps))*1000
+			if(Time.get_ticks_msec()-last_shoot<rps):
+				return
+			
+			if(is_shoot_hold):
+				if(!is_auto):
+					return
+			else:
+				is_shoot_hold=true
+			
+			if(bulets_in_clip==0):
+				StartReload([], -1)
+				
+				SceneProcessor.loaded_scene.PlayAudio($AudioStreams/Empty_clip_sound)
+				return
+			
+			bulets_in_clip-=1
+			
+			var rng:RandomNumberGenerator=RandomNumberGenerator.new()
+			for i in range(0, traces_per_shot):
+				var generated_angle:float=randf_range(-spread, spread)
+				var spread_angle:float=generated_angle*PI/180
+				var hited:Dictionary=WorldInterraction.Raycast(position, rotation.y+spread_angle, dist, $".", GameplayProcessor.TEAM.NO_TEAM)
+				if(hited!={}):
+					if(hited["collider"].has_method("DealDamage")):
+						hited["collider"].DealDamage()
+					print(hited)
+			SceneProcessor.loaded_scene.PlayAudio($AudioStreams/Shoot_sound)
+			print(bulets_in_clip)
+			SceneProcessor.loaded_scene.PlayAnimation(gun_animation_player, "Main_Rig|Dance_Menu")
+			if(name==str(Networking.GetServerID())):
+				ApplyForce([rotation, recoil], Networking.GetServerID())
+			else:
+				Networking.URPC(self, "ApplyForce", [rotation, recoil], [owner_id])
 
-func ApplyForce(args:Array, caller:int):
+func ApplyForce(args:Array, caller:int)->void:
 	if(caller!=Networking.GetServerID()):
 		return
 	recoil_force.x=sin(args[0].y)*args[1]
 	recoil_force.z=cos(args[0].y)*args[1]
 
-func SetGun(new_gun:GunBase):
+func SetGun(new_gun:GunBase)->void:
 	for i in gun_holder.get_children():
 		gun_holder.remove_child(i)
 		i.queue_free()
@@ -211,11 +214,11 @@ func SetGun(new_gun:GunBase):
 	bulets_in_clip=clip_size
 	
 
-func DealDamage():
+func DealDamage()->void:
 	print("HIT")
-	pass
 
-func StartReload(args:Array, caller:int):
+
+func StartReload(args:Array, caller:int)->void:
 	if(caller!=owner_id):
 		return
 	if(!is_reloaded):
@@ -228,20 +231,19 @@ func StartReload(args:Array, caller:int):
 
 
 
-func ReloadDone():
+func ReloadDone()->void:
 	var clip_size:int=gun.clip_size
 	bulets_in_clip=clip_size
 	is_reloaded=true
 	SceneProcessor.loaded_scene.PlayAudio($AudioStreams/Reload_end_sound)
 	print("EndReload")
 
-func AbilityUse():
+func AbilityUse()->void:
 	if(ability_cd!=0):
 		return
 	
 	ability_cd=ability.reload_base
 	## TODO: Guess...
 	#ability.Use(self)
-	
-	pass
+
 

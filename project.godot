@@ -29,6 +29,12 @@ SceneProcessor="*res://globalScripts/sceneProcessor/SceneProcessor.tscn"
 GameplayProcessor="*res://globalScripts/GameplayProcessor.gd"
 WorldInterraction="*res://globalScripts/WorldInterraction.gd"
 
+[debug]
+
+gdscript/warnings/unused_variable=0
+gdscript/warnings/unused_parameter=0
+gdscript/warnings/untyped_declaration=2
+
 [display]
 
 window/size/viewport_width=1920
@@ -38,6 +44,10 @@ window/stretch/mode="canvas_items"
 [editor_plugins]
 
 enabled=PackedStringArray("res://addons/ScreenSwitcher/plugin.cfg", "res://addons/Todo_Manager/plugin.cfg", "res://addons/diagnosticlist/plugin.cfg")
+
+[filesystem]
+
+import/blender/enabled=false
 
 [godot_idea_board]
 

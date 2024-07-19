@@ -5,8 +5,6 @@ const api_version:float=0.1
 const mod_folder_path:String="res://mods//"
 
 var ability_mods:Array
-var map_floor_mods:Array
-var map_wall_mods:Array
 var gun_mods:Array
 var special_weapon_mods:Array
 var prop_mods:Array
@@ -15,15 +13,13 @@ var entity_mods:Array
 
 signal ModLoaded(path:String)
 
-func Initialize():
+func Initialize()->void:
 	LoadMods()
 	
 	
 	if(GlobalData.Settings["ShowModLoadInfo"]):
 		var string_info:String
 		string_info="Mod load completed, loaded:\n
-		Walls: "+str(map_wall_mods.size())+"\n
-		Floors: "+str(map_floor_mods.size())+"\n
 		Ability: "+str(ability_mods.size())+"\n
 		Weapons: "+str(gun_mods.size())+"\n
 		Special weapons: "+str(special_weapon_mods.size())+"\n
@@ -31,22 +27,21 @@ func Initialize():
 		Entity: "+str(entity_mods.size())
 		OS.alert(string_info, "Mods loaded successfuly")
 
-func LoadMods():
+func LoadMods()->void:
 	LoadModsFromDir(mod_folder_path)
-	pass
 
 
-func LoadModsFromDir(dir:String):
+func LoadModsFromDir(dir:String)->void:
 	var mod_folder:DirAccess=DirAccess.open(dir)
 	
-	var recurse_folders=mod_folder.get_directories()
+	var recurse_folders:PackedStringArray=mod_folder.get_directories()
 	
 	for i in recurse_folders:
 		LoadModsFromDir(dir+"//"+i)
 	
-	var files=mod_folder.get_files()
+	var files:PackedStringArray=mod_folder.get_files()
 	
-	for i in files:
+	for i:String in files:
 		if(i.split(".")[1]=="json"):
 			var loaded_json:Dictionary
 			var file_path:String=dir+"//"+i
@@ -58,18 +53,6 @@ func LoadModsFromDir(dir:String):
 			if(!CheckVersion(loaded_json, file_path)):
 				return
 			match loaded_json["type"]:
-				"map_floor":
-					if(!CheckModTags(loaded_json, file_path, ["speed_modifier_chance", "paths_to_scene", "step_sound"])):
-						return
-					var new_floor:MapFloor=MapFloor.new()
-					new_floor.Initialize(loaded_json, file_path)
-					map_floor_mods.append(new_floor)
-				"map_wall":
-					if(!CheckModTags(loaded_json, file_path, ["paths_to_scene", "pierce_chance", "hit_sound"])):
-						return
-					var new_wall:MapWall=MapWall.new()
-					new_wall.Initialize(loaded_json, file_path)
-					map_wall_mods.append(new_wall)
 				"ability":
 					if(!CheckModTags(loaded_json, file_path, ["paths_to_script", "reload_base"])):
 						return
@@ -106,15 +89,9 @@ func LoadModsFromDir(dir:String):
 					prop_mods.append(new_entity)
 				_:
 					CriticalLoadError("Unknown mod type", file_path)
-	
-	pass
 
 
-func TestGDApiFunc(a:int, b:int):
-	var c=a+b
-	return c
-
-func CriticalLoadError(reason:String, location:String):
+func CriticalLoadError(reason:String, location:String)->void:
 	location=location.replace("//", "/")
 	reason=reason.replace("//", "/")
 	var err:String
@@ -124,7 +101,7 @@ func CriticalLoadError(reason:String, location:String):
 	get_tree().quit()
 
 func CheckModTags(dic:Dictionary, dir:String, tags:Array)->bool:
-	for i in tags:
+	for i:String in tags:
 		if(!dic.has(i)):
 			CriticalLoadError("Mod has no data: ["+i+"]", dir)
 			return false
@@ -168,9 +145,9 @@ func LoadScript(script_dist:String, script_owner:Node3D, functions:Array, root_p
 		return false
 	
 	var script_file:FileAccess=FileAccess.open(mod_folder_path+script_dist,FileAccess.READ)
-	var internal_script=script_file.get_as_text()
+	var internal_script:String=script_file.get_as_text()
 	script_file.close()
-	for i in functions:
+	for i:String in functions:
 		if(!CheckFunctionExistance(internal_script, i, mod_folder_path+script_dist, root_path)):
 			return false
 	
@@ -192,11 +169,10 @@ func LoadTextures(path:String, root_path:String)->ImageTexture:
 	if(!CheckFileFormat(path, root_path, "png")):
 		return null
 	
-	var err=img.load(mod_folder_path+path)
+	img.load(mod_folder_path+path)
 	
 	var texture_size:int=int(GlobalData.Core["MinimalTextureSize"])
-	if(err!=OK):
-		return ret
+
 	ret=ImageTexture.new()
 	ret=ImageTexture.create_from_image(img)
 	
@@ -241,12 +217,9 @@ func LoadScene(path:String, root_path:String, parrent:Node3D)->Node3D:
 	
 	if(!CheckFileFormat(path, root_path, "gltf")):
 		return null
-	var gltf_document_load = GLTFDocument.new()
-	var gltf_state_load = GLTFState.new()
+	var gltf_document_load:GLTFDocument = GLTFDocument.new()
+	var gltf_state_load:GLTFState = GLTFState.new()
 	gltf_document_load.append_from_file("res://mods//"+path, gltf_state_load)
-	var gltf_scene_root_node = gltf_document_load.generate_scene(gltf_state_load)
+	var gltf_scene_root_node:Node3D  = gltf_document_load.generate_scene(gltf_state_load)
 	parrent.add_child(gltf_scene_root_node)
 	return gltf_scene_root_node
-	
-	
-
