@@ -6,6 +6,7 @@ enum PLAYER_MODE {master=0, puppet=1}
 
 @onready var camera:Camera3D = $Camera
 @onready var gun_holder:Node3D = $Gun_holder
+@onready var view_vinette:Node3D = $ViewVinette
 
 @export var mode:PLAYER_MODE
 
@@ -61,12 +62,16 @@ func Initialize(new_owner_id:int)->void:
 	owner_id=new_owner_id
 	
 	## TODO: Remove debug gun setter
-	SetGun(ModdingApi.gun_mods[0])
+	#SetGun(ModdingApi.gun_mods[0])
 	
 	if(mode==PLAYER_MODE.puppet):
 		remove_child(camera)
 		camera.queue_free()
 		camera=null
+		
+		remove_child(view_vinette)
+		view_vinette.queue_free()
+		view_vinette=null
 	else:
 		Networking.AddToChangeReplication(self, "is_shoot_btn", Networking.REPLICATION_MODE.FromOwner)
 		Networking.AddToFrameReplication(self, "position", Networking.REPLICATION_MODE.FromOwner)

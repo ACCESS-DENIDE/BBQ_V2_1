@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3 uid="uid://c68vahhiuu801"]
+
+[ext_resource type="Shader" path="res://shaders/ViewVinete.gdshader" id="1_pu4uw"]
+[ext_resource type="Texture2D" uid="uid://bhwqis6jhd3dj" path="res://icon.svg" id="2_qcfio"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_pu4uw")
+shader_parameter/is_in_fog = true
+shader_parameter/object_texture = ExtResource("2_qcfio")

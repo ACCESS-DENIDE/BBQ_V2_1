@@ -1,0 +1,53 @@
+[gd_scene load_steps=5 format=3 uid="uid://ctyc7rtawrtya"]
+
+[ext_resource type="PackedScene" uid="uid://b7lo1ugcfd461" path="res://mods/testMods/Mudila.gltf" id="1_uv666"]
+[ext_resource type="Shader" path="res://shaders/ViewVinete.gdshader" id="2_upsxc"]
+[ext_resource type="Texture2D" uid="uid://bg0payocje5n" path="res://mods/testMods/2.png" id="3_gnrtv"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ocqgk"]
+render_priority = 0
+shader = ExtResource("2_upsxc")
+shader_parameter/is_in_fog = true
+shader_parameter/object_texture = ExtResource("3_gnrtv")
+
+[node name="Root Scene" instance=ExtResource("1_uv666")]
+
+[node name="Skeleton3D" parent="RootNode/Main_Rig" index="0"]
+bones/0/position = Vector3(0.012251, 4.37714, -0.009144)
+bones/0/rotation = Quaternion(-0.063391, -0.034618, 0.025632, 0.997059)
+bones/1/rotation = Quaternion(0.041552, 0.018372, -0.014572, 0.998861)
+bones/2/rotation = Quaternion(0.012955, 0.006545, -0.006006, 0.999877)
+bones/3/rotation = Quaternion(0.012907, 0.006567, -0.0059, 0.999878)
+bones/4/rotation = Quaternion(0.025586, 0.04637, 0.015418, 0.998478)
+bones/5/rotation = Quaternion(0.026729, -0.0933871, 0.018956, 0.99509)
+bones/8/rotation = Quaternion(-0.450743, -0.537743, 0.635117, -0.32294)
+bones/9/rotation = Quaternion(0.307885, 0.25582, 0.188066, 0.89688)
+bones/10/rotation = Quaternion(0.341454, 0.063347, 0.725998, 0.593568)
+bones/11/rotation = Quaternion(0.405736, 0.156269, 0.212926, 0.874998)
+bones/12/rotation = Quaternion(0.164789, 0.061601, 0.272451, 0.945949)
+bones/13/rotation = Quaternion(0.053872, -0.005691, -0.110318, 0.992419)
+bones/14/rotation = Quaternion(-0.113952, 0.050288, -0.00861197, 0.992175)
+bones/17/rotation = Quaternion(0.137534, 0.003974, -0.036781, 0.989806)
+bones/18/rotation = Quaternion(0.219721, -0.002189, -0.025783, 0.97522)
+bones/19/rotation = Quaternion(0.236226, 0.000109, -0.060188, 0.969832)
+bones/22/rotation = Quaternion(0.549443, -0.417486, 0.637588, 0.342489)
+bones/23/rotation = Quaternion(0.231191, -0.300966, -0.080782, 0.921653)
+bones/24/rotation = Quaternion(-0.175541, 0.127199, 0.831856, -0.510903)
+bones/25/rotation = Quaternion(0.419158, 0.11782, -0.259469, 0.862033)
+bones/26/rotation = Quaternion(0.203447, -0.195179, -0.199726, 0.938416)
+bones/27/rotation = Quaternion(-0.228676, -0.125619, 0.299955, 0.917581)
+bones/28/rotation = Quaternion(-0.115907, 0.022236, -0.01181, 0.992941)
+bones/31/rotation = Quaternion(0.044971, -0.000164996, 0.046535, 0.997904)
+bones/32/rotation = Quaternion(0.452619, 0.004881, 0.035084, 0.891)
+bones/33/rotation = Quaternion(0.571336, -0.00718, 0.067602, 0.817896)
+bones/36/rotation = Quaternion(0.103712, 0.04522, 0.992041, -0.055253)
+bones/37/rotation = Quaternion(-0.090041, -0.068455, -0.022913, 0.993318)
+bones/38/rotation = Quaternion(0.401087, 0.019258, -0.039755, 0.914974)
+bones/39/rotation = Quaternion(0.334563, -0.029608, 0.010517, 0.941849)
+bones/42/rotation = Quaternion(-0.13121, -0.053491, 0.987369, 0.070883)
+bones/43/rotation = Quaternion(-0.200061, 0.077929, -0.002216, 0.976677)
+bones/44/rotation = Quaternion(0.592154, 0.018458, 0.04257, 0.804488)
+bones/45/rotation = Quaternion(0.351537, 0.027749, -0.010254, 0.935707)
+
+[node name="Svidetel_iz_Frazino" parent="RootNode/Main_Rig/Skeleton3D" index="0"]
+surface_material_override/0 = SubResource("ShaderMaterial_ocqgk")
