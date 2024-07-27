@@ -44,28 +44,28 @@ func LoadStoredData()->void:
 	var storage:FileAccess
 	
 	if(dir.file_exists("core.json")):
-		storage=FileAccess.open("res://data//core.json", FileAccess.READ)
+		storage=FileAccess.open("res://data/core.json", FileAccess.READ)
 		Core=JSON.parse_string(storage.get_as_text())
 		storage.close()
 	else:
 		LoadHardcodedData("Core")
 	
 	if(dir.file_exists("server_data.json")):
-		storage=FileAccess.open("res://data//server_data.json", FileAccess.READ)
+		storage=FileAccess.open("res://data/server_data.json", FileAccess.READ)
 		ServerVariables=JSON.parse_string(storage.get_as_text())
 		storage.close()
 	else:
 		LoadHardcodedData("ServerData")
 	
 	if(dir.file_exists("client_data.json")):
-		storage=FileAccess.open("res://data//client_data.json", FileAccess.READ)
+		storage=FileAccess.open("res://data/client_data.json", FileAccess.READ)
 		ClientVariables=JSON.parse_string(storage.get_as_text())
 		storage.close()
 	else:
 		LoadHardcodedData("ClientData")
 	
 	if(dir.file_exists("settings.json")):
-		storage=FileAccess.open("res://data//settings.json", FileAccess.READ)
+		storage=FileAccess.open("res://data/settings.json", FileAccess.READ)
 		Settings=JSON.parse_string(storage.get_as_text())
 		storage.close()
 	else:
@@ -78,18 +78,18 @@ func SaveData()->void:
 		dir.make_dir("data")
 	
 	
-	var store:FileAccess=FileAccess.open("res://data//core.json", FileAccess.WRITE)
+	var store:FileAccess=FileAccess.open("res://data/core.json", FileAccess.WRITE)
 	store.store_string(JSON.stringify(Core, "\t"))
 	store.close()
 	
-	store=FileAccess.open("res://data//server_data.json", FileAccess.WRITE)
+	store=FileAccess.open("res://data/server_data.json", FileAccess.WRITE)
 	store.store_string(JSON.stringify(ServerVariables, "\t"))
 	store.close()
 	
-	store=FileAccess.open("res://data//client_data.json", FileAccess.WRITE)
+	store=FileAccess.open("res://data/client_data.json", FileAccess.WRITE)
 	store.store_string(JSON.stringify(ClientVariables, "\t"))
 	store.close()
 	
-	store=FileAccess.open("res://data//settings.json", FileAccess.WRITE)
+	store=FileAccess.open("res://data/settings.json", FileAccess.WRITE)
 	store.store_string(JSON.stringify(Settings, "\t"))
 	store.close()

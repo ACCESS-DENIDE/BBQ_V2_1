@@ -62,7 +62,7 @@ func Initialize(new_owner_id:int)->void:
 	owner_id=new_owner_id
 	
 	## TODO: Remove debug gun setter
-	#SetGun(ModdingApi.gun_mods[0])
+	SetGun(ModdingApi.gun_mods[0])
 	
 	if(mode==PLAYER_MODE.puppet):
 		remove_child(camera)

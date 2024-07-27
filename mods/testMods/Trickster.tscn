@@ -1,16 +1,17 @@
-[gd_scene load_steps=5 format=3 uid="uid://ctyc7rtawrtya"]
+[gd_scene load_steps=4 format=3 uid="uid://p05vrqoth5rk"]
 
-[ext_resource type="PackedScene" uid="uid://b7lo1ugcfd461" path="res://mods/testMods/Mudila.gltf" id="1_uv666"]
 [ext_resource type="Shader" path="res://shaders/ViewVinete.gdshader" id="2_upsxc"]
-[ext_resource type="Texture2D" uid="uid://bg0payocje5n" path="res://mods/testMods/2.png" id="3_gnrtv"]
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_ugrov"]
+load_path = "res://.godot/imported/2.png-7c1872158c92085d46668937a04cad84.s3tc.ctex"
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ocqgk"]
 render_priority = 0
 shader = ExtResource("2_upsxc")
 shader_parameter/is_in_fog = true
-shader_parameter/object_texture = ExtResource("3_gnrtv")
+shader_parameter/object_texture = SubResource("CompressedTexture2D_ugrov")
 
-[node name="Root Scene" instance=ExtResource("1_uv666")]
+[node name="Root Scene"]
 
 [node name="Skeleton3D" parent="RootNode/Main_Rig" index="0"]
 bones/0/position = Vector3(0.012251, 4.37714, -0.009144)

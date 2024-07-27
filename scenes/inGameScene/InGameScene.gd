@@ -10,6 +10,7 @@ signal world_loaded
 
 func _ready()->void:
 	Networking.peer_connected.connect(AddPlayer)
+	map.add_child(LoadRuntimeScene(ModdingApi.mod_folder_path+"test_map.tscn"))
 	#Networking.lobby_peers_update.connect(RefreshPlayers)
 
 func AddPlayer(id:int)->void:
@@ -130,3 +131,7 @@ func PlayAudio(ref_to_player:AudioStreamPlayer3D)->void:
 func AudioReciever(args:Array, sender:int)->void:
 	var ref_to_player:AudioStreamPlayer3D=get_node(args[0])
 	ref_to_player.play()
+
+func LoadRuntimeScene(path:String)->Node3D:
+	var new_inst:Node3D=load(path).instantiate()
+	return new_inst

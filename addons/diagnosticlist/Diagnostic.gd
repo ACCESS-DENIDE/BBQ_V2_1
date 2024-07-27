@@ -3,15 +3,15 @@ class_name DiagnosticList_Diagnostic
 
 
 class Pack extends RefCounted:
-    var res_uri: StringName
-    var diagnostics: Array[DiagnosticList_Diagnostic]
+	var res_uri: StringName
+	var diagnostics: Array[DiagnosticList_Diagnostic]
 
 
 enum Severity {
-    Error,
-    Warning,
-    Info,
-    Hint,
+	Error,
+	Warning,
+	Info,
+	Hint,
 }
 
 
@@ -27,8 +27,8 @@ var _filename: StringName
 
 ## Returns the filename, i.e. the last component of the path including the extension.
 func get_filename() -> StringName:
-    if _filename.is_empty():
-        _filename = StringName(res_uri.get_file())
-    return _filename
+	if _filename.is_empty():
+		_filename = StringName(res_uri.get_file())
+	return _filename
 
 

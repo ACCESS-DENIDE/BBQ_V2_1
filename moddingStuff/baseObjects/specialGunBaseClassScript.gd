@@ -13,7 +13,6 @@ func Initialize(mod_dictionary:Dictionary, file_paths:String)->void:
 	MID=mod_dictionary["author"]+":"+mod_dictionary["uid"]
 	price=mod_dictionary["price"]
 	ref_to_model=mod_dictionary["paths_to_scene"]
-	ref_to_script=mod_dictionary["paths_to_script"]
 	description=mod_dictionary["description"]
 
 
