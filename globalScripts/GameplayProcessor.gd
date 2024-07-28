@@ -50,7 +50,8 @@ func SwitchTeam()->void:
 func SetGamemode(new_gm:GAMEMODES)->void:
 	match  new_gm:
 		GAMEMODES.CTF:
-			pass
+			CurGetAlly=GetTeamedAlly
+			CurGetEnemy=GetTeamedEnemies
 		GAMEMODES.BF:
 			pass
 		GAMEMODES.DM:

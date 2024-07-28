@@ -1,0 +1,218 @@
+[gd_scene load_steps=2 format=3 uid="uid://bmr10m74h4mdy"]
+
+[ext_resource type="Script" path="res://UI/lobby/LobbyUI.gd" id="1_7k5ku"]
+
+[node name="LobbyUi" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_7k5ku")
+
+[node name="Controls" type="GridContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+columns = 2
+
+[node name="Label_map" type="Label" parent="Controls"]
+layout_mode = 2
+text = "Map:"
+
+[node name="Map_sellector" type="OptionButton" parent="Controls"]
+layout_mode = 2
+item_count = 1
+selected = 0
+allow_reselect = true
+popup/item_0/text = "(none)"
+popup/item_0/id = 0
+
+[node name="Label_gamemode" type="Label" parent="Controls"]
+layout_mode = 2
+text = "Gamemode:"
+
+[node name="Gamemode_sellector" type="OptionButton" parent="Controls"]
+layout_mode = 2
+item_count = 9
+selected = 0
+allow_reselect = true
+popup/item_0/text = "Capture the flag"
+popup/item_0/id = 0
+popup/item_1/text = "Boss fight"
+popup/item_1/id = 1
+popup/item_2/text = "Death match"
+popup/item_2/id = 2
+popup/item_3/text = "Team death match"
+popup/item_3/id = 3
+popup/item_4/text = "Control point"
+popup/item_4/id = 4
+popup/item_5/text = "Tags"
+popup/item_5/id = 5
+popup/item_6/text = "Confirm kill"
+popup/item_6/id = 6
+popup/item_7/text = "Virus"
+popup/item_7/id = 7
+popup/item_8/text = "Search and deploy"
+popup/item_8/id = 8
+
+[node name="Label_start_weapon" type="Label" parent="Controls"]
+layout_mode = 2
+text = "Starting weapon:"
+
+[node name="Starter_weapon_sellector" type="OptionButton" parent="Controls"]
+layout_mode = 2
+item_count = 1
+selected = 0
+allow_reselect = true
+popup/item_0/text = "(none)"
+popup/item_0/id = 0
+
+[node name="Label_team" type="Label" parent="Controls"]
+layout_mode = 2
+text = "Team:"
+
+[node name="Team_sellector" type="OptionButton" parent="Controls"]
+layout_mode = 2
+item_count = 3
+selected = 1
+allow_reselect = true
+popup/item_0/text = "Red"
+popup/item_0/id = 0
+popup/item_1/text = "Random"
+popup/item_1/id = 1
+popup/item_2/text = "Blue"
+popup/item_2/id = 2
+
+[node name="Label_ability" type="Label" parent="Controls"]
+layout_mode = 2
+text = "Ability:"
+
+[node name="Ability_sellector" type="OptionButton" parent="Controls"]
+layout_mode = 2
+item_count = 1
+selected = 0
+allow_reselect = true
+popup/item_0/text = "(none)"
+popup/item_0/id = 0
+
+[node name="Label_alias" type="Label" parent="Controls"]
+layout_mode = 2
+text = "Alias:"
+
+[node name="Alias_text" type="TextEdit" parent="Controls"]
+custom_minimum_size = Vector2(300, 35)
+layout_mode = 2
+placeholder_text = "ALIAS_HERE"
+
+[node name="Kick_butn" type="Button" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.964815
+anchor_right = 0.146875
+anchor_bottom = 1.0
+grow_vertical = 0
+text = "KICK"
+metadata/_edit_use_anchors_ = true
+
+[node name="Ready_window" type="Control" parent="."]
+layout_mode = 1
+anchor_left = 0.898438
+anchor_top = 0.927778
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 0
+grow_vertical = 0
+metadata/_edit_use_anchors_ = true
+
+[node name="Label" type="Label" parent="Ready_window"]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 23.0
+text = "Ready 0/0"
+
+[node name="Button" type="Button" parent="Ready_window"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -14.0
+grow_horizontal = 2
+grow_vertical = 0
+text = "READY"
+
+[node name="Lobby_renamer" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -1161.0
+offset_bottom = 115.0
+grow_horizontal = 0
+
+[node name="Lobby_name" type="TextEdit" parent="Lobby_renamer"]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 0.295652
+grow_horizontal = 2
+placeholder_text = "LOBBY_NAME"
+metadata/_edit_use_anchors_ = true
+
+[node name="Set_lobby_name" type="Button" parent="Lobby_renamer"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -118.0
+offset_top = -31.0
+grow_horizontal = 0
+grow_vertical = 0
+text = "Set new name"
+
+[node name="Connecting_grid" type="GridContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -59.5
+offset_top = -29.0
+offset_right = 59.5
+offset_bottom = 29.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Label" type="Label" parent="Connecting_grid"]
+layout_mode = 2
+text = "CONNECTING..."
+horizontal_alignment = 1
+vertical_alignment = 2
+
+[node name="Button" type="Button" parent="Connecting_grid"]
+layout_mode = 2
+size_flags_horizontal = 4
+text = "CANCEL"
+
+[node name="PlayerList" type="ItemList" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.206019
+anchor_right = 0.158854
+anchor_bottom = 0.793981
+grow_vertical = 2
+metadata/_edit_use_anchors_ = true

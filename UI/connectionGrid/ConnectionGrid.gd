@@ -7,27 +7,24 @@ var found_arr:Array
 
 func OnHostPress()->void:
 	Networking.HostLobby({"max_players":32, "port":int(port_text.text)})
-	SceneProcessor.ClearUI()
-	SceneProcessor.LoadScene(preload("res://scenes/inGameScene/InGameScene.tscn"))
-	SceneProcessor.loaded_scene.AddPlayer(Networking.GetNetworkID())
+	SceneProcessor.LoadUI(preload("res://UI/lobby/LobbyUI.tscn"))
+
 
 func OnConnectPress()->void:
 	Networking.ConnectToLobby({"ip":ip_text.text, "port":int(port_text.text)})
-	SceneProcessor.ClearUI()
-	SceneProcessor.LoadScene(preload("res://scenes/inGameScene/InGameScene.tscn"))
+	SceneProcessor.LoadUI(preload("res://UI/lobby/LobbyUI.tscn"))
 
 
 func OnConnectSteamPress()->void:
 	Networking.SetMultiplayerMode(Networking.MULTIPLAYER_MODE.Steamworks)
 	Networking.ConnectToListedLobby($SteamConnector/ItemList.get_selected_items()[0])
-	SceneProcessor.LoadScene(preload("res://scenes/inGameScene/InGameScene.tscn"))
+	SceneProcessor.LoadUI(preload("res://UI/lobby/LobbyUI.tscn"))
 
 
 func OnCreatePress()->void:
 	Networking.SetMultiplayerMode(Networking.MULTIPLAYER_MODE.Steamworks)
 	Networking.HostLobby({"display_name":$SteamConnector/TextEdit.text, "max_players":32, "stat":SteamNet.LOBBY_STATUS.Invisible})
-	SceneProcessor.LoadScene(preload("res://scenes/inGameScene/InGameScene.tscn"))
-	SceneProcessor.loaded_scene.AddPlayer(Networking.GetNetworkID())
+	SceneProcessor.LoadUI(preload("res://UI/lobby/LobbyUI.tscn"))
 
 
 func OnSearchPress()->void:

@@ -10,15 +10,12 @@ signal world_loaded
 
 func _ready()->void:
 	Networking.peer_connected.connect(AddPlayer)
-	map.add_child(LoadRuntimeScene(ModdingApi.mod_folder_path+"test_map.tscn"))
+	GameplayProcessor.SetGamemode(GameplayProcessor.GAMEMODES.CTF)
 	#Networking.lobby_peers_update.connect(RefreshPlayers)
 
 func AddPlayer(id:int)->void:
 	if(!Networking.is_server):
 		return
-	
-	
-	
 	
 	var all_obj:Array=[]
 	var cou:int=0
@@ -115,23 +112,7 @@ func RefreshPlayers(new_pers:Array)->void:
 	for i:int in new_pers:
 		AddPlayer(int(i))
 
-
-func PlayAnimation(ref_to_player:AnimationPlayer, animation_name:String)->void:
-	ref_to_player.play(animation_name)
-	Networking.URPC(self, "AnimationReciever", [ref_to_player.get_path(), animation_name])
-
-func AnimationReciever(args:Array, sender:int)->void:
-	var ref_to_player:AnimationPlayer=get_node(args[0])
-	ref_to_player.play(args[1])
-
-func PlayAudio(ref_to_player:AudioStreamPlayer3D)->void:
-	ref_to_player.play()
-	Networking.URPC(self, "AudioReciever", [ref_to_player.get_path()])
-
-func AudioReciever(args:Array, sender:int)->void:
-	var ref_to_player:AudioStreamPlayer3D=get_node(args[0])
-	ref_to_player.play()
-
 func LoadRuntimeScene(path:String)->Node3D:
 	var new_inst:Node3D=load(path).instantiate()
 	return new_inst
+

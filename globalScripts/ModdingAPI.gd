@@ -2,15 +2,19 @@ extends Node
 
 const api_version:float=0.1
 const is_in_editor:bool=true
+const map_file_format:String="map"
+const mod_file_format:String="pck"
+const disabled_mod_file_format:String="off"
 
 var mod_folder_path:String=""
 
-var ability_mods:Array
-var gun_mods:Array
-var special_weapon_mods:Array
-var prop_mods:Array
-var entity_mods:Array
+var ability_mods:Array[PackedScene]
+var gun_mods:Array[PackedScene]
+var special_weapon_mods:Array[PackedScene]
+var prop_mods:Array[PackedScene]
+var entity_mods:Array[PackedScene]
 
+var mod_file_list:Array[Dictionary]
 
 signal ModLoaded(path:String)
 
@@ -27,8 +31,8 @@ func Initialize()->void:
 		
 		mod_folder_path+="/"
 		mod_folder_path+="mods/"
+	EnableleMod("test_mod")
 	LoadMods()
-	
 	
 	if(GlobalData.Settings["ShowModLoadInfo"]):
 		var string_info:String
@@ -41,84 +45,131 @@ func Initialize()->void:
 		OS.alert(string_info, "Mods loaded successfuly")
 
 func LoadMods()->void:
+	ability_mods.clear()
+	gun_mods.clear()
+	special_weapon_mods.clear()
+	prop_mods.clear()
+	entity_mods.clear()
+	mod_file_list.clear()
 	LoadModsFromDir(mod_folder_path)
+
+
+
+func GetDisabledMods()->Array:
+	var ret:Array=[]
+	
+	var mod_folder:DirAccess=DirAccess.open(mod_folder_path)
+	var files:PackedStringArray=mod_folder.get_files()
+	
+	for file_path:String in files:
+		if(file_path.split(".")[1]==disabled_mod_file_format):
+			ret.append(file_path.split(".")[0])
+	
+	return ret
+
+
+
+func GetEnabledMods()->Array:
+	var ret:Array=[]
+	
+	var mod_folder:DirAccess=DirAccess.open(mod_folder_path)
+	var files:PackedStringArray=mod_folder.get_files()
+	
+	for file_path:String in files:
+		if(file_path.split(".")[1]==mod_file_format):
+			ret.append(file_path.split(".")[0])
+	
+	return ret
+
+
+
+func DisableMod(id:String)->void:
+	
+	var mod_folder:DirAccess=DirAccess.open(mod_folder_path)
+	if(mod_folder.file_exists(id+"."+mod_file_format)):
+		mod_folder.rename(id+"."+mod_file_format, id+"."+disabled_mod_file_format)
+
+
+
+func EnableleMod(id:String)->void:
+	var mod_folder:DirAccess=DirAccess.open(mod_folder_path)
+	if(mod_folder.file_exists(id+"."+disabled_mod_file_format)):
+		mod_folder.rename(id+"."+disabled_mod_file_format, id+"."+mod_file_format)
+
 
 
 func LoadModsFromDir(dir:String)->void:
 	
 	var mod_folder:DirAccess=DirAccess.open(dir)
-	var recurse_folders:PackedStringArray=mod_folder.get_directories()
-	
-	for i in recurse_folders:
-		LoadModsFromDir(dir+"/"+i)
-	
 	var files:PackedStringArray=mod_folder.get_files()
 	
-	for i:String in files:
-		if(i.split(".")[1]=="json"):
-			var loaded_json:Dictionary
-			var file_path:String=dir+"/"+i
-			var file:FileAccess=FileAccess.open(file_path, FileAccess.READ)
-			loaded_json=JSON.parse_string(file.get_as_text())
-			file.close()
-			if(!CheckModTags(loaded_json, file_path, ["author", "uid", "type", "api_version", "display_name"])):
+	for file_path:String in files:
+		if(file_path.split(".")[1]==mod_file_format):
+			var loaded_json:Dictionary={}
+			loaded_json=LoadPackage(mod_folder_path+file_path)
+			if(!CheckDictionaryFields(loaded_json, ["author", "uid", "api_version", "display_name"], file_path)):
 				return
 			if(!CheckVersion(loaded_json, file_path)):
 				return
-			match loaded_json["type"]:
-				"ability":
-					if(!CheckModTags(loaded_json, file_path, ["paths_to_scene", "reload_base"])):
-						return
-					var new_abil:AbilityBase=AbilityBase.new()
-					new_abil.Initialize(loaded_json, file_path)
-					ability_mods.append(new_abil)
-				"gun":
-					if(!CheckModTags(loaded_json, file_path, ["effective_distance", "damage", 
-					"spread", "mag_size", "reload_time", "rounds_per_second", "raycasts_per_shot", 
-					"price", "is_auto", "is_penetration", "paths_to_scene", "shoot_sound", "reload_end_sound", "reload_start_sound", "recoil"])):
-						return
-					
-					var new_gun:GunBase=GunBase.new()
-					new_gun.Initialize(loaded_json, file_path)
-					gun_mods.append(new_gun)
-					
-				"special_gun":
-					if(!CheckModTags(loaded_json, file_path, ["paths_to_scene", "price", "description"])):
-						return
-					var new_abil:AbilityBase=AbilityBase.new()
-					new_abil.Initialize(loaded_json, file_path)
-					special_weapon_mods.append(new_abil)
-				"prop":
-					if(!CheckModTags(loaded_json, file_path, ["paths_to_scene"])):
-						return
-					var new_prop:PropBase=PropBase.new()
-					new_prop.Initialize(loaded_json, file_path)
-					prop_mods.append(new_prop)
-				"entity":
-					if(!CheckModTags(loaded_json, file_path, ["paths_to_scene"])):
-						return
-					var new_entity:EntityBase=EntityBase.new()
-					new_entity.Initialize(loaded_json, file_path)
-					prop_mods.append(new_entity)
-				_:
-					CriticalLoadError("Unknown mod type", file_path)
+			loaded_json["MID"]=loaded_json["author"]+"/"+loaded_json["uid"]
+			var mod_info:Dictionary={}
+			
+			mod_info["author"]=loaded_json["author"]
+			mod_info["display_name"]=loaded_json["display_name"]
+			mod_info["path"]=file_path
+			mod_info["MID"]=loaded_json["MID"]
+			
+			if(loaded_json.has("description")):
+				mod_info["description"]=loaded_json["description"]
+			
+			mod_file_list.append(mod_info)
+			
+			var content_arr:Array=[]
+			
+			content_arr=loaded_json["content"]
+			
+			for i:String in content_arr:
+				var type:String=i.split("@")[0]
+				var path:String=i.split("@")[1]
+				
+				var new_load:PackedScene=load("res://"+loaded_json["uid"]+"/"+path)
+				
+				if(new_load==null):
+					CriticalLoadError("Content load error", file_path)
+				
+				match type:
+					"ability":
+						ability_mods.append(new_load)
+					"gun":
+						gun_mods.append(new_load)
+					"special_gun":
+						special_weapon_mods.append(new_load)
+					"prop":
+						prop_mods.append(new_load)
+					"entity":
+						entity_mods.append(new_load)
+					_:
+						CriticalLoadError("Unknown content type", file_path)
 
+
+
+
+
+
+func CheckDictionaryFields(dict:Dictionary, fields:Array, path:String="")->bool:
+	for i:String in fields:
+		if(!dict.has(i)):
+			CriticalLoadError("Manifest has no critical info: "+ i, path)
+			return false
+	return true
 
 func CriticalLoadError(reason:String, location:String)->void:
 	location=location.replace("//", "/")
 	reason=reason.replace("//", "/")
 	var err:String
-	err="Critical error on mod load!\nReason: "+reason+"\n Location: "+location;
+	err="Critical error on mod load!\nReason: "+reason+"\n Location: "+mod_folder_path+location
 	OS.alert(err, "Mod Loading")
-	##TODO: Maybe add agressive quit
-	OS.crash("I'm dead")
-
-func CheckModTags(dic:Dictionary, dir:String, tags:Array)->bool:
-	for i:String in tags:
-		if(!dic.has(i)):
-			CriticalLoadError("Mod has no data: ["+i+"]", dir)
-			return false
-	return true
+	OS.kill(OS.get_process_id())
 
 func CheckVersion(dic:Dictionary, path:String)->bool:
 	var mod_api:float=dic["api_version"]
@@ -128,20 +179,12 @@ func CheckVersion(dic:Dictionary, path:String)->bool:
 	return true
 
 func CheckFileExistance(path:String, root_path:String)->bool:
-	var mod_folder:DirAccess=DirAccess.open(mod_folder_path)
+	var mod_folder:DirAccess=DirAccess.open("res://")
 	if(!mod_folder.file_exists(path)):
 		CriticalLoadError("File not found in location: "+path, root_path)
 		return false
 	return true
 
-func CheckFunctionExistance(program:String, function:String, path:String, root_path:String)->bool:
-	var script := GDScript.new()
-	script.source_code = program
-	
-	if(!script.has_method(function)):
-		CriticalLoadError("Function < "+function+ " > not found in location: "+path, root_path)
-		return false
-	return true
 
 func CheckFileFormat(path:String, root_path:String, format:String)->bool:
 	if(path.split(".")[1]!=format):
@@ -149,27 +192,26 @@ func CheckFileFormat(path:String, root_path:String, format:String)->bool:
 		return false
 	return true
 
+func GetMapList()->Array:
+	
+	return []
 
-func LoadAudio(path:String, root_path:String)->AudioStreamOggVorbis:
-	var new_as:AudioStreamOggVorbis=AudioStreamOggVorbis.new()
-	if(!CheckFileExistance(path, root_path)):
-		return null
+func LoadPackage(path:String)->Dictionary:
+	var mod_manifest:Dictionary={}
+	var res:bool=ProjectSettings.load_resource_pack(path)
 	
-	if(!CheckFileFormat(path, root_path, "ogg")):
-		return null
+	if(!res):
+		CriticalLoadError("Can't load mod properly", path)
+		return {}
 	
-	new_as=AudioStreamOggVorbis.load_from_file(mod_folder_path+path)
+	if(!CheckFileExistance("ModManifest.json", path)):
+		return {}
 	
-	return new_as
+	var file:FileAccess=FileAccess.open("res://ModManifest.json", FileAccess.READ)
+	mod_manifest=JSON.parse_string(file.get_as_text())
+	file.close()
 	
+	var dir:DirAccess = DirAccess.open("res://")
+	dir.remove("res://ModManifest.json")
 	
-
-func LoadScene(path:String, root_path:String, parrent:Node3D)->Node3D:
-	if(!CheckFileExistance(path, root_path)):
-		return null
-	
-	if(!CheckFileFormat(path, root_path, "tscn")):
-		return null
-	var new_scene:Node3D=load(path).instantiate()
-	parrent.add_child(new_scene)
-	return new_scene
+	return mod_manifest

@@ -11,10 +11,10 @@ enum PLAYER_MODE {master=0, puppet=1}
 @export var mode:PLAYER_MODE
 
 var is_special_gun:bool=false
-@export var gun:GunBase
+@export var gun:Node3D
 @export var special_gun:Node3D
 
-@export var ability:AbilityBase
+@export var ability:Node3D
 @export var recoil_dump:float=1
 var ability_cd:int=0
 
@@ -48,8 +48,11 @@ var shield_cur:int
 
 var my_team:GameplayProcessor.TEAM
 
-signal on_hit
+signal on_hp_change(hp:int, hp_max:int)
+signal on_shield_change(shield:int, shield_max:int)
 signal on_deats
+signal on_bulet_change(cur:int, max:int)
+signal on_abil_change(cur:int, max:int)
 
 var UID:String=""
 
@@ -58,11 +61,14 @@ func Initialize(new_owner_id:int)->void:
 		mode=PLAYER_MODE.master
 	else:
 		mode=PLAYER_MODE.puppet
+	
+	
+	
 	is_initiated=true
 	owner_id=new_owner_id
 	
 	## TODO: Remove debug gun setter
-	SetGun(ModdingApi.gun_mods[0])
+	SetGun(0)
 	
 	if(mode==PLAYER_MODE.puppet):
 		remove_child(camera)
@@ -148,10 +154,10 @@ func Shoot()->void:
 			##TODO: Add send error to server
 			pass
 		else:
-			var dist:float=gun.dist
+			var dist:float=gun.effective_distance
 			var damage:float=gun.damage
 			var spread:float=gun.spread
-			var rps:float=gun.rps
+			var rps:float=gun.rounds_per_second
 			var traces_per_shot:int=gun.traces_per_shot
 			var recoil:float=gun.recoil
 			var is_auto:bool=gun.is_auto
@@ -170,9 +176,9 @@ func Shoot()->void:
 				is_shoot_hold=true
 			
 			if(bulets_in_clip==0):
-				StartReload([], -1)
+				StartReload([], owner_id)
 				
-				SceneProcessor.loaded_scene.PlayAudio($AudioStreams/Empty_clip_sound)
+				gun.EmptyClip()
 				return
 			
 			bulets_in_clip-=1
@@ -186,9 +192,8 @@ func Shoot()->void:
 					if(hited["collider"].has_method("DealDamage")):
 						hited["collider"].DealDamage()
 					print(hited)
-			SceneProcessor.loaded_scene.PlayAudio($AudioStreams/Shoot_sound)
+			gun.Shoot()
 			print(bulets_in_clip)
-			SceneProcessor.loaded_scene.PlayAnimation(gun_animation_player, "Main_Rig|Dance_Menu")
 			if(name==str(Networking.GetServerID())):
 				ApplyForce([rotation, recoil], Networking.GetServerID())
 			else:
@@ -200,22 +205,16 @@ func ApplyForce(args:Array, caller:int)->void:
 	recoil_force.x=sin(args[0].y)*args[1]
 	recoil_force.z=cos(args[0].y)*args[1]
 
-func SetGun(new_gun:GunBase)->void:
+func SetGun(new_gun_id:int)->void:
 	for i in gun_holder.get_children():
 		gun_holder.remove_child(i)
 		i.queue_free()
-	gun=new_gun
+	
+	var new_gun_node:Node3D=ModdingApi.gun_mods[new_gun_id].instantiate()
+	
+	gun=new_gun_node
+	gun_holder.add_child(new_gun_node)
 	var clip_size:int=gun.clip_size
-	var ref_to_model:String=gun.ref_to_model
-	var path_to_file:String=gun.ref_to_sourse
-	ModdingApi.LoadScene(ref_to_model, path_to_file, gun_holder)
-	for i in gun_holder.get_children():
-		for g in i.get_children():
-			if(g.has_method("play")):
-				gun_animation_player=g
-	$AudioStreams/Reload_start_sound.stream=gun.reload_start_sound
-	$AudioStreams/Reload_end_sound.stream=gun.reload_end_sound
-	$AudioStreams/Shoot_sound.stream=gun.shoot_sound
 	bulets_in_clip=clip_size
 	
 
@@ -232,7 +231,7 @@ func StartReload(args:Array, caller:int)->void:
 	is_reloaded=false
 	bulets_in_clip=0
 	$Timer_folder/Reload_timer.start(gun.reload_time)
-	SceneProcessor.loaded_scene.PlayAudio($AudioStreams/Reload_start_sound)
+	gun.ReloadStart()
 
 
 
@@ -240,7 +239,7 @@ func ReloadDone()->void:
 	var clip_size:int=gun.clip_size
 	bulets_in_clip=clip_size
 	is_reloaded=true
-	SceneProcessor.loaded_scene.PlayAudio($AudioStreams/Reload_end_sound)
+	gun.Reloaded()
 	print("EndReload")
 
 func AbilityUse()->void:
