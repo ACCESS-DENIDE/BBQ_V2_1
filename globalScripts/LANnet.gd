@@ -23,7 +23,7 @@ func ConnectSignals()->void:
 #Signals
 
 func ConnectionFailed()->void:
-	Networking.ConnectionFailed()
+	Networking.ConnectionFailed(Networking.CONNECTION_ERROR_TYPE.OnConnect)
 
 func ConnectedToServer()->void:
 	Networking.ConnectedToServer(1)
@@ -55,10 +55,12 @@ func HostLAN(port:int, max_players:int)->int:
 	var peer:ENetMultiplayerPeer = ENetMultiplayerPeer.new()
 	peer.create_server(port, max_players)
 	if peer.get_connection_status() == MultiplayerPeer.CONNECTION_DISCONNECTED:
+		Networking.ConnectionFailed(Networking.CONNECTION_ERROR_TYPE.OnHost)
 		return ERROR_CODES_LAN.common_err
 	multiplayer.multiplayer_peer = peer
-	Networking.ServerCreated(1)
 	connected_peers.push_back(1)
+	Networking.ServerCreated(1)
+	Networking.UpdatePeerList()
 	return ERROR_CODES_LAN.Ok
 	
 
@@ -83,6 +85,8 @@ func ConnectLAN(ip:String, port:int)->int:
 func LeaveLan()->void:
 	if(Networking.is_server):
 		Networking.CloseServer()
+	else:
+		Networking.DisconnectedFromServer()
 	multiplayer.multiplayer_peer=null
 
 

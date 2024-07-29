@@ -11,6 +11,8 @@ var is_server:bool=false
 var net_id:int=0
 ## Список возможных режимов
 enum MULTIPLAYER_MODE {Steamworks=0, LAN=1}
+## Означает момент, когда произошла ошибка
+enum CONNECTION_ERROR_TYPE {OnConnect=-1, OnHost=-2}
 ## Содержит текущий сетевой режим: 0-Steam, 1-LAN
 var cur_mode:MULTIPLAYER_MODE=MULTIPLAYER_MODE.Steamworks
 
@@ -52,7 +54,7 @@ signal connected_to_server(connected_server_id:int)
 ## Сигнал, вызываемый на клиенте при отключении от сервера
 signal disconnected_from_server()
 ## Сигнал, вызываемый на клиенте при ошибке подключения
-signal connection_failed()
+signal connection_failed(error_code:int)
 ## Сигнал срабатывающий при получении текстового сообщения
 signal message_recieved(sender_id:int, msg:String)
 ## Сигнал срабатывающий при обновлении данных лобби
@@ -191,10 +193,10 @@ func DisconnectedFromServer()->void:
 	StopDataSync()
 
 ## Функция вызываемая при ощибке подключения
-func ConnectionFailed()->void:
+func ConnectionFailed(code_error:int)->void:
 	is_server=false
 	is_online=false
-	connection_failed.emit()
+	connection_failed.emit(code_error)
 
 ## Функция вызываемая при закрытии сервера
 func CloseServer()->void:
@@ -336,7 +338,7 @@ func GetUniversalRPC(packet:Dictionary)->void:
 		if(packet["function"]=="LoadVariabels"):
 			rpc_func=Callable(self, "LoadVariabels")
 		else:
-			var caller:Node3D=get_node(packet["call_path"])
+			var caller:Node=get_node(packet["call_path"])
 			rpc_func=Callable(caller, packet["function"])
 		rpc_func.call(packet["args"], multiplayer.get_remote_sender_id())
 
@@ -348,7 +350,7 @@ func GetUniversalRPCReliable(packet:Dictionary)->void:
 		if(packet["function"]=="LoadVariabels"):
 			rpc_func=Callable(self, "LoadVariabels")
 		else:
-			var caller:Node3D=get_node(packet["call_path"])
+			var caller:Node=get_node(packet["call_path"])
 			rpc_func=Callable(caller, packet["function"])
 		rpc_func.call(packet["args"], multiplayer.get_remote_sender_id())
 

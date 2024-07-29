@@ -102,6 +102,8 @@ func NodeCreator(UID:String, new_name:String, pos:Vector3, rot:Vector3, scl:Vect
 
 
 func OnConnectedSync(args:Array, id:int)->void:
+	if(id!=Networking.GetServerID()):
+		return
 	for i:Array in args[0]:
 		SyncedSpawn(i, id)
 

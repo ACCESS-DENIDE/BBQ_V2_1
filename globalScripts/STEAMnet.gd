@@ -87,7 +87,7 @@ func OnLobbyCreated(error_code:int, id:int)->void:
 	else:
 		lobby_id=-1
 		lobby_name=""
-		Networking.ConnectionFailed()
+		Networking.ConnectionFailed(Networking.CONNECTION_ERROR_TYPE.OnHost)
 
 func OnLobbyMatchList(lobbies:Array)->void:
 	search_calb.call(lobbies)
@@ -111,7 +111,7 @@ func OnLobbyJoined(id:int, permiss:int, is_lock:bool, response:int)->void:
 	else:
 		lobby_id=-1
 		lobby_name=""
-		Networking.ConnectionFailed()
+		Networking.ConnectionFailed(Networking.CONNECTION_ERROR_TYPE.OnConnect)
 
 
 #Called when someone invites you
@@ -130,7 +130,7 @@ func OnLobbyInvited(inviter_id:int, invited_lobby_id:int, game_id:int)->void:
 #changed_id-id of user, who affected by change
 #changer_id-id of user, who made change
 #chat_state- return of stateChange
-func OnLobbyChatMemberUpdate(id:int, changed_id:int, _changer_id:int, chat_state:int)->void:
+func OnLobbyChatMemberUpdate(id:int, changed_id:int, changer_id:int, chat_state:int)->void:
 	match chat_state:
 		1:
 			Networking.NewPeerConnected(changed_id)
@@ -145,7 +145,7 @@ func OnLobbyChatMemberUpdate(id:int, changed_id:int, _changer_id:int, chat_state
 #sender_id-message sender id
 #msg-message
 #type-yes
-func OnLobbyMessage(id:int, sender_id:int, msg:String, _type:int)->void:
+func OnLobbyMessage(id:int, sender_id:int, msg:String, type:int)->void:
 	Networking.RecievedMessage(sender_id, msg)
 
 #Called when lobby data changed
@@ -286,6 +286,8 @@ func SteamP2PSend(peers_id:Array, payload:Dictionary, is_reliable:bool=false)->v
 			for i:Dictionary in lobby_members:
 				if(i["steam_id"]!=steam_id):
 					Steam.sendMessageToUser(i["steam_id"], payload_bytearray, flags, 1)
+		else:
+			Steam.sendMessageToUser(Networking.GetServerID(), payload_bytearray, flags, 1)
 
 func SteamP2PGet()->void:
 	var msg:Array=Steam.receiveMessagesOnChannel(1, 10)

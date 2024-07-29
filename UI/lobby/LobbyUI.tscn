@@ -12,6 +12,7 @@ grow_vertical = 2
 script = ExtResource("1_7k5ku")
 
 [node name="Controls" type="GridContainer" parent="."]
+visible = false
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -111,11 +112,16 @@ layout_mode = 2
 text = "Alias:"
 
 [node name="Alias_text" type="TextEdit" parent="Controls"]
-custom_minimum_size = Vector2(300, 35)
+custom_minimum_size = Vector2(300, 40)
 layout_mode = 2
 placeholder_text = "ALIAS_HERE"
 
+[node name="Leave_btn" type="Button" parent="Controls"]
+layout_mode = 2
+text = "LEAVE LOBBY"
+
 [node name="Kick_butn" type="Button" parent="."]
+visible = false
 layout_mode = 1
 anchors_preset = -1
 anchor_top = 0.964815
@@ -126,6 +132,7 @@ text = "KICK"
 metadata/_edit_use_anchors_ = true
 
 [node name="Ready_window" type="Control" parent="."]
+visible = false
 layout_mode = 1
 anchor_left = 0.898438
 anchor_top = 0.927778
@@ -153,6 +160,7 @@ grow_vertical = 0
 text = "READY"
 
 [node name="Lobby_renamer" type="Control" parent="."]
+visible = false
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
@@ -162,10 +170,11 @@ offset_bottom = 115.0
 grow_horizontal = 0
 
 [node name="Lobby_name" type="TextEdit" parent="Lobby_renamer"]
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 1
 anchors_preset = -1
 anchor_right = 1.0
-anchor_bottom = 0.295652
+anchor_bottom = 0.4
 grow_horizontal = 2
 placeholder_text = "LOBBY_NAME"
 metadata/_edit_use_anchors_ = true
@@ -209,6 +218,7 @@ size_flags_horizontal = 4
 text = "CANCEL"
 
 [node name="PlayerList" type="ItemList" parent="."]
+visible = false
 layout_mode = 1
 anchors_preset = -1
 anchor_top = 0.206019
@@ -216,3 +226,11 @@ anchor_right = 0.158854
 anchor_bottom = 0.793981
 grow_vertical = 2
 metadata/_edit_use_anchors_ = true
+
+[connection signal="item_selected" from="Controls/Map_sellector" to="." method="MapSellected"]
+[connection signal="item_selected" from="Controls/Gamemode_sellector" to="." method="GamemodeSellected"]
+[connection signal="item_selected" from="Controls/Starter_weapon_sellector" to="." method="WeaponSellected"]
+[connection signal="text_changed" from="Controls/Alias_text" to="." method="ReadAlias"]
+[connection signal="pressed" from="Controls/Leave_btn" to="." method="LeaveLobby"]
+[connection signal="pressed" from="Lobby_renamer/Set_lobby_name" to="." method="RenameLobby"]
+[connection signal="pressed" from="Connecting_grid/Button" to="." method="LeaveLobby"]
