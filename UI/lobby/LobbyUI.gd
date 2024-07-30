@@ -19,16 +19,23 @@ extends Control
 @onready var controls:GridContainer = $Controls
 @onready var ready_window:Control = $Ready_window
 @onready var lobby_renamer:Control = $Lobby_renamer
+@onready var chat:Control = $Chat
 
 @onready var label_alias:Label = $Controls/Label_alias
 @onready var alias_text:TextEdit = $Controls/Alias_text
 
 @onready var label:Label = $Connecting_grid/Label
 
+@onready var chat_window:RichTextLabel = $Chat/GridContainer/Chat_window
+@onready var message_window:TextEdit = $Chat/GridContainer/GridContainer/Message_window
+
+@onready var ready_label:Label = $Ready_window/Label
 
 var alias_dictionary:Dictionary={}
 
 var lobby_data:Dictionary={}
+
+var ready_arr:Dictionary={}
 
 func _ready()->void:
 	Networking.server_created.connect(Initialize)
@@ -36,8 +43,24 @@ func _ready()->void:
 	Networking.lobby_peers_update.connect(UpdatePlayerList)
 	Networking.connection_failed.connect(ConnectionError)
 	Networking.disconnected_from_server.connect(LeaveLobby)
+	Networking.message_recieved.connect(GetMessage)
+	Networking.game_start.connect(StartGame)
+
+func StartGame()->void:
+	var in_game_scene:Node3D=SceneProcessor.LoadScene(preload("res://scenes/inGameScene/InGameScene.tscn"))
+	SceneProcessor.ClearUI()
+	in_game_scene.StartGame(Networking.GetConnectedPeers(), GameplayProcessor.GAMEMODES.CTF, map_sellector.get_item_text(map_sellector.selected))
+
+
+func _process(delta)->void:
+	if(Networking.is_started):
+		var in_game_scene:Node3D=SceneProcessor.LoadScene(preload("res://scenes/inGameScene/InGameScene.tscn"))
+		SceneProcessor.ClearUI()
+		
+		in_game_scene.RequestSync()
 
 func Initialize(my_id:int)->void:
+	
 	connecting_grid.visible=false
 	
 	controls.visible=true
@@ -45,6 +68,8 @@ func Initialize(my_id:int)->void:
 	lobby_renamer.visible=true
 	kick_butn.visible=true
 	player_list.visible=true
+	chat.visible=true
+	
 	
 	
 	if(Networking.is_server):
@@ -89,23 +114,24 @@ func Initialize(my_id:int)->void:
 		else:
 			lobby_renamer.visible=false
 			alias_text.text=str(Networking.GetNetworkID())
-		
 
 func UpdatePlayerList(arr:Array)->void:
 	if(!Networking.is_server):
 		return
+	ready_arr.clear()
 	player_list.clear()
 	var dat:Array=[]
 	if(Networking.GetMultiplayerMode()==Networking.MULTIPLAYER_MODE.Steamworks):
 		var peers:Array=Networking.GetConnectedPeers()
 		for i:int in peers:
-			
+			ready_arr[i]=false
 			dat.append(Steam.getFriendPersonaName(i))
 			player_list.add_item(Steam.getFriendPersonaName(i))
 		Networking.URPC(self, "ClientPlayerListUpdate", [dat])
 	else:
 		var peers:Array=Networking.GetConnectedPeers()
 		for i:int in peers:
+			ready_arr[i]=false
 			if(alias_dictionary.has(str(i))):
 				dat.append(alias_dictionary[str(i)])
 				player_list.add_item(alias_dictionary[str(i)])
@@ -113,6 +139,7 @@ func UpdatePlayerList(arr:Array)->void:
 				dat.append(str(i))
 				player_list.add_item(str(i))
 		Networking.URPC(self, "ClientPlayerListUpdate", [dat])
+	UpdateReadyCounter()
 
 func ClientPlayerListUpdate(arr:Array, caller:int)->void:
 	if(caller!=Networking.GetServerID()):
@@ -161,6 +188,7 @@ func ReadAlias()->void:
 
 func UpdateAlias(arr:Array, caller:int)->void:
 	alias_dictionary[str(caller)]=arr[0]
+	Networking.OneTimeSync(self, "alias_dictionary")
 	UpdatePlayerList(Networking.GetConnectedPeers())
 
 func UpdateLobbyData(arr:Array, caller:int)->void:
@@ -169,3 +197,64 @@ func UpdateLobbyData(arr:Array, caller:int)->void:
 	map_sellector.set_item_text(0, arr[0]["map"])
 	gamemode_sellector.set_item_text(0, arr[0]["gamemode"])
 	starter_weapon_sellector.set_item_text(0, arr[0]["start_weapon"])
+
+func UpdateReadyCounter()->void:
+	if(!Networking.is_server):
+		return
+	var new_text:String="Ready: "
+	var ready_count:int=0
+	var all:int=0
+	for i:bool in ready_arr.values():
+		all+=1
+		if(i):
+			ready_count+=1
+	
+	new_text+=str(ready_count)+"/"+str(all)
+	
+	
+	ready_label.text=new_text
+	Networking.URPC(self, "GetReadyLabel", [new_text])
+	if(all==ready_count):
+		Networking.StartGame()
+
+func GetReadyLabel(arr:Array, caller:int)->void:
+	if(caller!=Networking.GetServerID()):
+		return
+	
+	ready_label.text=arr[0]
+	
+
+func ClickReady()->void:
+	if(Networking.is_server):
+		ready_arr[Networking.GetServerID()]=bool(!(ready_arr[Networking.GetServerID()]))
+		UpdateReadyCounter()
+	else:
+		Networking.URPC(self, "RequestServerReadyUpdate", [])
+
+func RequestServerReadyUpdate(arr:Array, caller:int)->void:
+	ready_arr[caller]=bool(!(ready_arr[caller]))
+	UpdateReadyCounter()
+
+func SendMessage()->void:
+	Networking.SendTexstMessage(message_window.text)
+	if(Networking.is_server):
+		GetMessage(Networking.GetServerID(), message_window.text)
+	message_window.text=""
+
+func GetMessage(sender_id:int, msg:String)->void:
+	var new_msg:String=""
+	if(Networking.GetMultiplayerMode()==Networking.MULTIPLAYER_MODE.Steamworks):
+		new_msg=Steam.getFriendPersonaName(sender_id)
+	else:
+		if(alias_dictionary.has(str(sender_id))):
+			new_msg=alias_dictionary[str(sender_id)]
+		else:
+			new_msg=str(sender_id)
+	
+	new_msg+=": "+msg+"\n"
+	
+	chat_window.text+=new_msg
+	
+	pass
+	
+

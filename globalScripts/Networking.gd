@@ -7,6 +7,8 @@ extends Node
 var is_online:bool=false
 ## True когда пир является сервером
 var is_server:bool=false
+## True когда игра запущена
+var is_started:bool=false
 ## Содержит уникальный сетевой идентификатор своего пира
 var net_id:int=0
 ## Список возможных режимов
@@ -125,7 +127,9 @@ func SendSync()->void:
 func LoadUnrel()->void:
 	for i:String in unrel_list:
 		var str_name:String=i.split(".")[0]
-		var ref:Node3D = get_node(str_name)
+		if(!has_node(str_name)):
+			return
+		var ref:Node = get_node(str_name)
 		unrel_sheet[i+".comm"]=ref.get(i.split(".")[1])
 
 
@@ -133,13 +137,17 @@ func LoadUnrel()->void:
 ## Функция упаковки критичных переменных
 func LoadRel()->void:
 	for i:String in rel_list:
-		var ref:Node3D = get_node(i.split(".")[0])
+		if(!has_node(i.split(".")[0])):
+			return
+		var ref:Node = get_node(i.split(".")[0])
 		rel_sheet[i+".comm"]=ref.get(i.split(".")[1])
 
 ## Функция упаковки переменных при изменении
 func LoadOnChange()->void:
 	for i:String in on_change_list.keys():
-		var ref:Node3D = get_node(i.split(".")[0])
+		if(!has_node(i.split(".")[0])):
+			return
+		var ref:Node = get_node(i.split(".")[0])
 		var val:Variant=ref.get(i.split(".")[1])
 		if(on_change_list[i]!=val):
 			rel_sheet[i+".unic"]=val
@@ -150,7 +158,7 @@ func LoadOnChange()->void:
 func NewPeerConnected(id:int)->void:
 	if(!is_server):
 		return
-	
+	OneTimeSync(self, "is_started")
 	peer_connected.emit(id)
 
 
@@ -188,7 +196,7 @@ func ConnectedToServer(server_id:int)->void:
 func DisconnectedFromServer()->void:
 	is_server=false
 	is_online=false
-	
+	is_started=false
 	disconnected_from_server.emit()
 	StopDataSync()
 
@@ -196,17 +204,25 @@ func DisconnectedFromServer()->void:
 func ConnectionFailed(code_error:int)->void:
 	is_server=false
 	is_online=false
+	is_started=false
 	connection_failed.emit(code_error)
 
 ## Функция вызываемая при закрытии сервера
 func CloseServer()->void:
 	is_server=false
 	is_online=false
+	is_started=false
 	server_closed.emit()
 	StopDataSync()
 
 func StartGameSignal()->void:
+	is_started=true
+	OneTimeSync(self, "is_started")
 	game_start.emit()
+
+func StopGame()->void:
+	is_started=false
+	OneTimeSync(self, "is_started")
 
 ## Функция создания лобби, на вход получает словарь с данными лобби:
 ## display_name-Отображаемое имя
@@ -338,6 +354,8 @@ func GetUniversalRPC(packet:Dictionary)->void:
 		if(packet["function"]=="LoadVariabels"):
 			rpc_func=Callable(self, "LoadVariabels")
 		else:
+			if(!has_node(packet["call_path"])):
+				return
 			var caller:Node=get_node(packet["call_path"])
 			rpc_func=Callable(caller, packet["function"])
 		rpc_func.call(packet["args"], multiplayer.get_remote_sender_id())
@@ -347,10 +365,13 @@ func GetUniversalRPC(packet:Dictionary)->void:
 func GetUniversalRPCReliable(packet:Dictionary)->void:
 	if(packet.keys().has("function")):
 		var rpc_func:Callable
+		var caller:Node
 		if(packet["function"]=="LoadVariabels"):
 			rpc_func=Callable(self, "LoadVariabels")
 		else:
-			var caller:Node=get_node(packet["call_path"])
+			if(!has_node(packet["call_path"])):
+				return
+			caller=get_node(packet["call_path"])
 			rpc_func=Callable(caller, packet["function"])
 		rpc_func.call(packet["args"], multiplayer.get_remote_sender_id())
 
@@ -439,8 +460,9 @@ func LoadVariabels(data:Array, caller:int)->void:
 		var path:String=i.split(".")[0]
 		var param:String=i.split(".")[1]
 		var unic:String=i.split(".")[2]
-		
-		var ref:Node3D=get_node(path)
+		if(!has_node(path)):
+			return
+		var ref:Node=get_node(path)
 		if(ref==null):
 			print("Error, variable not found")
 		else:
@@ -453,6 +475,10 @@ func LoadVariabels(data:Array, caller:int)->void:
 						repl_owner=GetServerID()
 					if(repl_owner==caller):
 						ref.set(param, variable_data[i])
+						if(repl_owner!=GetServerID()):
+							var peers:Array=GetConnectedPeers()
+							peers.erase(repl_owner)
+							URPC(self, "LoadVariabels", [{i:variable_data[i]}], peers)
 						if(unic=="unic"):
 							if(ref.has_method("OnSyncVar")):
 								ref.OnSyncVar(param)

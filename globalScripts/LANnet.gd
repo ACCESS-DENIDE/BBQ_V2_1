@@ -64,6 +64,7 @@ func HostLAN(port:int, max_players:int)->int:
 	return ERROR_CODES_LAN.Ok
 	
 
+
 func ConnectLAN(ip:String, port:int)->int:
 	
 	if ip == "":

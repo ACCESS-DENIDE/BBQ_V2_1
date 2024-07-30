@@ -105,9 +105,9 @@ func OnLobbyJoined(id:int, permiss:int, is_lock:bool, response:int)->void:
 		lobby_host_steam_id=int(Steam.getLobbyData(id, "lobby_host_id"))
 		GetLobbyMembers()
 		Networking.UpdatePeerList()
-		if(steam_id!=lobby_host_steam_id):
+		if(steam_id!=Networking.GetServerID()):
 			Networking.ConnectedToServer(id)
-			StartMessagingWithServer(lobby_host_steam_id, 1)
+			StartMessagingWithServer(Networking.GetNetworkID(), 1)
 	else:
 		lobby_id=-1
 		lobby_name=""
@@ -202,7 +202,7 @@ func LeaveLobby()->ERROR_CODES_STEAM:
 	if(lobby_id==0):
 		return ERROR_CODES_STEAM.common_err
 	
-	Steam.closeChannelWithUser(lobby_host_steam_id, 1)
+	Steam.closeChannelWithUser(Networking.GetServerID(), 1)
 	Steam.leaveLobby(lobby_id)
 	
 	lobby_members.clear()
@@ -254,14 +254,14 @@ func SendTexstMessage(msg:String)->ERROR_CODES_STEAM:
 	return ERROR_CODES_STEAM.Ok
 
 func StartMessagingWithServer(server_id:int, chanel:int)->void:
-	var hs_packet:PackedByteArray=PackedByteArray(["Handshake"])
+	var hs_packet:PackedByteArray=DictToPBA({"Handshake":"Handshake"})
 	Steam.sendMessageToUser(server_id, hs_packet, 8, chanel)
 
 func SteamP2PHandshakeProceed(sendeer_id:int)->void:
-	if(steam_id==lobby_host_steam_id):
+	if(steam_id==Networking.GetServerID()):
 		Steam.acceptSessionWithUser(sendeer_id)
 	else:
-		if(sendeer_id==lobby_host_steam_id):
+		if(sendeer_id==Networking.GetServerID()):
 			Steam.acceptSessionWithUser(sendeer_id)
 
 func SteamP2PSend(peers_id:Array, payload:Dictionary, is_reliable:bool=false)->void:
@@ -272,17 +272,15 @@ func SteamP2PSend(peers_id:Array, payload:Dictionary, is_reliable:bool=false)->v
 	if(is_reliable):
 		flags=8
 	
-	
-	
 	if(peers_id.size()>0):
-		for i:int in peers_id:
-			if(i!=lobby_host_steam_id):
-				if(steam_id==lobby_host_steam_id):
+		if(steam_id==Networking.GetServerID()):
+			for i:int in peers_id:
+				if(i!=steam_id):
 					Steam.sendMessageToUser(i, payload_bytearray, flags, 1)
-			else:
-					Steam.sendMessageToUser(i, payload_bytearray, flags, 1)
+		else:
+			Steam.sendMessageToUser(Networking.GetServerID(), payload_bytearray, flags, 1)
 	else:
-		if(steam_id==lobby_host_steam_id):
+		if(steam_id==Networking.GetServerID()):
 			for i:Dictionary in lobby_members:
 				if(i["steam_id"]!=steam_id):
 					Steam.sendMessageToUser(i["steam_id"], payload_bytearray, flags, 1)
@@ -295,12 +293,16 @@ func SteamP2PGet()->void:
 	if(msg.size()>0):
 		for i:Dictionary in msg:
 			var encrypted_pld:PackedByteArray=i["payload"]
-			var payload:Dictionary=PBAToDict(encrypted_pld)
-			
-			if(payload.has("function")):
-				var caller:Node3D=get_node(payload["call_path"])
-				var rpc_func:Callable=Callable(caller, payload["function"])
-				rpc_func.call(payload["args"], payload["sender"])
+			if(encrypted_pld.size()>0):
+				if(!(encrypted_pld.size()==1 and encrypted_pld[0]==0)):
+					var payload:Dictionary=PBAToDict(encrypted_pld)
+					
+					if(payload.has("function")):
+						if(!has_node(payload["call_path"])):
+							return
+						var caller:Node=get_node(payload["call_path"])
+						var rpc_func:Callable=Callable(caller, payload["function"])
+						rpc_func.call(payload["args"], payload["sender"])
 
 func OnLobbyGameStarted(started_lobby_id:int, server_id:int, server_ip:int, port:int)->void:
 	Networking.StartGameSignal()

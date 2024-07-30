@@ -1,12 +1,13 @@
 extends Node
 
 const api_version:float=0.1
-const is_in_editor:bool=true
+
 const map_file_format:String="map"
 const mod_file_format:String="pck"
 const disabled_mod_file_format:String="off"
 
 var mod_folder_path:String=""
+var map_folder_path:String=""
 
 var ability_mods:Array[PackedScene]
 var gun_mods:Array[PackedScene]
@@ -19,19 +20,15 @@ var mod_file_list:Array[Dictionary]
 signal ModLoaded(path:String)
 
 func Initialize()->void:
-	if(is_in_editor):
-		mod_folder_path="res://mods/"
-	else:
-		mod_folder_path=OS.get_executable_path()
-		var dirs:Array=mod_folder_path.split("/")
-		mod_folder_path=""
-		for i:int in range(0, dirs.size()-1):
-			mod_folder_path+=("/")
-			mod_folder_path+=dirs[i]
-		
-		mod_folder_path+="/"
-		mod_folder_path+="mods/"
-	EnableleMod("test_mod")
+	var temp_res:String=ProjectSettings.globalize_path("res://")
+	var temp_acces:DirAccess=DirAccess.open(temp_res)
+	if(!temp_acces.dir_exists("maps")):
+		temp_acces.make_dir("maps")
+	if(!temp_acces.dir_exists("mods")):
+		temp_acces.make_dir("mods")
+	mod_folder_path=temp_res+"mods/"
+	map_folder_path=temp_res+"maps/"
+	
 	LoadMods()
 	
 	if(GlobalData.Settings["ShowModLoadInfo"]):
@@ -102,6 +99,8 @@ func LoadModsFromDir(dir:String)->void:
 	
 	var mod_folder:DirAccess=DirAccess.open(dir)
 	var files:PackedStringArray=mod_folder.get_files()
+	
+	
 	
 	for file_path:String in files:
 		if(file_path.split(".")[1]==mod_file_format):
@@ -193,8 +192,15 @@ func CheckFileFormat(path:String, root_path:String, format:String)->bool:
 	return true
 
 func GetMapList()->Array:
+	var ret:Array[String]=[]
+	var mod_folder:DirAccess=DirAccess.open(map_folder_path)
+	var files:PackedStringArray=mod_folder.get_files()
 	
-	return []
+	for i:String in files:
+		if(i.split(".")[1]==map_file_format):
+			ret.append(i.split(".")[0]) 
+	
+	return ret
 
 func LoadPackage(path:String)->Dictionary:
 	var mod_manifest:Dictionary={}

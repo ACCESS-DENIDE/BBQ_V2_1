@@ -8,10 +8,21 @@ enum GROUP {MAP=0, PLAYER=1, PROP=2}
 
 signal world_loaded
 
+func StartGame(player_list:Array, gm:GameplayProcessor.GAMEMODES, map_name:String)->void:
+	if(!Networking.is_server):
+		return
+	
+	
+	GameplayProcessor.SetGamemode(gm)
+	##TODO Add map load
+	SpawnPlayers(player_list)
+	
+
+func RequestSync()->void:
+	Networking.URPC(self, "GetRequestSync", [])
+
 func _ready()->void:
-	Networking.peer_connected.connect(AddPlayer)
-	GameplayProcessor.SetGamemode(GameplayProcessor.GAMEMODES.CTF)
-	#Networking.lobby_peers_update.connect(RefreshPlayers)
+	Networking.peer_disconnected.connect(RemovePlayer)
 
 func AddPlayer(id:int)->void:
 	if(!Networking.is_server):
@@ -34,7 +45,27 @@ func AddPlayer(id:int)->void:
 	var new_pl:Node3D=Spawn("core:player", str(id), GROUP.PLAYER)
 	new_pl.Initialize(id)
 
+
+func SpawnPlayers(peers:Array)->void:
+	for id:int in peers:
+		var new_pl:Node3D=Spawn("core:player", str(id), GROUP.PLAYER)
+		new_pl.Initialize(id)
+
+
+func RemovePlayer(id:int)->void:
+	if(!Networking.is_server):
+		return
+	
+	Despawn(str(id), GROUP.PLAYER)
+	
+
+func GetRequestSync(arr:Array, caller:int):
+	AddPlayer(caller)
+
 func Spawn(UID:String, new_name:String, group:GROUP, pos:Vector3=Vector3.ZERO, rot:Vector3=Vector3.ZERO, scl:Vector3=Vector3(1, 1, 1))->Node3D:
+	
+	if(!Networking.is_server):
+		return
 	
 	var new_scene:Node3D=NodeCreator(UID, new_name, pos, rot, scl)
 	
@@ -51,9 +82,49 @@ func Spawn(UID:String, new_name:String, group:GROUP, pos:Vector3=Vector3.ZERO, r
 	
 	return new_scene
 
-func SyncedSpawn(args:Array, id:int)->void:
+func Despawn(despawned_name:String, group:GROUP)->void:
+	if(!Networking.is_server):
+		return
 	
-	if(Networking.GetServerID()!=id):
+	var temp_owner:Node3D
+	match group:
+		GROUP.MAP:
+			temp_owner=$Map
+		GROUP.PLAYER:
+			temp_owner=$Player_holder
+		GROUP.PROP:
+			temp_owner=$Prop_holder
+	
+	for i in temp_owner.get_children():
+		if(i.name==despawned_name):
+			temp_owner.remove_child(i)
+			i.queue_free()
+			Networking.URPC(self, "SyncedDespawn", [despawned_name, group])
+			return
+	
+
+func SyncedDespawn(args:Array, caller:int)->void:
+	if(Networking.GetServerID()!=caller):
+		return
+	
+	var temp_owner:Node3D
+	match args[1]:
+		GROUP.MAP:
+			temp_owner=$Map
+		GROUP.PLAYER:
+			temp_owner=$Player_holder
+		GROUP.PROP:
+			temp_owner=$Prop_holder
+	
+	for i in temp_owner.get_children():
+		if(i.name==args[0]):
+			temp_owner.remove_child(i)
+			i.queue_free()
+			return
+
+func SyncedSpawn(args:Array, caller:int)->void:
+	
+	if(Networking.GetServerID()!=caller):
 		return
 	
 	var new_scene:Node3D=NodeCreator(args[0], args[1], args[3], args[4], args[5])
@@ -101,11 +172,11 @@ func NodeCreator(UID:String, new_name:String, pos:Vector3, rot:Vector3, scl:Vect
 	return new_scene
 
 
-func OnConnectedSync(args:Array, id:int)->void:
-	if(id!=Networking.GetServerID()):
+func OnConnectedSync(args:Array, caller:int)->void:
+	if(Networking.GetServerID()!=caller):
 		return
 	for i:Array in args[0]:
-		SyncedSpawn(i, id)
+		SyncedSpawn(i, caller)
 
 func RefreshPlayers(new_pers:Array)->void:
 	for i in player_holder.get_children():
