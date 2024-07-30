@@ -187,11 +187,11 @@ func Shoot()->void:
 			for i in range(0, traces_per_shot):
 				var generated_angle:float=randf_range(-spread, spread)
 				var spread_angle:float=generated_angle*PI/180
-				var hited:Dictionary=WorldInterraction.Raycast(position, rotation.y+spread_angle, dist, $".", GameplayProcessor.TEAM.NO_TEAM)
-				if(hited!={}):
-					if(hited["collider"].has_method("DealDamage")):
-						hited["collider"].DealDamage()
-					print(hited)
+				var hited:Array=WorldInterraction.Raycast(position, rotation.y+spread_angle, dist, $".", GameplayProcessor.TEAM.NO_TEAM, 1, true, false, true)
+				if(hited!=[]):
+					for g in hited:
+						if(g["collider"].has_method("DealDamage")):
+							g["collider"].DealDamage()
 			gun.Shoot()
 			print(bulets_in_clip)
 			if(name==str(Networking.GetServerID())):

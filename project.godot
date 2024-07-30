@@ -88,10 +88,8 @@ Reload={
 
 [layer_names]
 
-3d_physics/layer_1="Red Team"
-3d_physics/layer_2="Blue Team"
-3d_physics/layer_3="Neutral Team"
-3d_physics/layer_4="Wall Layer"
+3d_physics/layer_1="Damageable"
+3d_physics/layer_2="Walls"
 
 [rendering]
 

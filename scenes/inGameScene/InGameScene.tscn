@@ -1,6 +1,10 @@
-[gd_scene load_steps=3 format=3 uid="uid://d3kvuretsxkda"]
+[gd_scene load_steps=5 format=3 uid="uid://d3kvuretsxkda"]
 
 [ext_resource type="Script" path="res://scenes/inGameScene/InGameScene.gd" id="1_osu5d"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_ik2dx"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_i53mr"]
 
 [sub_resource type="Environment" id="Environment_8vvdt"]
 
@@ -8,6 +12,16 @@
 script = ExtResource("1_osu5d")
 
 [node name="Map" type="Node3D" parent="."]
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Map"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.04446, 0, 0)
+collision_layer = 2
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Map/StaticBody3D"]
+mesh = SubResource("BoxMesh_ik2dx")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Map/StaticBody3D"]
+shape = SubResource("BoxShape3D_i53mr")
 
 [node name="Player_holder" type="Node3D" parent="."]
 
