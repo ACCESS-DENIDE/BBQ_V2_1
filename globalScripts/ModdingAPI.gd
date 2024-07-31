@@ -17,6 +17,8 @@ var entity_mods:Array[PackedScene]
 
 var mod_file_list:Array[Dictionary]
 
+var OID_descriptor:Dictionary={}
+
 signal ModLoaded(path:String)
 
 func Initialize()->void:
@@ -48,6 +50,7 @@ func LoadMods()->void:
 	prop_mods.clear()
 	entity_mods.clear()
 	mod_file_list.clear()
+	OID_descriptor.clear()
 	LoadModsFromDir(mod_folder_path)
 
 
@@ -149,7 +152,14 @@ func LoadModsFromDir(dir:String)->void:
 						entity_mods.append(new_load)
 					_:
 						CriticalLoadError("Unknown content type", file_path)
+				var test_probe:Node3D=new_load.instantiate()
+				OID_descriptor[mod_info["MID"]+"/"+test_probe.ID]=new_load
 
+func GetSceneRef(oid:String)->PackedScene:
+	if(OID_descriptor.has(oid)):
+		return OID_descriptor[oid]
+	else:
+		return null
 
 
 

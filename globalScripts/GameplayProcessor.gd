@@ -2,16 +2,24 @@ extends Node
 
 enum TEAM {RED=-1, NO_TEAM=0, BLUE=1}
 enum GAMEMODES{CTF=0, BF=1, DM=2, TDM=3, CP=4, TGS=5, CK=6, BW=7, VRS=8, SND=9}
+enum SPAWNER_TYPE{BASE=-1, PLAYER=0, PROP=1, GAMEPLAY=2, GAMBLER=3}
 
 var red_arr:Array[Node3D]
 var blue_arr:Array[Node3D]
 var nt_arr:Array[Node3D]
 
-var red_base:Node3D
-var blue_base:Node3D
+var red_base:Node3D=null
+var blue_base:Node3D=null
 
 var respawns:Array[Node3D]
 var shuffled_respawns:Array[Node3D]
+
+var game_obj_spawners:Array[Node3D]
+var shuffled_game_obj_spawners:Array[Node3D]
+
+var gambler_spawners:Array[Node3D]
+var shuffled_gambler_spawners:Array[Node3D]
+
 
 var CurGetAlly:Callable
 var CurGetEnemy:Callable
@@ -21,7 +29,9 @@ var CurRemovePlayer:Callable
 var CurOnStartDistribution:Callable
 var CurTeamSellected:Callable
 var CurSwitchTeam:Callable
-
+var CurStartGame:Callable
+var CurVerification:Callable
+var CurEditPoints:Callable
 
 func GetAllyRids(requestor_team:TEAM)->Array[RID]:
 	return CurGetAlly.call(requestor_team)
