@@ -304,7 +304,7 @@ func SteamP2PGet()->void:
 						var rpc_func:Callable=Callable(caller, payload["function"])
 						rpc_func.call(payload["args"], payload["sender"])
 
-func OnLobbyGameStarted(started_lobby_id:int, server_id:int, server_ip:int, port:int)->void:
+func OnLobbyGameStarted(started_lobby_id:int, server_id:int, server_ip:String, port:int)->void:
 	Networking.StartGameSignal()
 
 

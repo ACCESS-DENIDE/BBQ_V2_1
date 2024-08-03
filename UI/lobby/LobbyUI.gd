@@ -31,6 +31,9 @@ extends Control
 
 @onready var ready_label:Label = $Ready_window/Label
 
+@onready var ready_butn = $Ready_window/Button
+
+
 var alias_dictionary:Dictionary={}
 
 var lobby_data:Dictionary={}
@@ -39,6 +42,7 @@ var ready_arr:Dictionary={}
 
 func _ready()->void:
 	Networking.server_created.connect(Initialize)
+	Networking.peer_connected.connect(SyncerFunction)
 	Networking.connected_to_server.connect(Initialize)
 	Networking.lobby_peers_update.connect(UpdatePlayerList)
 	Networking.connection_failed.connect(ConnectionError)
@@ -48,31 +52,54 @@ func _ready()->void:
 
 func StartGame()->void:
 	var in_game_scene:Node3D=SceneProcessor.LoadScene(preload("res://scenes/inGameScene/InGameScene.tscn"))
-	SceneProcessor.ClearUI()
-	in_game_scene.StartGame(Networking.GetConnectedPeers(), GameplayProcessor.GAMEMODES.CTF, map_sellector.get_item_text(map_sellector.selected))
+	var selected_gm:GameplayProcessor.GAMEMODES=gamemode_sellector.selected
+	in_game_scene.StartGame(Networking.GetConnectedPeers(), selected_gm, map_sellector.get_item_text(map_sellector.selected))
 
+func SyncerFunction(peer:int)->void:
+	StartSyncMods(peer)
 
-func _process(delta)->void:
+func OnConnectionWindow()->void:
+	if(Networking.is_server):
+		return
 	if(Networking.is_started):
-		var in_game_scene:Node3D=SceneProcessor.LoadScene(preload("res://scenes/inGameScene/InGameScene.tscn"))
-		SceneProcessor.ClearUI()
+			var in_game_scene:Node3D=SceneProcessor.LoadScene(preload("res://scenes/inGameScene/InGameScene.tscn"))
+			in_game_scene.RequestSync()
+	else:
+		connecting_grid.visible=false
 		
-		in_game_scene.RequestSync()
+		controls.visible=true
+		ready_window.visible=true
+		lobby_renamer.visible=true
+		kick_butn.visible=true
+		player_list.visible=true
+		chat.visible=true
+		
+		kick_butn.disabled=true
+		set_lobby_name.disabled=true
+		lobby_name.editable=false
+		map_sellector.disabled=true
+		gamemode_sellector.disabled=true
+		starter_weapon_sellector.disabled=true
+		
+		if(Networking.GetMultiplayerMode()!=Networking.MULTIPLAYER_MODE.Steamworks):
+			lobby_renamer.visible=false
+	
+	
 
 func Initialize(my_id:int)->void:
 	
-	connecting_grid.visible=false
-	
-	controls.visible=true
-	ready_window.visible=true
-	lobby_renamer.visible=true
-	kick_butn.visible=true
-	player_list.visible=true
-	chat.visible=true
-	
-	
 	
 	if(Networking.is_server):
+		connecting_grid.visible=false
+		controls.visible=true
+		ready_window.visible=true
+		lobby_renamer.visible=true
+		kick_butn.visible=true
+		player_list.visible=true
+		chat.visible=true
+		ready_butn.disabled=false
+		
+		
 		var new_items:Array=[]
 		new_items=ModdingApi.GetMapList()
 		for i:String in new_items:
@@ -86,10 +113,11 @@ func Initialize(my_id:int)->void:
 		
 		player_list.clear()
 		
+		for i in Networking.GetConnectedPeers():
+			StartSyncMods(i)
+		
 		if(Networking.GetMultiplayerMode()==Networking.MULTIPLAYER_MODE.Steamworks):
 			lobby_name.text=Networking.GetDataFromLobby("lobby_name")
-			alias_text.visible=false
-			label_alias.visible=false
 		else:
 			lobby_renamer.visible=false
 			lobby_name.text="It doesn't matter"
@@ -100,20 +128,10 @@ func Initialize(my_id:int)->void:
 		lobby_data["start_weapon"]="(none)"
 		
 	else:
-		
 		player_list.clear()
-		kick_butn.disabled=true
-		set_lobby_name.disabled=true
-		lobby_name.editable=false
-		map_sellector.disabled=true
-		gamemode_sellector.disabled=true
-		starter_weapon_sellector.disabled=true
-		
-		if(Networking.GetMultiplayerMode()==Networking.MULTIPLAYER_MODE.Steamworks):
-			pass
-		else:
-			lobby_renamer.visible=false
+		if(Networking.GetMultiplayerMode()!=Networking.MULTIPLAYER_MODE.Steamworks):
 			alias_text.text=str(Networking.GetNetworkID())
+
 
 func UpdatePlayerList(arr:Array)->void:
 	if(!Networking.is_server):
@@ -140,6 +158,7 @@ func UpdatePlayerList(arr:Array)->void:
 				player_list.add_item(str(i))
 		Networking.URPC(self, "ClientPlayerListUpdate", [dat])
 	UpdateReadyCounter()
+	Networking.URPC(self, "UpdateLobbyData", [lobby_data])
 
 func ClientPlayerListUpdate(arr:Array, caller:int)->void:
 	if(caller!=Networking.GetServerID()):
@@ -254,7 +273,77 @@ func GetMessage(sender_id:int, msg:String)->void:
 	new_msg+=": "+msg+"\n"
 	
 	chat_window.text+=new_msg
+
+
+func StartSyncMods(peer:int):
+	var mod_folder:DirAccess=DirAccess.open(ModdingApi.mod_folder_path)
+	if(mod_folder.get_files().size()==0):
+		return
+	var mod_file:FileAccess=FileAccess.open(ModdingApi.mod_folder_path+mod_folder.get_files()[0], FileAccess.READ)
+	var content:String=mod_file.get_as_text()
+	mod_file.close()
 	
-	pass
 	
+	Networking.URPC(self, "CheckMod", [0, mod_folder.get_files()[0], content.hash()], [peer])
+
+func CheckMod(arr:Array, caller:int):
+	if(Networking.GetServerID()!=caller):
+		return
+	var mod_folder:DirAccess=DirAccess.open(ModdingApi.mod_folder_path)
+	
+	if(arr[0]==0):
+		for i in mod_folder.get_files():
+			ModdingApi.DisableMod(i.split(".")[0])
+	
+	arr[1]=arr[1].split(".")[0]+"."+ModdingApi.disabled_mod_file_format
+	
+	if(!mod_folder.file_exists(arr[1])):
+		Networking.URPC(self, "GetModRequest", [arr[1]])
+		return
+	
+	var mod_file:FileAccess=FileAccess.open(ModdingApi.mod_folder_path+arr[1], FileAccess.READ)
+	var content:String=mod_file.get_as_text()
+	mod_file.close()
+	
+	
+	if(arr[2]!=content.hash()):
+		OS.alert("Mod overlapping!")
+		Networking.Leave()
+		return
+	
+	ModdingApi.EnableleMod(arr[1].split(".")[0])
+	
+	Networking.URPC(self, "NextSyncMod", [arr[0]+1])
+	
+
+
+func GetModRequest(arr:Array, caller:int):
+	Networking.SendFile("mods/"+arr[0].split(".")[0]+"."+ModdingApi.mod_file_format, caller)
+
+
+func GetModSyncDone(arr:Array, caller:int):
+	if(Networking.GetServerID()!=caller):
+		return
+	
+	ready_butn.disabled=false
+	ModdingApi.LoadMods()
+	
+
+
+func NextSyncMod(arr:Array, caller:int):
+	
+	
+	
+	var mod_folder:DirAccess=DirAccess.open(ModdingApi.mod_folder_path)
+	print(mod_folder.get_files().size()-1)
+	if(arr[0]>mod_folder.get_files().size()-1):
+		Networking.URPC(self, "GetModSyncDone", [], [caller])
+		return
+	var mod_file:FileAccess=FileAccess.open(ModdingApi.mod_folder_path+mod_folder.get_files()[arr[0]], FileAccess.READ)
+	var content:String=mod_file.get_as_text()
+	mod_file.close()
+	
+	
+	Networking.URPC(self, "CheckMod", [arr[0], mod_folder.get_files()[arr[0]], content.hash()], [caller])
+
 

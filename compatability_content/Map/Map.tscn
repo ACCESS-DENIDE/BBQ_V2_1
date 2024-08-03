@@ -1,0 +1,26 @@
+[gd_scene load_steps=2 format=3 uid="uid://chdrl36uk0bio"]
+
+[sub_resource type="GDScript" id="GDScript_t1sni"]
+resource_name = "Map"
+script/source = "extends Node3D
+
+@export_subgroup(\"Gamemodes\")
+@export var is_Capture_the_flag:bool
+@export var is_Boss_fight:bool
+@export var is_Death_match:bool
+@export var is_Team_death_match:bool
+@export var is_Control_point:bool
+@export var is_Tags:bool
+@export var is_Confirm_kill:bool
+@export var is_Base_wars:bool
+@export var is_Virus:bool
+@export var is_Search_and_deploy:bool
+
+func signalator():
+	print(\"COCK\")
+"
+
+[node name="Map" type="Node3D"]
+script = SubResource("GDScript_t1sni")
+
+[connection signal="tree_exiting" from="." to="." method="signalator"]

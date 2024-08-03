@@ -11,7 +11,6 @@ func Raycast(pos1:Vector3, angle:float, dist:float, caster_coll:CollisionObject3
 	var start_pos:Vector3
 	if(!is_ignore_walls):
 		layers+=2
-	print(layers)
 	ignore_rids.append(caster_coll.get_rid())
 	if(!is_include_ally):
 		var append_arr:Array[RID]=GameplayProcessor.GetAllyRids(team)

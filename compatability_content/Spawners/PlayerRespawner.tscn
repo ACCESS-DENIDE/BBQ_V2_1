@@ -1,0 +1,19 @@
+[gd_scene load_steps=4 format=3 uid="uid://bjo4bb7lric0h"]
+
+[sub_resource type="GDScript" id="GDScript_x5sug"]
+script/source = "extends Node3D
+
+const spawner_type:GameplayProcessor.SPAWNER_TYPE=GameplayProcessor.SPAWNER_TYPE.PLAYER
+"
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2jdev"]
+albedo_color = Color(1, 1, 0, 1)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_uvu2l"]
+material = SubResource("StandardMaterial3D_2jdev")
+
+[node name="PlayerRespawner" type="Node3D" groups=["spawners"]]
+script = SubResource("GDScript_x5sug")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+mesh = SubResource("CapsuleMesh_uvu2l")

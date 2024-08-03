@@ -8,11 +8,8 @@ func _ready()->void:
 	Networking.Initialize()
 	ModdingApi.Initialize()
 	
+	
 	SceneProcessor.LoadUI(preload("res://UI/mainMenu/MainMenu.tscn"))
 	Networking.SetMultiplayerMode(Networking.MULTIPLAYER_MODE.LAN)
 
 
-
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta:float)->void:
-	pass

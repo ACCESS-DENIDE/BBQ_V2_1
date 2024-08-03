@@ -216,9 +216,11 @@ func CloseServer()->void:
 	StopDataSync()
 
 func StartGameSignal()->void:
+	game_start.emit()
+
+func SuccessStart()->void:
 	is_started=true
 	OneTimeSync(self, "is_started")
-	game_start.emit()
 
 func StopGame()->void:
 	is_started=false
@@ -471,14 +473,14 @@ func LoadVariabels(data:Array, caller:int)->void:
 					var repl_owner:int
 					if("owner_id" in ref):
 						repl_owner=ref.owner_id
+						var peers:Array=GetConnectedPeers()
+						peers.erase(repl_owner)
+						if(peers.size()>0):
+							URPC(self, "LoadVariabels", [{i:variable_data[i]}], peers)
 					else:
 						repl_owner=GetServerID()
 					if(repl_owner==caller):
 						ref.set(param, variable_data[i])
-						if(repl_owner!=GetServerID()):
-							var peers:Array=GetConnectedPeers()
-							peers.erase(repl_owner)
-							URPC(self, "LoadVariabels", [{i:variable_data[i]}], peers)
 						if(unic=="unic"):
 							if(ref.has_method("OnSyncVar")):
 								ref.OnSyncVar(param)
@@ -610,3 +612,126 @@ func GetNetworkID()->int:
 			
 			return multiplayer.get_unique_id()
 	return -1
+
+
+var sendable_data:Array[Dictionary]=[]
+var recieved_data:Array[Dictionary]=[]
+var file_id_generator:int=0
+
+func GetFile(arr:Array, sender:int)->void:
+	if (Networking.GetServerID()!=sender):
+		return
+	
+	if(arr[1]==-1):
+		var file_info:Dictionary={}
+		var temp_arr:Array[PackedByteArray]=[]
+		file_info["file_name"]=arr[3]
+		file_info["packets_amount"]=arr[0]
+		file_info["got"]=-1
+		file_info["file_id"]=arr[2]
+		file_info["packets"]=temp_arr
+		
+		recieved_data.append(file_info)
+		
+		URPC(self, "RequestNextPacket", [file_info["file_id"], file_info["got"]+1])
+		
+	else:
+		for i:Dictionary in recieved_data:
+			if(i["file_id"]==arr[2]):
+				i["got"]=arr[1]
+				var compressed_packet:PackedByteArray=arr[0]
+				i["packets"].append(compressed_packet)
+				print("Got: "+str(i["got"]+1)+" of: "+str(i["packets_amount"]))
+				if(i["got"]==i["packets_amount"]-1):
+					StoreFile(i)
+				else:
+					URPC(self, "RequestNextPacket", [i["file_id"], i["got"]+1])
+	
+
+func StoreFile(file_data:Dictionary)->void:
+	var temp_res:String=ProjectSettings.globalize_path("res://")
+	var content:PackedByteArray=[]
+	
+	for i:PackedByteArray in file_data["packets"]:
+		content.append_array(i)
+	
+	content=content.decompress_dynamic(-1, 3)
+	
+	
+	
+	var file:FileAccess=FileAccess.open(temp_res+file_data["file_name"], FileAccess.WRITE)
+	
+	print(content)
+	file.store_buffer(content)
+	file.close()
+	
+	if(file_data["file_name"].split(".")[1]==ModdingApi.map_file_format):
+		
+		URPC(self, "GetSuccessMapRec", [file_data["file_id"]])
+	
+	recieved_data.erase(file_data)
+	
+
+
+func GetSuccessMapRec(arr:Array, caller:int)->void:
+	var temp_res:String=ProjectSettings.globalize_path("res://")
+	for i:Dictionary in sendable_data:
+		if(i["file_id"]==arr[0]):
+			var file:FileAccess=FileAccess.open(temp_res+i["file_name"], FileAccess.READ)
+			var content:String=file.get_as_text()
+			file.close()
+			URPC(SceneProcessor.loaded_scene, "RecMapLoad", [i["file_name"].split("/")[1], content.hash()], [caller])
+			sendable_data.erase(i)
+			return
+
+
+func RequestNextPacket(arr:Array, caller:int)->void:
+	for i in sendable_data:
+		if(i["file_id"]==arr[0]):
+			URPC(self, "GetFile", [i["packets"][arr[1]], arr[1], i["file_id"]])
+
+func SendFile(res_path:String, peer:int)->void:
+	
+	var temp_res:String=ProjectSettings.globalize_path("res://")
+	
+	var file_info:Dictionary={}
+	
+	var formed_packets:Array[PackedByteArray]=[]
+	
+	var content_packed:PackedByteArray=FileAccess.get_file_as_bytes(temp_res+res_path)
+	
+	
+	
+	
+	content_packed=content_packed.compress(3)
+	
+	var cou:int=0
+	var packet_splitter:PackedByteArray=[]
+	for i in content_packed:
+		cou+=1
+		packet_splitter.append(i)
+		if(cou==512):
+			var temp_array:PackedByteArray=[]
+			for g in packet_splitter:
+				temp_array.append(g)
+			formed_packets.append(temp_array)
+			cou=0
+			packet_splitter.clear()
+	
+	if(packet_splitter.size()>0):
+		formed_packets.append(packet_splitter)
+	
+	file_info["file_name"]=res_path
+	file_info["packets_amount"]=formed_packets.size()
+	file_info["file_id"]=GetFileID()
+	file_info["packets"]=formed_packets
+	
+	sendable_data.append(file_info)
+	
+	URPC(self, "GetFile", [formed_packets.size(), -1, file_info["file_id"], res_path], [peer])
+
+
+
+func GetFileID()->int:
+	file_id_generator+=1
+	return file_id_generator

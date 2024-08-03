@@ -9,7 +9,9 @@ var connected_peers:Array
 enum ERROR_CODES_LAN {Ok=1, common_err=-1, no_ip=-2, wrong_port=-3}
 
 
+
 func Initiate()->void:
+	connected_peers.clear()
 	ConnectSignals()
 
 func ConnectSignals()->void:

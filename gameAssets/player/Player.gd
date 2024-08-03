@@ -54,7 +54,7 @@ signal on_deats
 signal on_bulet_change(cur:int, max:int)
 signal on_abil_change(cur:int, max:int)
 
-var UID:String=""
+var OID:String=""
 
 func Initialize(new_owner_id:int)->void:
 	if(new_owner_id==Networking.GetNetworkID()):
@@ -82,9 +82,42 @@ func Initialize(new_owner_id:int)->void:
 		Networking.AddToChangeReplication(self, "is_shoot_btn", Networking.REPLICATION_MODE.FromOwner)
 		Networking.AddToFrameReplication(self, "position", Networking.REPLICATION_MODE.FromOwner)
 		Networking.AddToFrameReplication(self, "rotation", Networking.REPLICATION_MODE.FromOwner)
+	
+	if(Networking.is_server):
+		visible=false
+		Networking.OneTimeSync(self, "visible")
+		Spawn()
+	
+
+
+
 
 func Spawn()->void:
-	pass
+	var new_pos:Vector3=GameplayProcessor.RequestRespawn(self).position
+	
+	new_pos.y=0
+	Teleport(new_pos)
+	
+	visible=true
+	Networking.OneTimeSync(self, "visible")
+	
+
+func Teleport(new_pos:Vector3)->void:
+	if(!Networking.is_server):
+		return
+	
+	if(mode==PLAYER_MODE.master):
+		position=new_pos
+	else:
+		Networking.URPC(self, "GetTeleporRequest", [new_pos])
+	
+
+func GetTeleporRequest(arr:Array, caller:int)->void:
+	if(Networking.GetServerID()!=caller):
+		return
+	
+	position=arr[0]
+	
 
 func Deats()->void:
 	on_deats.emit()
@@ -189,7 +222,7 @@ func Shoot()->void:
 				var spread_angle:float=generated_angle*PI/180
 				var hited:Array=WorldInterraction.Raycast(position, rotation.y+spread_angle, dist, $".", GameplayProcessor.TEAM.NO_TEAM, 1, true, false, true)
 				if(hited!=[]):
-					for g in hited:
+					for g:Dictionary in hited:
 						if(g["collider"].has_method("DealDamage")):
 							g["collider"].DealDamage()
 			gun.Shoot()

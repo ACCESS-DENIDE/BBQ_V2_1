@@ -2,7 +2,7 @@ extends Node
 
 const api_version:float=0.1
 
-const map_file_format:String="map"
+const map_file_format:String="tscn"
 const mod_file_format:String="pck"
 const disabled_mod_file_format:String="off"
 
@@ -23,6 +23,12 @@ signal ModLoaded(path:String)
 
 func Initialize()->void:
 	var temp_res:String=ProjectSettings.globalize_path("res://")
+	if(temp_res==""):
+		var container:PackedStringArray=(OS.get_executable_path()).split("/")
+		temp_res=""
+		for i in range(0, container.size()-1):
+			temp_res+=container[i]+"/"
+		
 	var temp_acces:DirAccess=DirAccess.open(temp_res)
 	if(!temp_acces.dir_exists("maps")):
 		temp_acces.make_dir("maps")
@@ -30,7 +36,6 @@ func Initialize()->void:
 		temp_acces.make_dir("mods")
 	mod_folder_path=temp_res+"mods/"
 	map_folder_path=temp_res+"maps/"
-	
 	LoadMods()
 	
 	if(GlobalData.Settings["ShowModLoadInfo"]):
@@ -153,7 +158,7 @@ func LoadModsFromDir(dir:String)->void:
 					_:
 						CriticalLoadError("Unknown content type", file_path)
 				var test_probe:Node3D=new_load.instantiate()
-				OID_descriptor[mod_info["MID"]+"/"+test_probe.ID]=new_load
+				OID_descriptor[mod_info["MID"]+"/"+test_probe.display_name]=new_load
 
 func GetSceneRef(oid:String)->PackedScene:
 	if(OID_descriptor.has(oid)):
@@ -211,6 +216,8 @@ func GetMapList()->Array:
 			ret.append(i.split(".")[0]) 
 	
 	return ret
+
+
 
 func LoadPackage(path:String)->Dictionary:
 	var mod_manifest:Dictionary={}

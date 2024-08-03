@@ -62,6 +62,7 @@ func SetGamemode(new_gm:GAMEMODES)->void:
 		GAMEMODES.CTF:
 			CurGetAlly=GetTeamedAlly
 			CurGetEnemy=GetTeamedEnemies
+			CurRequestRespawn=GetRandomSpawn
 		GAMEMODES.BF:
 			pass
 		GAMEMODES.DM:
