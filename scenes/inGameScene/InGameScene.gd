@@ -54,6 +54,19 @@ func RequestSync()->void:
 
 func _ready()->void:
 	Networking.peer_disconnected.connect(RemovePlayer)
+	Networking.file_download_done.connect(RequestLoad)
+
+func RequestLoad(file:String, file_id:int):
+	Networking.URPC(self, "GetSuccessMapRec", [file_id, file])
+
+func GetSuccessMapRec(arr:Array, caller:int)->void:
+	var temp_res:String=ProjectSettings.globalize_path("res://")
+	var file:FileAccess=FileAccess.open(temp_res+arr[1], FileAccess.READ)
+	var content:String=file.get_as_text()
+	file.close()
+	Networking.URPC(self, "RecMapLoad", [arr[1].split("/")[1], content.hash()], [caller])
+
+
 
 func AddPlayer(id:int)->void:
 	if(!Networking.is_server):

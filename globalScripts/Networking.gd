@@ -65,6 +65,11 @@ signal lobby_data_update()
 signal lobby_peers_update(peer_list:Array)
 ## Сигнал старта игры
 signal game_start()
+## Сигнал получения пакета файла
+signal got_packet(file_id:int, packet_numb:int, max_packets:int)
+## Сигнал получения всего файла
+signal file_download_done(file_name:String, file_id:int)
+
 
 func _ready()->void:
 	timer=Timer.new()
@@ -641,7 +646,7 @@ func GetFile(arr:Array, sender:int)->void:
 				i["got"]=arr[1]
 				var compressed_packet:PackedByteArray=arr[0]
 				i["packets"].append(compressed_packet)
-				print("Got: "+str(i["got"]+1)+" of: "+str(i["packets_amount"]))
+				got_packet.emit(i["file_id"], i["got"], i["packets_amount"])
 				if(i["got"]==i["packets_amount"]-1):
 					StoreFile(i)
 				else:
@@ -660,29 +665,21 @@ func StoreFile(file_data:Dictionary)->void:
 	
 	
 	var file:FileAccess=FileAccess.open(temp_res+file_data["file_name"], FileAccess.WRITE)
-	
-	print(content)
 	file.store_buffer(content)
 	file.close()
 	
-	if(file_data["file_name"].split(".")[1]==ModdingApi.map_file_format):
-		
-		URPC(self, "GetSuccessMapRec", [file_data["file_id"]])
 	
+	file_download_done.emit(file_data["file_name"], file_data["file_id"])
+	
+	
+	URPC(self, "SuccessFileTransfer", [file_data["file_id"]])
 	recieved_data.erase(file_data)
-	
 
 
-func GetSuccessMapRec(arr:Array, caller:int)->void:
-	var temp_res:String=ProjectSettings.globalize_path("res://")
-	for i:Dictionary in sendable_data:
+func SuccessFileTransfer(arr:Array, caller:int):
+	for i in sendable_data:
 		if(i["file_id"]==arr[0]):
-			var file:FileAccess=FileAccess.open(temp_res+i["file_name"], FileAccess.READ)
-			var content:String=file.get_as_text()
-			file.close()
-			URPC(SceneProcessor.loaded_scene, "RecMapLoad", [i["file_name"].split("/")[1], content.hash()], [caller])
 			sendable_data.erase(i)
-			return
 
 
 func RequestNextPacket(arr:Array, caller:int)->void:

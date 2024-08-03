@@ -49,6 +49,10 @@ func _ready()->void:
 	Networking.disconnected_from_server.connect(LeaveLobby)
 	Networking.message_recieved.connect(GetMessage)
 	Networking.game_start.connect(StartGame)
+	ModdingApi.mod_sync_done.connect(UnlockReady)
+
+func UnlockReady():
+	ready_butn.disabled=false
 
 func StartGame()->void:
 	var in_game_scene:Node3D=SceneProcessor.LoadScene(preload("res://scenes/inGameScene/InGameScene.tscn"))
@@ -56,7 +60,7 @@ func StartGame()->void:
 	in_game_scene.StartGame(Networking.GetConnectedPeers(), selected_gm, map_sellector.get_item_text(map_sellector.selected))
 
 func SyncerFunction(peer:int)->void:
-	StartSyncMods(peer)
+	ModdingApi.StartSyncMods(peer)
 
 func OnConnectionWindow()->void:
 	if(Networking.is_server):
@@ -114,7 +118,7 @@ func Initialize(my_id:int)->void:
 		player_list.clear()
 		
 		for i in Networking.GetConnectedPeers():
-			StartSyncMods(i)
+			ModdingApi.StartSyncMods(i)
 		
 		if(Networking.GetMultiplayerMode()==Networking.MULTIPLAYER_MODE.Steamworks):
 			lobby_name.text=Networking.GetDataFromLobby("lobby_name")
@@ -273,77 +277,3 @@ func GetMessage(sender_id:int, msg:String)->void:
 	new_msg+=": "+msg+"\n"
 	
 	chat_window.text+=new_msg
-
-
-func StartSyncMods(peer:int):
-	var mod_folder:DirAccess=DirAccess.open(ModdingApi.mod_folder_path)
-	if(mod_folder.get_files().size()==0):
-		return
-	var mod_file:FileAccess=FileAccess.open(ModdingApi.mod_folder_path+mod_folder.get_files()[0], FileAccess.READ)
-	var content:String=mod_file.get_as_text()
-	mod_file.close()
-	
-	
-	Networking.URPC(self, "CheckMod", [0, mod_folder.get_files()[0], content.hash()], [peer])
-
-func CheckMod(arr:Array, caller:int):
-	if(Networking.GetServerID()!=caller):
-		return
-	var mod_folder:DirAccess=DirAccess.open(ModdingApi.mod_folder_path)
-	
-	if(arr[0]==0):
-		for i in mod_folder.get_files():
-			ModdingApi.DisableMod(i.split(".")[0])
-	
-	arr[1]=arr[1].split(".")[0]+"."+ModdingApi.disabled_mod_file_format
-	
-	if(!mod_folder.file_exists(arr[1])):
-		Networking.URPC(self, "GetModRequest", [arr[1]])
-		return
-	
-	var mod_file:FileAccess=FileAccess.open(ModdingApi.mod_folder_path+arr[1], FileAccess.READ)
-	var content:String=mod_file.get_as_text()
-	mod_file.close()
-	
-	
-	if(arr[2]!=content.hash()):
-		OS.alert("Mod overlapping!")
-		Networking.Leave()
-		return
-	
-	ModdingApi.EnableleMod(arr[1].split(".")[0])
-	
-	Networking.URPC(self, "NextSyncMod", [arr[0]+1])
-	
-
-
-func GetModRequest(arr:Array, caller:int):
-	Networking.SendFile("mods/"+arr[0].split(".")[0]+"."+ModdingApi.mod_file_format, caller)
-
-
-func GetModSyncDone(arr:Array, caller:int):
-	if(Networking.GetServerID()!=caller):
-		return
-	
-	ready_butn.disabled=false
-	ModdingApi.LoadMods()
-	
-
-
-func NextSyncMod(arr:Array, caller:int):
-	
-	
-	
-	var mod_folder:DirAccess=DirAccess.open(ModdingApi.mod_folder_path)
-	print(mod_folder.get_files().size()-1)
-	if(arr[0]>mod_folder.get_files().size()-1):
-		Networking.URPC(self, "GetModSyncDone", [], [caller])
-		return
-	var mod_file:FileAccess=FileAccess.open(ModdingApi.mod_folder_path+mod_folder.get_files()[arr[0]], FileAccess.READ)
-	var content:String=mod_file.get_as_text()
-	mod_file.close()
-	
-	
-	Networking.URPC(self, "CheckMod", [arr[0], mod_folder.get_files()[arr[0]], content.hash()], [caller])
-
-

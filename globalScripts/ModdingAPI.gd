@@ -19,7 +19,9 @@ var mod_file_list:Array[Dictionary]
 
 var OID_descriptor:Dictionary={}
 
-signal ModLoaded(path:String)
+signal mod_loaded(path:String)
+signal mod_sync_done()
+
 
 func Initialize()->void:
 	var temp_res:String=ProjectSettings.globalize_path("res://")
@@ -37,6 +39,8 @@ func Initialize()->void:
 	mod_folder_path=temp_res+"mods/"
 	map_folder_path=temp_res+"maps/"
 	LoadMods()
+	
+	Networking.file_download_done.connect(OnFileDownloaded)
 	
 	if(GlobalData.Settings["ShowModLoadInfo"]):
 		var string_info:String
@@ -159,6 +163,9 @@ func LoadModsFromDir(dir:String)->void:
 						CriticalLoadError("Unknown content type", file_path)
 				var test_probe:Node3D=new_load.instantiate()
 				OID_descriptor[mod_info["MID"]+"/"+test_probe.display_name]=new_load
+			
+			mod_loaded.emit(file_path)
+			
 
 func GetSceneRef(oid:String)->PackedScene:
 	if(OID_descriptor.has(oid)):
@@ -238,3 +245,88 @@ func LoadPackage(path:String)->Dictionary:
 	dir.remove("res://ModManifest.json")
 	
 	return mod_manifest
+
+
+
+
+
+func StartSyncMods(peer:int):
+	var mod_folder:Array=GetEnabledMods()
+	if(mod_folder.size()==0):
+		return
+	var mod_file:FileAccess=FileAccess.open(mod_folder_path+mod_folder[0]+"."+mod_file_format, FileAccess.READ)
+	var content:String=mod_file.get_as_text()
+	mod_file.close()
+	
+	
+	Networking.URPC(self, "CheckMod", [0, mod_folder[0], content.hash()], [peer])
+
+var synced_mod_counter:int=0
+
+func CheckMod(arr:Array, caller:int):
+	if(Networking.GetServerID()!=caller):
+		return
+	var mod_folder:DirAccess=DirAccess.open(mod_folder_path)
+	
+	if(arr[0]==0):
+		synced_mod_counter=0
+		for i in mod_folder.get_files():
+			DisableMod(i.split(".")[0])
+	
+	arr[1]=arr[1].split(".")[0]+"."+disabled_mod_file_format
+	
+	if(!mod_folder.file_exists(arr[1])):
+		Networking.URPC(self, "GetModRequest", [arr[1]])
+		return
+	
+	var mod_file:FileAccess=FileAccess.open(mod_folder_path+arr[1], FileAccess.READ)
+	var content:String=mod_file.get_as_text()
+	mod_file.close()
+	
+	
+	if(arr[2]!=content.hash()):
+		OS.alert("Mod overlapping!")
+		Networking.Leave()
+		return
+	
+	EnableleMod(arr[1].split(".")[0])
+	synced_mod_counter+=1
+	Networking.URPC(self, "NextSyncMod", [arr[0]+1])
+	
+
+
+func GetModRequest(arr:Array, caller:int):
+	Networking.SendFile("mods/"+arr[0].split(".")[0]+"."+mod_file_format, caller)
+
+
+func GetModSyncDone(arr:Array, caller:int):
+	if(Networking.GetServerID()!=caller):
+		return
+	
+	LoadMods()
+	mod_sync_done.emit()
+
+
+func OnFileDownloaded(file_name:String, id:int):
+	synced_mod_counter+=1
+	if(file_name.split(".")[1]==mod_file_format):
+		Networking.URPC(self, "NextSyncMod", [synced_mod_counter+1])
+
+func NextSyncMod(arr:Array, caller:int):
+	
+	
+	
+	var mod_folder:Array=GetEnabledMods()
+	if(arr[0]>mod_folder.size()-1):
+		Networking.URPC(self, "GetModSyncDone", [], [caller])
+		return
+	var mod_file:FileAccess=FileAccess.open(mod_folder_path+mod_folder[arr[0]]+"."+mod_file_format, FileAccess.READ)
+	var content:String=mod_file.get_as_text()
+	mod_file.close()
+	
+	
+	Networking.URPC(self, "CheckMod", [arr[0], mod_folder[arr[0]+"."+mod_file_format], content.hash()], [caller])
+
+
+
+
