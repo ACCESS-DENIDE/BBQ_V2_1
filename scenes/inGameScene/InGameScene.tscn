@@ -1,8 +1,6 @@
-[gd_scene load_steps=3 format=3 uid="uid://d3kvuretsxkda"]
+[gd_scene load_steps=2 format=3 uid="uid://d3kvuretsxkda"]
 
 [ext_resource type="Script" path="res://scenes/inGameScene/InGameScene.gd" id="1_osu5d"]
-
-[sub_resource type="Environment" id="Environment_8vvdt"]
 
 [node name="InGameScene" type="Node3D"]
 script = ExtResource("1_osu5d")
@@ -12,9 +10,3 @@ script = ExtResource("1_osu5d")
 [node name="Player_holder" type="Node3D" parent="."]
 
 [node name="Prop_holder" type="Node3D" parent="."]
-
-[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.157245, 0.98756, 0, -0.98756, 0.157245, 0, 0, 0)
-
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = SubResource("Environment_8vvdt")

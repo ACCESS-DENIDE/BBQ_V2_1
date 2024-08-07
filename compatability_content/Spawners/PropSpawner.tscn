@@ -3,7 +3,92 @@
 [sub_resource type="GDScript" id="GDScript_i5np1"]
 script/source = "extends Node3D
 
+var respawn_timer:Timer = null
+
+
+@export var spawn_list:Array[SpawnData]
+
+var last_dropped_time:float=0
+
+var my_prop:Node3D=null
+
 const spawner_type:GameplayProcessor.SPAWNER_TYPE=GameplayProcessor.SPAWNER_TYPE.PROP
+
+
+func _ready()->void:
+	respawn_timer=Timer.new()
+	add_child(respawn_timer)
+	respawn_timer.timeout.connect(SpawnTimeout)
+	respawn_timer.one_shot=true
+
+func Start()->void:
+	if(spawn_list.size()>0):
+		SpawnTimeout()
+
+
+func OnMyPropDeath()->void:
+	if(my_prop!=null):
+		my_prop.on_death.disconnect(OnMyPropDeath)
+		match my_prop.team:
+			GameplayProcessor.TEAM.RED:
+				GameplayProcessor.red_arr.erase(my_prop)
+			GameplayProcessor.TEAM.BLUE:
+				GameplayProcessor.blue_arr.erase(my_prop)
+			GameplayProcessor.TEAM.NO_TEAM:
+				GameplayProcessor.nt_arr.erase(my_prop)
+		
+		var map:Node3D=SceneProcessor.loaded_scene
+		map.DespawnByRef(my_prop)
+		my_prop=null
+	
+	
+	if(last_dropped_time!=0):
+		respawn_timer.start(last_dropped_time)
+
+func SpawnTimeout()->void:
+	var spawner_rng:RandomNumberGenerator=RandomNumberGenerator.new()
+	var all_summ:float=0
+	
+	for i in spawn_list:
+		all_summ+=i.spawn_weight
+	
+	var generated_weight:float=spawner_rng.randf_range(0.0, all_summ)
+	
+	all_summ=0
+	
+	var map:Node3D=SceneProcessor.loaded_scene
+	
+	for i in spawn_list:
+		all_summ+=i.spawn_weight
+		if(generated_weight<all_summ):
+			var new_spawn:Node3D=map.Spawn(i.spawnable_id, name+\":\"+str(GenerateID()), 2, position)
+			new_spawn.on_death.connect(OnMyPropDeath)
+			if(i.is_invincible):
+				new_spawn.is_invincible=true
+			
+			if(i.health_override!=0):
+				new_spawn.OverrideHP(i.health_override)
+			
+			new_spawn.team=i.team
+			
+			match i.team:
+				GameplayProcessor.TEAM.RED:
+					GameplayProcessor.red_arr.append(new_spawn)
+				GameplayProcessor.TEAM.BLUE:
+					GameplayProcessor.blue_arr.append(new_spawn)
+				GameplayProcessor.TEAM.NO_TEAM:
+					GameplayProcessor.nt_arr.append(new_spawn)
+			
+			my_prop=new_spawn
+			last_dropped_time=i.respawn_timer
+	
+	
+
+var id_last:int=0
+func GenerateID()->int:
+	id_last+=1
+	return id_last
+	
 "
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0uclo"]
@@ -17,4 +102,5 @@ height = 1.0
 script = SubResource("GDScript_i5np1")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 mesh = SubResource("CylinderMesh_dn0ic")

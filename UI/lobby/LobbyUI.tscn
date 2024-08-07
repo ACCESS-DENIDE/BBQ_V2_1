@@ -271,6 +271,8 @@ autostart = true
 [connection signal="item_selected" from="Controls/Map_sellector" to="." method="MapSellected"]
 [connection signal="item_selected" from="Controls/Gamemode_sellector" to="." method="GamemodeSellected"]
 [connection signal="item_selected" from="Controls/Starter_weapon_sellector" to="." method="WeaponSellected"]
+[connection signal="item_selected" from="Controls/Team_sellector" to="." method="TeamSellected"]
+[connection signal="item_selected" from="Controls/Ability_sellector" to="." method="AbilSellected"]
 [connection signal="text_changed" from="Controls/Alias_text" to="." method="ReadAlias"]
 [connection signal="pressed" from="Controls/Leave_btn" to="." method="LeaveLobby"]
 [connection signal="pressed" from="Ready_window/Button" to="." method="ClickReady"]

@@ -480,6 +480,7 @@ func LoadVariabels(data:Array, caller:int)->void:
 						repl_owner=ref.owner_id
 						var peers:Array=GetConnectedPeers()
 						peers.erase(repl_owner)
+						peers.erase(GetServerID())
 						if(peers.size()>0):
 							URPC(self, "LoadVariabels", [{i:variable_data[i]}], peers)
 					else:
@@ -510,17 +511,20 @@ func GetServerID()->int:
 	return -1
 
 ## Возвращает список всех пиров
-func GetConnectedPeers()->Array:
+func GetConnectedPeers()->Array[int]:
+	var ret:Array[int]=[]
 	if(!is_online):
-		return []
+		return ret
 	
 	match cur_mode:
 			0:
-				return SteamNet.GetLobbyPeers()
+				for i:int in SteamNet.GetLobbyPeers():
+					ret.append(i)
 			1:
-				return LANnet.connected_peers
+				for i:int in LANnet.connected_peers:
+					ret.append(i)
 	
-	return []
+	return ret
 	
 
 ## Начинает поиск быстрого лобби
@@ -619,6 +623,8 @@ func GetNetworkID()->int:
 	return -1
 
 
+
+
 var sendable_data:Array[Dictionary]=[]
 var recieved_data:Array[Dictionary]=[]
 var file_id_generator:int=0
@@ -676,7 +682,7 @@ func StoreFile(file_data:Dictionary)->void:
 	recieved_data.erase(file_data)
 
 
-func SuccessFileTransfer(arr:Array, caller:int):
+func SuccessFileTransfer(arr:Array, caller:int)->void:
 	for i in sendable_data:
 		if(i["file_id"]==arr[0]):
 			sendable_data.erase(i)

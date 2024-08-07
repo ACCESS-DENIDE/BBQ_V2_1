@@ -4,7 +4,7 @@ extends Node
 
 
 var lobby_data:Dictionary
-var connected_peers:Array
+var connected_peers:Array[int]
 
 enum ERROR_CODES_LAN {Ok=1, common_err=-1, no_ip=-2, wrong_port=-3}
 
@@ -31,6 +31,7 @@ func ConnectedToServer()->void:
 	Networking.ConnectedToServer(1)
 
 func ServerDisconnected()->void:
+	multiplayer.multiplayer_peer=null
 	Networking.DisconnectedFromServer()
 
 func NewPeerConnected(peer:int)->void:
@@ -140,5 +141,8 @@ func GameStartReciever()->void:
 
 @rpc("authority", "reliable")
 func SyncPeerList(new_peer_list:Array)->void:
-	connected_peers=new_peer_list
+	connected_peers.clear()
+	for i:Variant in new_peer_list:
+		connected_peers.append(int(i))
+	
 	Networking.UpdatePeerList()

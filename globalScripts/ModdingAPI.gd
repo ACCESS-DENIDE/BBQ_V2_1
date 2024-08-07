@@ -105,7 +105,8 @@ func EnableleMod(id:String)->void:
 	if(mod_folder.file_exists(id+"."+disabled_mod_file_format)):
 		mod_folder.rename(id+"."+disabled_mod_file_format, id+"."+mod_file_format)
 
-
+func RequestModSync(arr:Array, caller:int)->void:
+	StartSyncMods(caller)
 
 func LoadModsFromDir(dir:String)->void:
 	
@@ -250,7 +251,7 @@ func LoadPackage(path:String)->Dictionary:
 
 
 
-func StartSyncMods(peer:int):
+func StartSyncMods(peer:int)->void:
 	var mod_folder:Array=GetEnabledMods()
 	if(mod_folder.size()==0):
 		return
@@ -263,7 +264,7 @@ func StartSyncMods(peer:int):
 
 var synced_mod_counter:int=0
 
-func CheckMod(arr:Array, caller:int):
+func CheckMod(arr:Array, caller:int)->void:
 	if(Networking.GetServerID()!=caller):
 		return
 	var mod_folder:DirAccess=DirAccess.open(mod_folder_path)
@@ -295,24 +296,25 @@ func CheckMod(arr:Array, caller:int):
 	
 
 
-func GetModRequest(arr:Array, caller:int):
+func GetModRequest(arr:Array, caller:int)->void:
 	Networking.SendFile("mods/"+arr[0].split(".")[0]+"."+mod_file_format, caller)
 
 
-func GetModSyncDone(arr:Array, caller:int):
+func GetModSyncDone(arr:Array, caller:int)->void:
 	if(Networking.GetServerID()!=caller):
 		return
+	
 	
 	LoadMods()
 	mod_sync_done.emit()
 
 
-func OnFileDownloaded(file_name:String, id:int):
+func OnFileDownloaded(file_name:String, id:int)->void:
 	synced_mod_counter+=1
 	if(file_name.split(".")[1]==mod_file_format):
 		Networking.URPC(self, "NextSyncMod", [synced_mod_counter+1])
 
-func NextSyncMod(arr:Array, caller:int):
+func NextSyncMod(arr:Array, caller:int)->void:
 	
 	
 	

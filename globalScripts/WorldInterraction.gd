@@ -22,9 +22,11 @@ func Raycast(pos1:Vector3, angle:float, dist:float, caster_coll:CollisionObject3
 			ignore_rids.append(append_arr)
 	
 	start_pos=pos1
+	pos1.y=1
 	
 	while (flag):
 		var pos2:Vector3=Vector3.ZERO
+		pos2.y=1
 		pos2.y=pos1.y
 		pos2.x=pos1.x-sin(angle)*dist
 		pos2.z=pos1.z-cos(angle)*dist

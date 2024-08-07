@@ -16,11 +16,8 @@ script/source = "extends Node3D
 @export var is_Virus:bool
 @export var is_Search_and_deploy:bool
 
-func signalator():
-	print(\"COCK\")
+
 "
 
 [node name="Map" type="Node3D"]
 script = SubResource("GDScript_t1sni")
-
-[connection signal="tree_exiting" from="." to="." method="signalator"]

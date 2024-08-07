@@ -17,4 +17,5 @@ size = Vector3(1, 2, 1)
 script = SubResource("GDScript_wp40c")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 mesh = SubResource("BoxMesh_778k1")

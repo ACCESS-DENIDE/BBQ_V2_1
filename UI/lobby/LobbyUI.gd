@@ -31,8 +31,10 @@ extends Control
 
 @onready var ready_label:Label = $Ready_window/Label
 
-@onready var ready_butn = $Ready_window/Button
+@onready var ready_butn:Button = $Ready_window/Button
 
+
+var selected_abilities:Dictionary={}
 
 var alias_dictionary:Dictionary={}
 
@@ -40,9 +42,10 @@ var lobby_data:Dictionary={}
 
 var ready_arr:Dictionary={}
 
+var connection_flag:bool=false
+
 func _ready()->void:
 	Networking.server_created.connect(Initialize)
-	Networking.peer_connected.connect(SyncerFunction)
 	Networking.connected_to_server.connect(Initialize)
 	Networking.lobby_peers_update.connect(UpdatePlayerList)
 	Networking.connection_failed.connect(ConnectionError)
@@ -51,44 +54,60 @@ func _ready()->void:
 	Networking.game_start.connect(StartGame)
 	ModdingApi.mod_sync_done.connect(UnlockReady)
 
-func UnlockReady():
+func UnlockReady()->void:
+	ModdingApi.LoadMods()
 	ready_butn.disabled=false
+	ChecConnectionFlag()
 
 func StartGame()->void:
 	var in_game_scene:Node3D=SceneProcessor.LoadScene(preload("res://scenes/inGameScene/InGameScene.tscn"))
 	var selected_gm:GameplayProcessor.GAMEMODES=gamemode_sellector.selected
-	in_game_scene.StartGame(Networking.GetConnectedPeers(), selected_gm, map_sellector.get_item_text(map_sellector.selected))
+	in_game_scene.StartGame(Networking.GetConnectedPeers(), map_sellector.get_item_text(map_sellector.selected), starter_weapon_sellector.selected, selected_abilities)
 
-func SyncerFunction(peer:int)->void:
-	ModdingApi.StartSyncMods(peer)
 
 func OnConnectionWindow()->void:
-	if(Networking.is_server):
-		return
-	if(Networking.is_started):
-			var in_game_scene:Node3D=SceneProcessor.LoadScene(preload("res://scenes/inGameScene/InGameScene.tscn"))
-			in_game_scene.RequestSync()
+	ChecConnectionFlag()
+
+
+func GetTeamSetter(arr:Array, caller:int)->void:
+	GameplayProcessor.SetTeam(caller, arr[0])
+
+
+func ChecConnectionFlag()->void:
+	if(connection_flag):
+		if(Networking.is_server):
+			return
+		if(Networking.is_started):
+				var in_game_scene:Node3D=SceneProcessor.LoadScene(preload("res://scenes/inGameScene/InGameScene.tscn"))
+				in_game_scene.PostStartConnect()
+		else:
+			connecting_grid.visible=false
+			
+			controls.visible=true
+			ready_window.visible=true
+			lobby_renamer.visible=true
+			kick_butn.visible=true
+			player_list.visible=true
+			chat.visible=true
+			
+			kick_butn.disabled=true
+			set_lobby_name.disabled=true
+			lobby_name.editable=false
+			map_sellector.disabled=true
+			gamemode_sellector.disabled=true
+			starter_weapon_sellector.disabled=true
+			
+			if(Networking.GetMultiplayerMode()!=Networking.MULTIPLAYER_MODE.Steamworks):
+				lobby_renamer.visible=false
+			
+			
+			var new_items:Array=[]
+			new_items=GenerateNameList(ModdingApi.ability_mods)
+			for i:String in new_items:
+				ability_sellector.add_item(i)
 	else:
-		connecting_grid.visible=false
-		
-		controls.visible=true
-		ready_window.visible=true
-		lobby_renamer.visible=true
-		kick_butn.visible=true
-		player_list.visible=true
-		chat.visible=true
-		
-		kick_butn.disabled=true
-		set_lobby_name.disabled=true
-		lobby_name.editable=false
-		map_sellector.disabled=true
-		gamemode_sellector.disabled=true
-		starter_weapon_sellector.disabled=true
-		
-		if(Networking.GetMultiplayerMode()!=Networking.MULTIPLAYER_MODE.Steamworks):
-			lobby_renamer.visible=false
-	
-	
+		connection_flag=true
+
 
 func Initialize(my_id:int)->void:
 	
@@ -103,7 +122,7 @@ func Initialize(my_id:int)->void:
 		chat.visible=true
 		ready_butn.disabled=false
 		
-		
+		GamemodeSellected(0)
 		var new_items:Array=[]
 		new_items=ModdingApi.GetMapList()
 		for i:String in new_items:
@@ -117,7 +136,7 @@ func Initialize(my_id:int)->void:
 		
 		player_list.clear()
 		
-		for i in Networking.GetConnectedPeers():
+		for i:int in Networking.GetConnectedPeers():
 			ModdingApi.StartSyncMods(i)
 		
 		if(Networking.GetMultiplayerMode()==Networking.MULTIPLAYER_MODE.Steamworks):
@@ -133,6 +152,7 @@ func Initialize(my_id:int)->void:
 		
 	else:
 		player_list.clear()
+		Networking.URPC(ModdingApi, "RequestModSync", [])
 		if(Networking.GetMultiplayerMode()!=Networking.MULTIPLAYER_MODE.Steamworks):
 			alias_text.text=str(Networking.GetNetworkID())
 
@@ -143,15 +163,14 @@ func UpdatePlayerList(arr:Array)->void:
 	ready_arr.clear()
 	player_list.clear()
 	var dat:Array=[]
+	var peers:Array=Networking.GetConnectedPeers()
 	if(Networking.GetMultiplayerMode()==Networking.MULTIPLAYER_MODE.Steamworks):
-		var peers:Array=Networking.GetConnectedPeers()
 		for i:int in peers:
 			ready_arr[i]=false
 			dat.append(Steam.getFriendPersonaName(i))
 			player_list.add_item(Steam.getFriendPersonaName(i))
 		Networking.URPC(self, "ClientPlayerListUpdate", [dat])
 	else:
-		var peers:Array=Networking.GetConnectedPeers()
 		for i:int in peers:
 			ready_arr[i]=false
 			if(alias_dictionary.has(str(i))):
@@ -163,6 +182,21 @@ func UpdatePlayerList(arr:Array)->void:
 		Networking.URPC(self, "ClientPlayerListUpdate", [dat])
 	UpdateReadyCounter()
 	Networking.URPC(self, "UpdateLobbyData", [lobby_data])
+	
+	for i:int in peers:
+		if(!selected_abilities.keys().has(str(i))):
+			selected_abilities[str(i)]=-1
+	
+	if(selected_abilities.keys().size()>peers.size()):
+		
+		for i:int in selected_abilities.keys():
+			if(!peers.has(int(i))):
+				selected_abilities.erase(i)
+		
+
+func GetSelectedAbility(arr:Array, caller:int)->void:
+	selected_abilities[str(caller)]=arr[0]
+ 
 
 func ClientPlayerListUpdate(arr:Array, caller:int)->void:
 	if(caller!=Networking.GetServerID()):
@@ -187,11 +221,26 @@ func MapSellected(index:int)->void:
 
 func GamemodeSellected(index:int)->void:
 	lobby_data["gamemode"]=gamemode_sellector.get_item_text(index)
+	GameplayProcessor.SetGamemode(index)
 	Networking.URPC(self, "UpdateLobbyData", [lobby_data])
 
 func WeaponSellected(index:int)->void:
 	lobby_data["start_weapon"]=starter_weapon_sellector.get_item_text(index)
 	Networking.URPC(self, "UpdateLobbyData", [lobby_data])
+
+func TeamSellected(index:int)->void:
+	if(Networking.is_server):
+		GetTeamSetter([index-1], Networking.GetServerID())
+	else:
+		Networking.URPC(self, "GetTeamSetter", [index-1])
+
+func AbilSellected(index:int)->void:
+	if(Networking.is_server):
+		GetSelectedAbility([index-1], Networking.GetServerID())
+	else:
+		Networking.URPC(self, "GetSelectedAbility", [index-1])
+
+
 
 func RenameLobby()->void:
 	Networking.UpdateDataOnServer("lobby_name", lobby_name.text)

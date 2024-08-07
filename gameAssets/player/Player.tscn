@@ -1,21 +1,30 @@
-[gd_scene load_steps=5 format=3 uid="uid://b6xrybcbjqv3o"]
+[gd_scene load_steps=7 format=3 uid="uid://b6xrybcbjqv3o"]
 
 [ext_resource type="Script" path="res://gameAssets/player/Player.gd" id="1_rpehs"]
 [ext_resource type="Material" uid="uid://c68vahhiuu801" path="res://shaders/ViewVinetteMaterial.tres" id="2_ildug"]
+[ext_resource type="PackedScene" uid="uid://cndcwofutgoph" path="res://effects/shieldbreak/Shieldbreak.tscn" id="3_u0gf2"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_qbm08"]
+resource_local_to_scene = true
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_ntgdl"]
+resource_local_to_scene = true
 material = ExtResource("2_ildug")
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_qlm67"]
+radius = 2.0
 
 [node name="Player" type="CharacterBody3D"]
 collision_mask = 2
 script = ExtResource("1_rpehs")
+base_speed = 500.0
 
 [node name="Player_collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 shape = SubResource("CapsuleShape3D_qbm08")
 
 [node name="Player_mesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 mesh = SubResource("CapsuleMesh_ntgdl")
 
 [node name="Timer_folder" type="Node" parent="."]
@@ -23,26 +32,49 @@ mesh = SubResource("CapsuleMesh_ntgdl")
 [node name="Reload_timer" type="Timer" parent="Timer_folder"]
 one_shot = true
 
+[node name="Invincible_timer" type="Timer" parent="Timer_folder"]
+one_shot = true
+
+[node name="Invisible_timer" type="Timer" parent="Timer_folder"]
+one_shot = true
+
 [node name="Camera" type="Camera3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, -0.00134389, 0.999999, 0, -0.999999, -0.00134389, 0, 15, 0)
-current = true
+transform = Transform3D(1, 0, 0, 0, -0.00134389, 0.999999, 0, -0.999999, -0.00134389, 0, 16, 0)
 
 [node name="Gun_holder" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 
 [node name="ViewVinette" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 
-[node name="SpotLight3D" type="SpotLight3D" parent="ViewVinette"]
+[node name="CircleView" type="OmniLight3D" parent="ViewVinette"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 0, 0.0267448, 0)
+shadow_enabled = true
+omni_attenuation = 8.33766e-05
+
+[node name="FrontView" type="SpotLight3D" parent="ViewVinette"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.27136)
 shadow_enabled = true
 spot_range = 45.9847
-spot_attenuation = 0.0228763
+spot_attenuation = 1e-05
 spot_angle = 30.0
-spot_angle_attenuation = 0.0167464
-
-[node name="OmniLight3D" type="OmniLight3D" parent="ViewVinette"]
-transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 0, 0.0267448, 0)
-shadow_enabled = true
+spot_angle_attenuation = 1.52587e-05
 
 [node name="Ability_holder" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+
+[node name="Shieldbreak" parent="." instance=ExtResource("3_u0gf2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+
+[node name="InterractionArea" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+collision_layer = 0
+collision_mask = 2
+input_ray_pickable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="InterractionArea"]
+shape = SubResource("CylinderShape3D_qlm67")
 
 [connection signal="timeout" from="Timer_folder/Reload_timer" to="." method="ReloadDone"]
+[connection signal="timeout" from="Timer_folder/Invincible_timer" to="." method="InvincibleEnd"]
+[connection signal="timeout" from="Timer_folder/Invisible_timer" to="." method="InvisibleEnd"]

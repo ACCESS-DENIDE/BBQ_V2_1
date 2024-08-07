@@ -13,12 +13,20 @@ var active_player_list:Array
 
 var active_map_name:String
 
+var gun_id:int=0
+
+var abil_list:Dictionary={}
+
 signal world_loaded
 
-func StartGame(player_list:Array, gm:GameplayProcessor.GAMEMODES, map_name:String)->void:
+func StartGame(player_list:Array, map_name:String, start_gun_id:int, selected_abil_list:Dictionary)->void:
 	
 	if(!Networking.is_server):
 		return
+	
+	gun_id=start_gun_id-1
+	abil_list=selected_abil_list
+	GameplayProcessor.OnStartDistribution()
 	if(map_name=="(none)"):
 		EmergencyStop("Map not selected")
 		return
@@ -28,7 +36,7 @@ func StartGame(player_list:Array, gm:GameplayProcessor.GAMEMODES, map_name:Strin
 	awaited_succeeds=player_list.size()
 	got_succeeds=0
 	
-	GameplayProcessor.SetGamemode(gm)
+	
 	SetMap(map_name)
 	
 	
@@ -36,11 +44,29 @@ func StartGame(player_list:Array, gm:GameplayProcessor.GAMEMODES, map_name:Strin
 	
 
 func SuccesfullStart()->void:
+	if(!Networking.is_server):
+		return
 	SceneProcessor.ClearUI()
 	Networking.SuccessStart()
 	SceneProcessor.loaded_scene.visible=true
-	SpawnPlayers(active_player_list)
 	Networking.URPC(self, "GetSuccessStart", [])
+	if(!GameplayProcessor.Verify()):
+		EmergencyStop("Map not supported in this gamemode")
+	
+	
+	
+	GameplayProcessor.StartGame()
+	
+	if(gun_id>-1):
+		for i in $Player_holder.get_children():
+			i.SetGun(gun_id)
+	
+	for i in $Player_holder.get_children():
+		if(abil_list[i.name]!=-1):
+			i.SetAbility(abil_list[i.name])
+	
+	
+	
 
 func GetSuccessStart(arr:Array, caller:int)->void:
 	if(caller!=Networking.GetServerID()):
@@ -53,10 +79,40 @@ func RequestSync()->void:
 	Networking.URPC(self, "GetRequestSync", [])
 
 func _ready()->void:
-	Networking.peer_disconnected.connect(RemovePlayer)
 	Networking.file_download_done.connect(RequestLoad)
+	Networking.peer_disconnected.connect(OnDisconnect)
+	Networking.peer_connected.connect(OnNewConnect)
+	Networking.disconnected_from_server.connect(DisconnectedFromServer)
 
-func RequestLoad(file:String, file_id:int):
+func DisconnectedFromServer()->void:
+	OS.alert("Server closed")
+	SceneProcessor.ClearScene()
+	SceneProcessor.LoadUI(preload("res://UI/connectionGrid/ConnectionGrid.tscn"))
+
+
+func OnNewConnect(id:int)->void:
+	GameplayProcessor.AddPlayer(id)
+	
+	
+
+func ConnectionSyncedSpawn(arr:Array, caller:int)->void:
+	
+	
+	
+	if(Networking.GetServerID()!=caller):
+		return
+	
+	for i:Array in arr[0]:
+		if(i.size()>0):
+			SyncedSpawn(i, caller)
+	
+
+func OnDisconnect(id:int)->void:
+	GameplayProcessor.RemovePlayer(id)
+
+
+
+func RequestLoad(file:String, file_id:int)->void:
 	Networking.URPC(self, "GetSuccessMapRec", [file_id, file])
 
 func GetSuccessMapRec(arr:Array, caller:int)->void:
@@ -67,27 +123,19 @@ func GetSuccessMapRec(arr:Array, caller:int)->void:
 	Networking.URPC(self, "RecMapLoad", [arr[1].split("/")[1], content.hash()], [caller])
 
 
+func PostStartConnect()->void:
+	RequestSync()
+	
 
-func AddPlayer(id:int)->void:
+
+func AddPlayer(id:int, team:GameplayProcessor.TEAM)->Node3D:
 	if(!Networking.is_server):
 		return
 	
-	var all_obj:Array=[]
-	var cou:int=0
-	for i in $Player_holder.get_children():
-		all_obj.append([])
-		all_obj[cou].append("player")
-		all_obj[cou].append(i.name)
-		all_obj[cou].append(GROUP.PLAYER)
-		all_obj[cou].append(i.position)
-		all_obj[cou].append(i.rotation)
-		all_obj[cou].append(i.scale)
-		cou+=1
-	
-	
-	Networking.URPC(self, "OnConnectedSync", [all_obj], [id])
 	var new_pl:Node3D=Spawn("player", str(id), GROUP.PLAYER)
-	new_pl.Initialize(id)
+	new_pl.Initialize(id, team)
+	Networking.URPC(self, "SyncedPlayerInitializer", [new_pl.get_path(), id, team])
+	return new_pl
 
 
 func EmergencyStop(reason:String)->void:
@@ -133,6 +181,8 @@ func GetSuccessSignal(arr:Array, caller:int)->void:
 	got_succeeds+=1
 	if(got_succeeds==awaited_succeeds):
 		SuccesfullStart()
+	if(got_succeeds>awaited_succeeds):
+		Networking.URPC(self, "GetSuccessStart", [], [caller])
 	pass
 
 func GetMapRequestSignal(arr:Array, caller:int)->void:
@@ -206,31 +256,27 @@ func RegistrateSpawners(ref_to_parent:Node3D, is_recursive:bool=false)->void:
 				GameplayProcessor.SPAWNER_TYPE.PLAYER:
 					GameplayProcessor.respawns.append(i)
 				GameplayProcessor.SPAWNER_TYPE.PROP:
-					pass
+					GameplayProcessor.prop_spawners.append(i)
 				GameplayProcessor.SPAWNER_TYPE.GAMEPLAY:
 					GameplayProcessor.game_obj_spawners.append(i)
 				GameplayProcessor.SPAWNER_TYPE.GAMBLER:
 					GameplayProcessor.gambler_spawners.append(i)
 				GameplayProcessor.SPAWNER_TYPE.BASE:
+					
 					if(GameplayProcessor.red_base!=null):
 						if(GameplayProcessor.blue_base!=null):
 							ModdingApi.CriticalLoadError("Base duplication", "map loading")
-						GameplayProcessor.blue_base=i
-					if(GameplayProcessor.blue_base!=null):
-						if(GameplayProcessor.red_base!=null):
-							ModdingApi.CriticalLoadError("Base duplication", "map loading")
+						else:
+							GameplayProcessor.blue_base=i
+					else:
 						GameplayProcessor.red_base=i
 			for g in i.get_children():
 				i.remove_child(g)
 				g.queue_free()
+			if(i.has_method("_ready")):
+				i._ready()
 		else:
 			RegistrateSpawners(i, true)
-
-
-func SpawnPlayers(peers:Array)->void:
-	for id:int in peers:
-		var new_pl:Node3D=Spawn("player", str(id), GROUP.PLAYER)
-		new_pl.Initialize(id)
 
 
 func RemovePlayer(id:int)->void:
@@ -241,8 +287,32 @@ func RemovePlayer(id:int)->void:
 	
 
 func GetRequestSync(arr:Array, caller:int)->void:
-	# TODO MAKE LITTLE TROLLING HERE (sync)
-	AddPlayer(caller)
+	
+	var map_file:FileAccess=FileAccess.open(ModdingApi.map_folder_path+active_map_name, FileAccess.READ)
+	var content:String=map_file.get_as_text()
+	map_file.close()
+	
+	Networking.URPC(self, "RecMapLoad", [active_map_name, content.hash()], [caller])
+	
+	for i in $Prop_holder.get_children():
+		DirectionalSpawn(caller, i.OID, i.name, GROUP.PROP, i.position, i.rotation, i.scale)
+	
+	for i in $Player_holder.get_children():
+		DirectionalAddPlayer(caller, i)
+	
+
+
+func DirectionalAddPlayer(peer:int, player_ref:Node3D)->void:
+	if(!Networking.is_server):
+		return
+	
+	DirectionalSpawn(peer, "player", player_ref.name, GROUP.PLAYER)
+	Networking.URPC(self, "SyncedPlayerInitializer", [player_ref.get_path(), player_ref.owner_id, player_ref.team], [peer])
+
+
+func DirectionalSpawn(peer:int, OID:String, new_name:String, group:GROUP, pos:Vector3=Vector3.ZERO, rot:Vector3=Vector3.ZERO, scl:Vector3=Vector3(1, 1, 1))->void:
+	Networking.URPC(self, "SyncedSpawn", [OID, new_name, group, pos, rot, scl], [peer])
+	
 
 func Spawn(OID:String, new_name:String, group:GROUP, pos:Vector3=Vector3.ZERO, rot:Vector3=Vector3.ZERO, scl:Vector3=Vector3(1, 1, 1))->Node3D:
 	
@@ -268,7 +338,7 @@ func DespawnByRef(ref:Node3D)->void:
 	if(!Networking.is_server):
 		return
 	
-	Networking.URPC(self, "SyncedDespawn", [ref])
+	Networking.URPC(self, "SyncedDespawn", [ref.get_path()])
 	ref.get_parent().remove_child(ref)
 	ref.queue_free()
 	
@@ -288,7 +358,7 @@ func DespawnByName(despawned_name:String, group:GROUP)->void:
 	
 	for i in temp_owner.get_children():
 		if(i.name==despawned_name):
-			Networking.URPC(self, "SyncedDespawn", [i])
+			Networking.URPC(self, "SyncedDespawn", [i.get_path()])
 			temp_owner.remove_child(i)
 			i.queue_free()
 
@@ -312,10 +382,18 @@ func SyncedSpawn(args:Array, caller:int)->void:
 			$Map.add_child(new_scene)
 		GROUP.PLAYER:
 			$Player_holder.add_child(new_scene)
-			new_scene.Initialize(int(args[1].substr(0)))
 		GROUP.PROP:
 			$Prop_holder.add_child(new_scene)
 
+
+func SyncedPlayerInitializer(arr:Array, caller:int)->void:
+	if(Networking.GetServerID()!=caller):
+		return
+	
+	var player_ref:Node3D=get_node(arr[0])
+	
+	player_ref.Initialize(arr[1], arr[2])
+	
 
 func NodeCreator(oid:String, new_name:String, pos:Vector3, rot:Vector3, scl:Vector3)->Node3D:
 	
@@ -351,8 +429,6 @@ func RefreshPlayers(new_pers:Array)->void:
 	for i in player_holder.get_children():
 		player_holder.remove_child(i)
 		i.queue_free()
-	for i:int in new_pers:
-		AddPlayer(int(i))
 
 func LoadRuntimeScene(path:String)->Node3D:
 	var new_inst:Node3D=load(path).instantiate()
