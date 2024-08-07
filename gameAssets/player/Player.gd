@@ -50,6 +50,7 @@ var owner_id:int
 var recoil_force:Vector3
 
 var is_shoot_btn:bool=false
+var is_interraction_btn:bool=false
 
 var gun_animation_player:AnimationPlayer
 
@@ -185,12 +186,17 @@ func _process(delta:float)->void:
 			for i in closest_interr.get_children():
 				if(i.is_in_group("component")):
 					displ_name=i.interractor_name
+					if(is_interraction_btn):
+						i.Interract(owner_id)
 			
 			var mouse_ovl:Control=SceneProcessor.loaded_mouse
 			
 			if(mouse_ovl!=null):
 				mouse_ovl.ShowInterractorTip(true, displ_name)
-			
+				
+				
+		else:
+			is_interraction_btn=false
 			
 		
 		
@@ -209,6 +215,20 @@ func _process(delta:float)->void:
 				AbilityUse([], Networking.GetServerID())
 			else:
 				Networking.URPC(self, "AbilityUse", [])
+		if(Input.is_action_just_pressed("Interract")):
+			if(Networking.is_server):
+				is_interraction_btn=true
+			else:
+				Networking.URPC(self, "EnableInterractor", [])
+
+
+func EnableInterractor(arr:Array, caller:int):
+	if(caller!=owner_id):
+		return
+	
+	is_interraction_btn=true
+	
+
 
 func _physics_process(delta:float)->void:
 	if(!is_initiated):
