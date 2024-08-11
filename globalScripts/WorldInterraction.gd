@@ -1,8 +1,8 @@
 extends Node
 
-@export var debug_line:bool=true
+@export var debug_line:bool=false
 
-func Raycast(pos1:Vector3, angle:float, dist:float, caster_coll:CollisionObject3D, team:GameplayProcessor.TEAM, max_intersections:int=1, is_include_enemy:bool=true, is_include_ally:bool=false, is_ignore_walls:bool=false)->Array[Dictionary]:
+func Raycast(pos1:Vector3, angle:float, dist:float, caster_coll:CollisionObject3D, team:GameplayProcessor.TEAM, max_intersections:int=1, is_tracer:bool=false, is_include_enemy:bool=true, is_include_ally:bool=false, is_ignore_walls:bool=false)->Array[Dictionary]:
 	var world:PhysicsDirectSpaceState3D=caster_coll.get_world_3d().direct_space_state
 	var ignore_rids:Array[RID]=[]
 	var ret:Array[Dictionary]=[]
@@ -42,6 +42,15 @@ func Raycast(pos1:Vector3, angle:float, dist:float, caster_coll:CollisionObject3
 			else:
 				new_dl.Initiate(pos1, pos2)
 			add_child(new_dl)
+		
+		if(is_tracer):
+			var map:Node3D=SceneProcessor.loaded_scene
+			var new_tracer:Tracer=map.Spawn("tracer", str(pos1)+str(pos2), 2, )
+			if(dic_ret!={}):
+				new_tracer.Initiate(pos1, dic_ret["position"])
+			else:
+				new_tracer.Initiate(pos1, pos2)
+		
 		
 		if(dic_ret!={}):
 			ret.append(dic_ret)

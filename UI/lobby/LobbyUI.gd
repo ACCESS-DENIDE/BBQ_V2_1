@@ -53,6 +53,9 @@ func _ready()->void:
 	Networking.message_recieved.connect(GetMessage)
 	Networking.game_start.connect(StartGame)
 	ModdingApi.mod_sync_done.connect(UnlockReady)
+	if(Networking.is_connected):
+		Initialize(Networking.GetNetworkID())
+		UpdatePlayerList([])
 
 func UnlockReady()->void:
 	ModdingApi.LoadMods()
@@ -62,7 +65,15 @@ func UnlockReady()->void:
 func StartGame()->void:
 	var in_game_scene:Node3D=SceneProcessor.LoadScene(preload("res://scenes/inGameScene/InGameScene.tscn"))
 	var selected_gm:GameplayProcessor.GAMEMODES=gamemode_sellector.selected
-	in_game_scene.StartGame(Networking.GetConnectedPeers(), map_sellector.get_item_text(map_sellector.selected), starter_weapon_sellector.selected, selected_abilities)
+	
+	var name_aliases:Dictionary={}
+	if(Networking.GetMultiplayerMode()==Networking.MULTIPLAYER_MODE.LAN):
+		name_aliases=alias_dictionary
+	else:
+		var peers:Array=Networking.GetConnectedPeers()
+		for i:int in peers:
+			name_aliases[i]=(Steam.getFriendPersonaName(i))
+	in_game_scene.StartGame(Networking.GetConnectedPeers(), map_sellector.get_item_text(map_sellector.selected), starter_weapon_sellector.selected, selected_abilities, name_aliases)
 
 
 func OnConnectionWindow()->void:
@@ -123,6 +134,9 @@ func Initialize(my_id:int)->void:
 		ready_butn.disabled=false
 		
 		GamemodeSellected(0)
+		map_sellector.clear()
+		starter_weapon_sellector.clear()
+		ability_sellector.clear()
 		var new_items:Array=[]
 		new_items=ModdingApi.GetMapList()
 		for i:String in new_items:
@@ -134,7 +148,21 @@ func Initialize(my_id:int)->void:
 		for i:String in new_items:
 			ability_sellector.add_item(i)
 		
+		if(map_sellector.item_count==0):
+			map_sellector.add_item("(none)")
+		
+		if(starter_weapon_sellector.item_count==0):
+			starter_weapon_sellector.add_item("(none)")
+		
+		if(ability_sellector.item_count==0):
+			ability_sellector.add_item("(none)")
+		
+		ability_sellector.select(0)
+		starter_weapon_sellector.select(0)
+		map_sellector.select(0)
+		
 		player_list.clear()
+		
 		
 		for i:int in Networking.GetConnectedPeers():
 			ModdingApi.StartSyncMods(i)
@@ -146,16 +174,20 @@ func Initialize(my_id:int)->void:
 			lobby_name.text="It doesn't matter"
 			alias_text.text=str(Networking.GetNetworkID())
 		
-		lobby_data["map"]="(none)"
+		lobby_data["map"]=map_sellector.get_item_text(0)
 		lobby_data["gamemode"]="Capture the flag"
-		lobby_data["start_weapon"]="(none)"
-		
+		lobby_data["start_weapon"]=starter_weapon_sellector.get_item_text(0)
+		Networking.URPC(self, "UpdateLobbyData", [lobby_data])
 	else:
 		player_list.clear()
 		Networking.URPC(ModdingApi, "RequestModSync", [])
+		Networking.URPC(self, "CallUpdate", [])
 		if(Networking.GetMultiplayerMode()!=Networking.MULTIPLAYER_MODE.Steamworks):
 			alias_text.text=str(Networking.GetNetworkID())
 
+
+func CallUpdate(arr:Array, caller:int)->void:
+	UpdatePlayerList([])
 
 func UpdatePlayerList(arr:Array)->void:
 	if(!Networking.is_server):
@@ -189,7 +221,7 @@ func UpdatePlayerList(arr:Array)->void:
 	
 	if(selected_abilities.keys().size()>peers.size()):
 		
-		for i:int in selected_abilities.keys():
+		for i:String in selected_abilities.keys():
 			if(!peers.has(int(i))):
 				selected_abilities.erase(i)
 		
@@ -266,6 +298,15 @@ func UpdateAlias(arr:Array, caller:int)->void:
 func UpdateLobbyData(arr:Array, caller:int)->void:
 	if(caller!=Networking.GetServerID()):
 		return
+	
+	if(!arr[0].has("map")):
+		arr[0]["map"]="(none)"
+	if(!arr[0].has("gamemode")):
+		arr[0]["gamemode"]="Capture the flag"
+	if(!arr[0].has("start_weapon")):
+		arr[0]["start_weapon"]="(none)"
+	
+	
 	map_sellector.set_item_text(0, arr[0]["map"])
 	gamemode_sellector.set_item_text(0, arr[0]["gamemode"])
 	starter_weapon_sellector.set_item_text(0, arr[0]["start_weapon"])

@@ -11,83 +11,131 @@ enum PLAYER_MODE {master=0, puppet=1}
 @onready var ability_holder:Node3D = $Ability_holder
 @onready var interraction_area:Area3D = $InterractionArea
 
-
-
-@export var mode:PLAYER_MODE
-
-var is_special_gun:bool=false
-@export var gun:Node3D
-@export var special_gun:Node3D
-
-@export var ability:Node3D
 @export var recoil_dump:float=1
 @export var base_speed:float = 50.0
 
-var shader_materia:ShaderMaterial=null
+var mode:PLAYER_MODE
+var team:GameplayProcessor.TEAM
 
+
+var is_special_gun:bool=false
+var gun:Node3D
+var special_gun:Node3D
+
+var ability:Node3D
 var ability_cd:int=0
-
-var last_shoot:int=0
-var is_shoot_hold:bool=false
-var bulets_in_clip:int
-var is_reloaded:bool=true
-
-var is_shocked:bool=false
-var is_poisoned:bool=false
-var is_freezed:bool=false
-var is_dead:bool=false
-
-
-var is_invincible:bool=false
-var is_invisible:bool=false
-
-
-
-var is_initiated:bool=false
-var network_position:Vector3=Vector3.ZERO
-var network_rotation:float=0
-var owner_id:int
-var recoil_force:Vector3
 
 var is_shoot_btn:bool=false
 var is_interraction_btn:bool=false
 
-var gun_animation_player:AnimationPlayer
 
-var hp_max:int
-var hp_cur:int
+@export var hp_max:int
+var hp_cur:float
 
-var shield_max:int
-var shield_cur:int
+@export var shield_max:int
+@export var shield_regen_base:float
+var shield_cur:float
 
-var team:GameplayProcessor.TEAM
 
-signal on_hp_change(hp:int, hp_max:int)
-signal on_shield_change(shield:int, shield_max:int)
+@export var super_rubles:int=1000
+
+
+var max_bulets_modifier:int=0
+var max_shield_modifier:int=0
+var max_hp_modifier:int=0
+var shield_regen_modifier:float=0
+var max_blinl_modifier:int=0
+var crit_chance:float=0
+var crit_multiplyer:float=1.5
+var speed_modif:float=1
+var dodge_chance:float=0
+
+var blink_cd_time_decreaser:float=1
+var rps_cd_time_decreaser:float=1
+var reload_cd_time_decreaser:float=1
+
+
+var poison_chance:float=0
+var shock_chance:float=0
+var frost_chance:float=0
+
+
+var blink_multiplyer:int=50
+var blink_count:int
+var max_blink:int=1
+var is_blink:bool=false
+
+var is_recharged:bool=false
+
+
+var last_shoot:int=0
+var is_shoot_hold:bool=false
+var bulets_in_clip:int
+var clip_size:int
+var is_reloaded:bool=true
+
+var is_shocked:bool=false
+var is_poisoned:bool=false
+var poison_damage:float=0
+var is_freezed:bool=false
+var is_dead:bool=false
+var is_invincible:bool=false
+var is_invisible:bool=false
+
+
+var is_initiated:bool=false
+var owner_id:int
+var recoil_force:Vector3
+var shader_materia:ShaderMaterial=null
+
+
+var kill_count:int=0
+
+
+
+var items:Array[int]
+
+
+var display_name:String
+
+
+
+signal on_hp_change(hp:float, hp_max:int)
+signal on_shield_change(shield:float, shield_max:int)
 signal on_death
 signal on_bulet_change(cur:int, max:int)
-signal on_abil_change(cur:int, max:int)
+signal on_abil_change(cur:int)
+signal on_gold_change(cur:int)
+signal on_blink_change(cur:int, max:int)
 
 var OID:String=""
 
-func Initialize(new_owner_id:int, team_set:GameplayProcessor.TEAM)->void:
+func Initialize(new_owner_id:int, team_set:GameplayProcessor.TEAM, displ_name:String="")->void:
+	kill_count=0
+	#shader_materia=$"Root Scene".get_active_material(0)
 	
-	shader_materia=$Player_mesh.get_active_material(0)
+	owner_id=new_owner_id
 	
 	if(new_owner_id==Networking.GetNetworkID()):
 		mode=PLAYER_MODE.master
 		camera.current=true
+		GameplayProcessor.client_master=self
 	else:
 		mode=PLAYER_MODE.puppet
 	
 	if(Networking.is_server):
+		items.clear()
+		for i in range(-1,Item.GetAllID()):
+			items.append(0)
+		
+		display_name=displ_name
 		visible=false
 		Networking.OneTimeSync(self, "visible")
+		Networking.AddToFrameReplication(self, "blink_count", Networking.REPLICATION_MODE.FromServer)
 	
 	team=team_set
 	
 	is_initiated=true
-	owner_id=new_owner_id
 	
 	
 	if(mode==PLAYER_MODE.puppet):
@@ -100,23 +148,95 @@ func Initialize(new_owner_id:int, team_set:GameplayProcessor.TEAM)->void:
 		view_vinette=null
 		
 	else:
-		
+		SceneProcessor.LoadUI(preload("res://UI/inGameUI/inGameUI.tscn"))
 		Networking.AddToChangeReplication(self, "is_shoot_btn", Networking.REPLICATION_MODE.FromOwner)
 		Networking.AddToFrameReplication(self, "position", Networking.REPLICATION_MODE.FromOwner)
 		Networking.AddToFrameReplication(self, "rotation", Networking.REPLICATION_MODE.FromOwner)
+		
 		Networking.URPC(self, "MasterInitiated", [])
 		if(Networking.is_server):
 			MasterInitiated([], Networking.GetServerID())
 		
-		SceneProcessor.LoadMouse(preload("res://UI/inGameCursor/InGameCursor.tscn"))
+		GameplayProcessor.RequestGameData()
 		
 		
 		
+		
 	
 	
 	
 	
 	
+
+func RecalculateBonuses()->void:
+	if(!Networking.is_server):
+		return
+	
+	speed_modif=1+(0.3*items[0])
+	max_blinl_modifier=items[1]
+	blink_cd_time_decreaser=pow((1-0.2), items[2])
+	max_hp_modifier=items[3]*10
+	max_shield_modifier=items[4]*25
+	shield_regen_modifier=items[5]*10
+	crit_chance=pow((1-0.1), items[6])
+	poison_chance=pow((1-0.1), items[7])
+	crit_multiplyer=1.5+(items[8]*0.5)
+	frost_chance=pow((1-0.1), items[9])
+	shock_chance=pow((1-0.1), items[10])
+	dodge_chance=pow((1-0.1), items[11])
+	max_bulets_modifier=items[12]
+	rps_cd_time_decreaser=pow((1-0.2), items[13])
+	reload_cd_time_decreaser=pow((1-0.2), items[14])
+	
+	
+	var ui:Control=SceneProcessor.loaded_ui
+	var params:Array=[]
+	
+	params.append(speed_modif)
+	params.append(max_blinl_modifier)
+	params.append(blink_cd_time_decreaser)
+	params.append(max_hp_modifier)
+	params.append(max_shield_modifier)
+	params.append(shield_regen_modifier)
+	params.append(crit_chance)
+	params.append(poison_chance)
+	params.append(crit_multiplyer)
+	params.append(frost_chance)
+	params.append(shock_chance)
+	params.append(dodge_chance)
+	params.append(max_bulets_modifier)
+	params.append(rps_cd_time_decreaser)
+	params.append(reload_cd_time_decreaser)
+	
+	if(ui==null):
+		return
+	if(owner_id==Networking.GetServerID()):
+		ui.DisplayStats(params, owner_id)
+	else:
+		Networking.URPC(ui, "DisplayStats", params, [owner_id])
+	is_recharged=true
+	BlinkCD()
+
+func RequestBuy(price:int, success_path:String, success_func:String, param:int)->void:
+	if(Networking.is_server):
+		GetBuyRequest([price, success_path, success_func, param], owner_id)
+	else:
+		Networking.URPC(self, "GetBuyRequest", [price, success_path, success_func, param])
+	
+	
+
+func GetBuyRequest(arr:Array, caller:int)->void:
+	if(caller!=owner_id):
+		return
+	
+	if(super_rubles<arr[0]):
+		return
+	else:
+		super_rubles-=arr[0]
+		var success_execute:Node3D=get_node(arr[1])
+		success_execute.call(arr[2], arr[3])
+		on_gold_change.emit(super_rubles)
+	UpdateUI()
 
 
 func MasterInitiated(arr:Array, caller:int)->void:
@@ -136,14 +256,27 @@ func MasterInitiated(arr:Array, caller:int)->void:
 
 
 func Spawn()->void:
+	if(owner_id==Networking.GetServerID()):
+		GetSetMouse([], owner_id)
+	else:
+		Networking.URPC(self, "GetSetMouse", [], [owner_id])
 	var new_pos:Vector3=GameplayProcessor.RequestRespawn(self).position
-	
+	RecalculateBonuses()
+	is_dead=false
+	Networking.OneTimeSync(self, "is_dead")
 	new_pos.y=0
 	Teleport(new_pos)
 	
 	visible=true
 	Networking.OneTimeSync(self, "visible")
 	
+	hp_cur=hp_max+max_hp_modifier
+	shield_cur=shield_max+max_shield_modifier
+	
+	on_hp_change.emit(hp_cur, hp_max+max_hp_modifier)
+	on_shield_change.emit(shield_cur, shield_max+max_shield_modifier)
+	UpdateUI()
+	BlinkCD()
 
 func Teleport(new_pos:Vector3)->void:
 	if(!Networking.is_server):
@@ -158,51 +291,114 @@ func Teleport(new_pos:Vector3)->void:
 func GetTeleporRequest(arr:Array, caller:int)->void:
 	if(Networking.GetServerID()!=caller):
 		return
-	print ("proceeding request")
 	position=arr[0]
 	
 
 func Death()->void:
+	is_dead=true
+	Networking.OneTimeSync(self, "is_dead")
+	Teleport(Vector3(0, -100, 0))
+	$Timer_folder/ReviveTimer.start()
+	
+	if(owner_id==Networking.GetServerID()):
+		GetOpenDeath([], owner_id)
+	else:
+		Networking.URPC(self, "GetOpenDeath", [], [owner_id])
+	visible=false
+	Networking.OneTimeSync(self, "visible")
 	on_death.emit()
+	UpdateUI()
+
+
+
+func GetOpenDeath(arr:Array, caller:int)->void:
+	if(caller!=Networking.GetServerID()):
+		return
+	SceneProcessor.ClearMouse()
+	SceneProcessor.LoadOverlay(preload("res://UI/dead/Dead.tscn"))
+	
+
+
+func GetSetMouse(arr:Array, caller:int)->void:
+	if(caller!=Networking.GetServerID()):
+		return
+	if(SceneProcessor.loaded_ovl==null):
+		SceneProcessor.LoadMouse(preload("res://UI/inGameCursor/InGameCursor.tscn"))
+	
+
+
 
 
 func _process(delta:float)->void:
+	if(!is_initiated):
+		return
+	if(is_dead):
+		return
 	if(Networking.is_server):
 		if(is_shoot_btn):
 			Shoot()
 		else:
 			is_shoot_hold=false
 		
-		var closest_dist:float=999999999
-		var closest_interr:Node3D=null
-		for i in interraction_area.get_overlapping_bodies():
-			if(i.is_in_group("interractive")):
-				if((i.position-position).length()<closest_dist):
-					closest_dist=(i.position-position).length()
-					closest_interr=i
+		if(is_poisoned):
+			hp_cur-=poison_damage*delta
+			if(hp_cur<=0):
+				Death()
+				SendKillFeed(display_name, "poison")
+			on_hp_change.emit(hp_cur, hp_max+max_hp_modifier)
 		
-		if(closest_interr!=null):
-			var displ_name:String=""
-			for i in closest_interr.get_children():
-				if(i.is_in_group("component")):
-					displ_name=i.interractor_name
-					if(is_interraction_btn):
-						i.Interract(owner_id)
+		if(is_recharged):
+			shield_cur+=(shield_regen_base+shield_regen_modifier)*delta
+			if(shield_cur>shield_max+max_shield_modifier):
+				shield_cur=shield_max+max_shield_modifier
+				is_recharged=false
+			on_shield_change.emit(shield_cur, shield_max+max_shield_modifier)
+		UpdateUI()
+	var closest_dist:float=999999999
+	var closest_interr:Node3D=null
+	for i in interraction_area.get_overlapping_bodies():
+		if(i.is_in_group("interractive")):
+			if((i.position-position).length()<closest_dist):
+				closest_dist=(i.position-position).length()
+				closest_interr=i
+	
+	if(closest_interr!=null):
+		var displ_name:String=""
+		for i in closest_interr.get_children():
+			if(i.is_in_group("component")):
+				displ_name=i.interractor_name
+				if(is_interraction_btn):
+					i.Interract(owner_id)
+					is_interraction_btn=false
+		
+		
+		var mouse_ovl:Control=SceneProcessor.loaded_mouse
+		
+		if(mouse_ovl!=null && owner_id==Networking.GetNetworkID()):
+			mouse_ovl.ShowInterractorTip(true, displ_name)
+			pass
 			
-			var mouse_ovl:Control=SceneProcessor.loaded_mouse
-			
-			if(mouse_ovl!=null):
-				mouse_ovl.ShowInterractorTip(true, displ_name)
-				
-				
+	else:
+		is_interraction_btn=false
+		
+		if(mode!=PLAYER_MODE.master):
+			return
+		var mouse_ovl:Control=SceneProcessor.loaded_mouse
+		if(mouse_ovl!=null):
+			mouse_ovl.ShowInterractorTip(false)
 		else:
-			is_interraction_btn=false
+			SceneProcessor.LoadMouse(preload("res://UI/inGameCursor/InGameCursor.tscn"))
+		SceneProcessor.ClearOverlay()
 			
 		
 		
 	if(mode==0):
+		if(Input.is_action_just_pressed("Blink")):
+			if(blink_count>0):
+				is_blink=true
 		if(Input.is_action_just_pressed("Primary")):
-			is_shoot_btn=true
+			if(SceneProcessor.loaded_ovl==null):
+				is_shoot_btn=true
 		if(Input.is_action_just_released("Primary")):
 			is_shoot_btn=false
 		if(Input.is_action_just_pressed("Reload")):
@@ -217,13 +413,36 @@ func _process(delta:float)->void:
 				Networking.URPC(self, "AbilityUse", [])
 		if(Input.is_action_just_pressed("Interract")):
 			if(Networking.is_server):
+				if(is_shocked):
+					return
 				is_interraction_btn=true
 			else:
 				Networking.URPC(self, "EnableInterractor", [])
 
 
-func EnableInterractor(arr:Array, caller:int):
+func Blinked(arr:Array, caller:int)->void:
 	if(caller!=owner_id):
+		return
+	
+	blink_count-=1
+	$Timer_folder/BlinkCD.start(blink_cd_time_decreaser)
+	
+
+func BlinkCD()->void:
+	blink_count+=1
+	if(blink_count>max_blink+max_blinl_modifier):
+		blink_count=max_blink+max_blinl_modifier
+	on_blink_change.emit(blink_count, max_blink+max_blinl_modifier)
+	if(blink_count<max_blink+max_blinl_modifier):
+		$Timer_folder/BlinkCD.start(blink_cd_time_decreaser)
+	
+
+
+func EnableInterractor(arr:Array, caller:int)->void:
+	if(caller!=owner_id):
+		return
+	
+	if(is_shocked):
 		return
 	
 	is_interraction_btn=true
@@ -233,11 +452,24 @@ func EnableInterractor(arr:Array, caller:int):
 func _physics_process(delta:float)->void:
 	if(!is_initiated):
 		return
+	if(is_dead):
+		return
 	if(mode==0):
+		if(is_freezed):
+			return
 		var input_dir:Vector2 = Input.get_vector("MoveLeft", "MoveRight", "MoveUp", "MoveDown")
 		var direction:Vector3 = ( Vector3(input_dir.x, 0, input_dir.y)).normalized()
 		var calculated_speed:float
-		calculated_speed=base_speed*delta
+		calculated_speed=base_speed*delta*speed_modif
+		if(is_blink):
+			calculated_speed=calculated_speed*blink_multiplyer
+			is_blink=false
+			on_blink_change.emit(blink_count, max_blink+max_blinl_modifier)
+			if(owner_id==Networking.GetServerID()):
+				Blinked([], owner_id)
+			else:
+				Networking.URPC(self, "Blinked", [])
+			
 		recoil_force.x=move_toward(recoil_force.x, 0, recoil_dump)
 		recoil_force.z=move_toward(recoil_force.z, 0, recoil_dump)
 		if direction:
@@ -262,6 +494,27 @@ func _physics_process(delta:float)->void:
 		
 		rotation=new_rot
 		camera.rotation.y=0-new_rot.y
+
+
+func SetCompassTarget(new_target:Node3D)->void:
+	if(owner_id==Networking.GetServerID()):
+		GetSetTarget([new_target.get_path(), true], Networking.GetServerID())
+	else:
+		Networking.URPC(self, "GetSetTarget", [new_target.get_path(), true], [owner_id])
+
+func GetSetTarget(arr:Array, caller:int)->void:
+	var ui:Control=SceneProcessor.loaded_ui
+	if(arr[1]):
+		ui.SetCompassTarget(get_node(arr[0]))
+	else:
+		ui.DropTarget()
+
+func DropCompassTarget()->void:
+	if(owner_id==Networking.GetServerID()):
+		GetSetTarget([null, false], Networking.GetServerID())
+	else:
+		Networking.URPC(self, "GetSetTarget", [null, false], [owner_id])
+
 
 func Shoot()->void:
 	if(is_freezed):
@@ -289,7 +542,7 @@ func Shoot()->void:
 			if(!is_reloaded):
 				return
 			rps=(1/float(rps))*1000
-			if(Time.get_ticks_msec()-last_shoot<rps):
+			if(Time.get_ticks_msec()-last_shoot<rps*rps_cd_time_decreaser):
 				return
 			
 			if(is_shoot_hold):
@@ -306,17 +559,35 @@ func Shoot()->void:
 			
 			bulets_in_clip-=1
 			
+			on_bulet_change.emit(bulets_in_clip, clip_size+max_bulets_modifier)
+			UpdateUI()
 			var rng:RandomNumberGenerator=RandomNumberGenerator.new()
 			for i in range(0, traces_per_shot):
-				var generated_angle:float=randf_range(-spread, spread)
+				var generated_angle:float=rng.randf_range(-spread/2, spread/2)
 				var spread_angle:float=generated_angle*PI/180
-				var hited:Array=WorldInterraction.Raycast(position, rotation.y+spread_angle, dist, $".", GameplayProcessor.TEAM.NO_TEAM, 1, true, false, true)
+				var hited:Array=WorldInterraction.Raycast(position, rotation.y+spread_angle, dist, $".", GameplayProcessor.TEAM.NO_TEAM, 1, true)
 				if(hited!=[]):
 					for g:Dictionary in hited:
 						if(g["collider"].has_method("DealDamage")):
-							g["collider"].DealDamage()
+							var crit_check:float=rng.randf_range(0, 1)
+							var calculated_damage:float=gun.damage
+							if(crit_check>crit_chance):
+								calculated_damage=calculated_damage*crit_multiplyer
+							var poison_check:float=rng.randf_range(0, 1)
+							var has_poison:float=false
+							if(poison_check>poison_chance):
+								has_poison=true
+							var shock_check:float=rng.randf_range(0, 1)
+							var has_shock:float=false
+							if(shock_check>shock_chance):
+								has_shock=true
+							var frost_check:float=rng.randf_range(0, 1)
+							var has_frost:float=false
+							if(frost_check>frost_chance):
+								has_frost=true
+							
+							g["collider"].DealDamage(calculated_damage, self, gun.is_penetrating, has_shock, has_frost, has_poison)
 			gun.Shoot()
-			print(bulets_in_clip)
 			if(name==str(Networking.GetServerID())):
 				ApplyForce([rotation, recoil], Networking.GetServerID())
 			else:
@@ -339,8 +610,14 @@ func SetGun(new_gun_id:int)->void:
 	
 	gun=new_gun_node
 	gun_holder.add_child(new_gun_node)
-	var clip_size:int=gun.clip_size
-	bulets_in_clip=clip_size
+	clip_size=gun.clip_size
+	
+	bulets_in_clip=clip_size+max_bulets_modifier
+	
+	on_bulet_change.emit(bulets_in_clip, clip_size)
+	if(Networking.GetServerID()==owner_id):
+		var ui:Control=SceneProcessor.loaded_ui
+		ui.SetGun(new_gun_node.display_name)
 	
 	Networking.URPC(self, "CliSetGun", [new_gun_id])
 	
@@ -360,34 +637,137 @@ func CliSetGun(arr:Array, caller:int)->void:
 	gun=new_gun_node
 	gun_holder.add_child(new_gun_node)
 	
-
-
-func DealDamage()->void:
-	print("HIT")
-	shieldbreak.Emmit()
-	Death()
+	var ui:Control=SceneProcessor.loaded_ui
+	ui.SetGun(new_gun_node.display_name)
 	
 
+
+func OnKill()->void:
+	ability_cd-=1
+	kill_count+=1
+	super_rubles+=100
+	
+	on_abil_change.emit(ability_cd)
+	on_gold_change.emit(super_rubles)
+	UpdateUI()
+
+func RechargeDone()->void:
+	is_recharged=true
+
+
+func Heal(val:int)->void:
+	
+	hp_cur+=val
+	if(hp_cur>hp_max+max_hp_modifier):
+		hp_cur=hp_max+max_hp_modifier
+	
+	on_hp_change.emit(hp_cur, hp_max+max_hp_modifier)
+
+
+func DealDamage(damage:int, dealer:Player, is_pierce:bool, has_shock:bool=false, has_frost:bool=false, has_poison:bool=false)->void:
+	if(is_dead):
+		return
+	if(is_invincible):
+		return
+	var rng:RandomNumberGenerator=RandomNumberGenerator.new()
+	var dodge_check:float=rng.randf_range(0, 1)
+	
+	if(has_poison):
+		is_poisoned=true
+		poison_damage+=float(damage)/10
+		$Timer_folder/PoisonTime.start()
+	
+	if(has_shock):
+		is_shocked=true
+		$Timer_folder/ShockTimer.start()
+	
+	if(has_frost):
+		is_freezed=true
+		$Timer_folder/FrostTimer.start()
+	
+	
+	if(dodge_check>dodge_chance):
+		return
+	is_recharged=false
+	if(shield_cur==0):
+		hp_cur-=damage
+		if(hp_cur<=0):
+			Death()
+			SendKillFeed(display_name, dealer.display_name)
+			dealer.OnKill()
+		on_hp_change.emit(hp_cur, hp_max+max_hp_modifier)
+		return
+	
+	
+	var remained_damage:float=damage-shield_cur
+	
+	
+	
+	shield_cur-=damage
+	if(shield_cur<=0):
+		shieldbreak.Emmit()
+		shield_cur=0
+		
+		if(is_pierce && remained_damage>0):
+			hp_cur-=floor(remained_damage)
+			if(hp_cur<=0):
+				Death()
+				SendKillFeed(display_name, dealer.display_name)
+				dealer.OnKill()
+			on_hp_change.emit(hp_cur, hp_max+max_hp_modifier)
+	on_shield_change.emit(shield_cur, shield_max+max_shield_modifier)
+	
+	
+	$Timer_folder/Recharge.start()
+	UpdateUI()
+
+func SendKillFeed(killer:String, by:String)->void:
+	GetKilFeed([killer, by], Networking.GetServerID())
+	Networking.URPC(self, "GetKilFeed", [killer, by])
+
+func GetKilFeed(arr:Array, caller:int)->void:
+	if(Networking.GetServerID()!=caller):
+		return
+	
+	var ui:Control=SceneProcessor.loaded_ui
+	if(ui==null):
+		return
+	ui.AddKillFeed(arr[0], arr[1])
+	
+	
 
 func StartReload(args:Array, caller:int)->void:
 	if(caller!=owner_id):
 		return
 	if(!is_reloaded):
 		return
-	print("Start Reload")
+	
 	is_reloaded=false
 	bulets_in_clip=0
-	$Timer_folder/Reload_timer.start(gun.reload_time)
+	on_bulet_change.emit(0, clip_size+max_bulets_modifier)
+	$Timer_folder/Reload_timer.start(gun.reload_time*reload_cd_time_decreaser)
 	gun.ReloadStart()
+	UpdateUI()
 
 
+func PoisonEnd()->void:
+	is_poisoned=false
+	poison_damage=0
+
+func ShockEnd()->void:
+	is_shocked=false
+
+
+func FrostEnd()->void:
+	is_freezed=false
 
 func ReloadDone()->void:
-	var clip_size:int=gun.clip_size
-	bulets_in_clip=clip_size
+	
+	bulets_in_clip=clip_size+max_bulets_modifier
+	on_bulet_change.emit(bulets_in_clip, clip_size+max_bulets_modifier)
 	is_reloaded=true
 	gun.Reloaded()
-	print("EndReload")
+	UpdateUI()
 
 func SetAbility(ability_index:int)->void:
 	if(!Networking.is_server):
@@ -401,12 +781,16 @@ func SetAbility(ability_index:int)->void:
 	ability=new_abil
 	ability_holder.add_child(new_abil)
 	ability_cd=0
-	
+	on_abil_change.emit(ability_cd)
+	UpdateUI()
 
 
 func AbilityUse(arr:Array, caller:int)->void:
 	
 	if(caller!=owner_id):
+		return
+	
+	if(is_shocked):
 		return
 	
 	if(ability==null):
@@ -416,7 +800,8 @@ func AbilityUse(arr:Array, caller:int)->void:
 		return
 	
 	ability_cd=ability.reload_base
-	
+	on_abil_change.emit(ability_cd)
+	UpdateUI()
 	ability.Use(self)
 
 
@@ -441,7 +826,7 @@ func MakeInvincible(time:float)->void:
 	$Timer_folder/Invincible_timer.start(time)
 	is_invincible=true
 
-func PopulateCoverRec(arr:Array, caller:int):
+func PopulateCoverRec(arr:Array, caller:int)->void:
 	if(Networking.GetServerID()!=caller):
 		return
 	
@@ -455,7 +840,9 @@ func InvincibleEnd()->void:
 	Networking.URPC(self, "PopulateCoverRec", [false])
 	
 
-
+func AddItem(item_id:int)->void:
+	items[item_id]+=1
+	RecalculateBonuses()
 
 func MakeInvisible(time:float)->void:
 	for i in GameplayProcessor.GetAllyID(team):
@@ -480,14 +867,14 @@ func MakeInvisible(time:float)->void:
 	$Timer_folder/Invisible_timer.start(time)
 	is_invisible=true
 
-func GetTransperent(arr:Array, caller:int):
+func GetTransperent(arr:Array, caller:int)->void:
 	if(Networking.GetServerID()!=caller):
 		return
 	
 	shader_materia.set_shader_parameter("is_in_transperent", arr[0])
 	
 
-func GetInvisible(arr:Array, caller:int):
+func GetInvisible(arr:Array, caller:int)->void:
 	if(Networking.GetServerID()!=caller):
 		return
 	
@@ -506,4 +893,49 @@ func InvisibleEnd()->void:
 
 
 
+
+
+
+func OnExitInterraction(body:Node3D)->void:
+	if(mode!=PLAYER_MODE.master):
+		return
+	var mouse_ovl:Control=SceneProcessor.loaded_mouse
+	if(mouse_ovl!=null):
+		mouse_ovl.ShowInterractorTip(false)
+	else:
+		SceneProcessor.LoadMouse(preload("res://UI/inGameCursor/InGameCursor.tscn"))
+	SceneProcessor.ClearOverlay()
+	
+
+
+func UpdateUI()->void:
+	if(!Networking.is_server):
+		return
+	var data_arr:Array=[]
+	data_arr.append(hp_cur)
+	data_arr.append(hp_max+max_hp_modifier)
+	data_arr.append(shield_cur)
+	data_arr.append(shield_max+max_shield_modifier)
+	data_arr.append(bulets_in_clip)
+	data_arr.append(clip_size+max_bulets_modifier)
+	data_arr.append(ability_cd)
+	data_arr.append(super_rubles)
+	
+	if(owner_id==Networking.GetServerID()):
+		GetUIUpdate(data_arr, owner_id)
+	else:
+		Networking.URPC(self, "GetUIUpdate", data_arr, [owner_id])
+	
+
+func GetUIUpdate(arr:Array, caller:int)->void:
+	
+	if(caller!=Networking.GetServerID()):
+		return
+	
+	var ui:Control=SceneProcessor.loaded_ui
+	if(ui==null):
+		return
+	ui.UpdateUI(arr)
+	
+	
 

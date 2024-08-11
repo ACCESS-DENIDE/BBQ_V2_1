@@ -48,6 +48,26 @@ void light(){
 				ALPHA=1.0;
 				DIFFUSE_LIGHT=ALBEDO;
 			}
+			if(is_in_cover)
+			{
+				float distortion=texture(noise, UV*distortion_scale+TIME*speed).x;
+				if(distortion>distortion_trashhold)
+				{
+					DIFFUSE_LIGHT=cover_color.xyz*1.0;
+					if(is_in_transperent)
+					{
+						if(ALPHA==0.5)
+						{
+							ALPHA=1.0;
+						}
+					}
+					
+				}
+				else
+				{
+					DIFFUSE_LIGHT=ALBEDO;
+				}
+			}
 		}
 	}
 	else
@@ -75,10 +95,7 @@ void light(){
 		{
 			if(is_in_fog)
 			{
-				if(ALPHA!=0.0)
-				{
-					ALPHA=0.5;
-				}
+				ALPHA=ALPHA/2.0;
 			}
 			else
 			{
@@ -93,13 +110,6 @@ void light(){
 				if(distortion>distortion_trashhold)
 				{
 					DIFFUSE_LIGHT=cover_color.xyz*1.0;
-					if(is_in_transperent)
-					{
-						if(ALPHA==0.5)
-						{
-							ALPHA=1.0;
-						}
-					}
 				}
 				else
 				{

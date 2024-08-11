@@ -1,7 +1,7 @@
 [gd_scene load_steps=3 format=3 uid="uid://wgdwp886iquw"]
 
-[ext_resource type="Texture2D" uid="uid://bhwqis6jhd3dj" path="res://icon.svg" id="1_gtmmu"]
 [ext_resource type="Script" path="res://UI/inGameCursor/InGameCursor.gd" id="1_iy158"]
+[ext_resource type="Texture2D" uid="uid://cg4gobyaci7is" path="res://resourses/icons/crosshair.png" id="2_bbllf"]
 
 [node name="InGameCursor" type="Control"]
 layout_mode = 3
@@ -10,15 +10,14 @@ mouse_filter = 2
 script = ExtResource("1_iy158")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
-texture = ExtResource("1_gtmmu")
+texture = ExtResource("2_bbllf")
 
 [node name="Interractorhint" type="Control" parent="."]
 anchors_preset = 0
 offset_right = 84.0
-offset_bottom = 86.0
+offset_bottom = 27.0
 
 [node name="Label" type="Label" parent="Interractorhint"]
-visible = false
 layout_mode = 1
 anchors_preset = 3
 anchor_left = 1.0

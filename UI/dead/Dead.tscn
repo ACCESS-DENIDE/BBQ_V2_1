@@ -1,0 +1,42 @@
+[gd_scene load_steps=2 format=3 uid="uid://dndrqo6csespb"]
+
+[ext_resource type="Script" path="res://UI/dead/Dead.gd" id="1_fbuih"]
+
+[node name="Dead" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_fbuih")
+
+[node name="GridContainer" type="GridContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.472396
+anchor_top = 0.460648
+anchor_right = 0.527604
+anchor_bottom = 0.539352
+offset_left = 33.0
+offset_top = 22.5
+offset_right = -33.0
+offset_bottom = -22.5001
+grow_horizontal = 2
+grow_vertical = 2
+metadata/_edit_use_anchors_ = true
+
+[node name="Label" type="Label" parent="GridContainer"]
+layout_mode = 2
+text = "You are dead!"
+
+[node name="Timer" type="Label" parent="GridContainer"]
+layout_mode = 2
+text = "5.0"
+horizontal_alignment = 1
+
+[node name="Button" type="Button" parent="GridContainer"]
+layout_mode = 2
+text = "SHOP"
+
+[connection signal="pressed" from="GridContainer/Button" to="." method="OpenShop"]

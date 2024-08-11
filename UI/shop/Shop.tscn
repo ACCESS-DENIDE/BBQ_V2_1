@@ -1,0 +1,288 @@
+[gd_scene load_steps=7 format=3 uid="uid://cp65j8kt5brxd"]
+
+[ext_resource type="Script" path="res://UI/shop/StandRotator.gd" id="1_iytis"]
+[ext_resource type="Script" path="res://UI/shop/Shop.gd" id="1_oxxa6"]
+[ext_resource type="Script" path="res://UI/shop/GunsShop.gd" id="1_ri4kt"]
+[ext_resource type="Texture2D" uid="uid://dlmejdfn3asj4" path="res://resourses/icons/machine-gun-magazine.svg" id="3_3brj2"]
+[ext_resource type="Texture2D" uid="uid://hwb54clclpk3" path="res://resourses/icons/shield-impact.svg" id="4_u5gh5"]
+
+[sub_resource type="Environment" id="Environment_6kiyb"]
+background_energy_multiplier = 0.0
+
+[node name="Control" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_oxxa6")
+
+[node name="ColorRect" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+metadata/_edit_use_anchors_ = true
+
+[node name="TabContainer" type="TabContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+metadata/_edit_use_anchors_ = true
+
+[node name="Guns" type="GridContainer" parent="TabContainer"]
+layout_mode = 2
+columns = 2
+script = ExtResource("1_ri4kt")
+
+[node name="Guns_list" type="ItemList" parent="TabContainer/Guns"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="GridContainer" type="GridContainer" parent="TabContainer/Guns"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Preview" type="SubViewportContainer" parent="TabContainer/Guns/GridContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="SubViewport" type="SubViewport" parent="TabContainer/Guns/GridContainer/Preview"]
+handle_input_locally = false
+size = Vector2i(960, 540)
+render_target_update_mode = 4
+
+[node name="Node3D" type="Node3D" parent="TabContainer/Guns/GridContainer/Preview/SubViewport"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -20, 0)
+script = ExtResource("1_iytis")
+
+[node name="Camera3D" type="Camera3D" parent="TabContainer/Guns/GridContainer/Preview/SubViewport/Node3D"]
+transform = Transform3D(1, 0, 0, 0, 0.926955, 0.375173, 0, -0.375173, 0.926955, 0, 1.5, 2)
+environment = SubResource("Environment_6kiyb")
+current = true
+
+[node name="SpotLight3D" type="SpotLight3D" parent="TabContainer/Guns/GridContainer/Preview/SubViewport/Node3D/Camera3D"]
+light_energy = 5.0
+spot_range = 30.0
+spot_attenuation = 6.7723e-05
+spot_angle = 60.0
+spot_angle_attenuation = 1e-05
+
+[node name="stand" type="Node3D" parent="TabContainer/Guns/GridContainer/Preview/SubViewport/Node3D"]
+transform = Transform3D(-0.875861, 0, 0.482565, 0, 1, 0, -0.482565, 0, -0.875861, 0, 0, 0)
+
+[node name="GunInfo" type="GridContainer" parent="TabContainer/Guns/GridContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+columns = 2
+
+[node name="Display_name_labe" type="Label" parent="TabContainer/Guns/GridContainer/GunInfo"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "DISPLAY NAME:"
+
+[node name="display_name" type="Label" parent="TabContainer/Guns/GridContainer/GunInfo"]
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_alignment = 2
+
+[node name="HSeparator" type="HSeparator" parent="TabContainer/Guns/GridContainer/GunInfo"]
+layout_mode = 2
+
+[node name="HSeparator2" type="HSeparator" parent="TabContainer/Guns/GridContainer/GunInfo"]
+layout_mode = 2
+
+[node name="Effective_dist_label" type="Label" parent="TabContainer/Guns/GridContainer/GunInfo"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "EFFECTIVE DISTANCE:"
+
+[node name="Effective_dist" type="Label" parent="TabContainer/Guns/GridContainer/GunInfo"]
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_alignment = 2
+
+[node name="HSeparator3" type="HSeparator" parent="TabContainer/Guns/GridContainer/GunInfo"]
+layout_mode = 2
+
+[node name="HSeparator4" type="HSeparator" parent="TabContainer/Guns/GridContainer/GunInfo"]
+layout_mode = 2
+
+[node name="Damage_labe" type="Label" parent="TabContainer/Guns/GridContainer/GunInfo"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "DAMAGE:"
+
+[node name="Damage" type="Label" parent="TabContainer/Guns/GridContainer/GunInfo"]
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_alignment = 2
+
+[node name="HSeparator5" type="HSeparator" parent="TabContainer/Guns/GridContainer/GunInfo"]
+layout_mode = 2
+
+[node name="HSeparator6" type="HSeparator" parent="TabContainer/Guns/GridContainer/GunInfo"]
+layout_mode = 2
+
+[node name="Spread_labe" type="Label" parent="TabContainer/Guns/GridContainer/GunInfo"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "SPREAD:"
+
+[node name="spread" type="Label" parent="TabContainer/Guns/GridContainer/GunInfo"]
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_alignment = 2
+
+[node name="HSeparator7" type="HSeparator" parent="TabContainer/Guns/GridContainer/GunInfo"]
+layout_mode = 2
+
+[node name="HSeparator8" type="HSeparator" parent="TabContainer/Guns/GridContainer/GunInfo"]
+layout_mode = 2
+
+[node name="Clip_size_label" type="Label" parent="TabContainer/Guns/GridContainer/GunInfo"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "CLIP SIZE:"
+
+[node name="Clip_size" type="Label" parent="TabContainer/Guns/GridContainer/GunInfo"]
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_alignment = 2
+
+[node name="HSeparator9" type="HSeparator" parent="TabContainer/Guns/GridContainer/GunInfo"]
+layout_mode = 2
+
+[node name="HSeparator10" type="HSeparator" parent="TabContainer/Guns/GridContainer/GunInfo"]
+layout_mode = 2
+
+[node name="Reload_time_label" type="Label" parent="TabContainer/Guns/GridContainer/GunInfo"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "RELOAD TIME:"
+
+[node name="Reload_time" type="Label" parent="TabContainer/Guns/GridContainer/GunInfo"]
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_alignment = 2
+
+[node name="HSeparator11" type="HSeparator" parent="TabContainer/Guns/GridContainer/GunInfo"]
+layout_mode = 2
+
+[node name="HSeparator12" type="HSeparator" parent="TabContainer/Guns/GridContainer/GunInfo"]
+layout_mode = 2
+
+[node name="Shots_per_second_labe" type="Label" parent="TabContainer/Guns/GridContainer/GunInfo"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "SHOTS PER SECOND:"
+
+[node name="Shots_per_sec" type="Label" parent="TabContainer/Guns/GridContainer/GunInfo"]
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_alignment = 2
+
+[node name="HSeparator13" type="HSeparator" parent="TabContainer/Guns/GridContainer/GunInfo"]
+layout_mode = 2
+
+[node name="HSeparator14" type="HSeparator" parent="TabContainer/Guns/GridContainer/GunInfo"]
+layout_mode = 2
+
+[node name="Traces_per_shot_label" type="Label" parent="TabContainer/Guns/GridContainer/GunInfo"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "TRACES PER SHOT:"
+
+[node name="Traces_per_shot" type="Label" parent="TabContainer/Guns/GridContainer/GunInfo"]
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_alignment = 2
+
+[node name="HSeparator15" type="HSeparator" parent="TabContainer/Guns/GridContainer/GunInfo"]
+layout_mode = 2
+
+[node name="HSeparator16" type="HSeparator" parent="TabContainer/Guns/GridContainer/GunInfo"]
+layout_mode = 2
+
+[node name="Recoil_label" type="Label" parent="TabContainer/Guns/GridContainer/GunInfo"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "RECOIL:"
+
+[node name="Recoil" type="Label" parent="TabContainer/Guns/GridContainer/GunInfo"]
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_alignment = 2
+
+[node name="HSeparator17" type="HSeparator" parent="TabContainer/Guns/GridContainer/GunInfo"]
+layout_mode = 2
+
+[node name="HSeparator18" type="HSeparator" parent="TabContainer/Guns/GridContainer/GunInfo"]
+layout_mode = 2
+
+[node name="Price_label" type="Label" parent="TabContainer/Guns/GridContainer/GunInfo"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "PRICE:"
+
+[node name="Price" type="Label" parent="TabContainer/Guns/GridContainer/GunInfo"]
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_alignment = 2
+
+[node name="HSeparator19" type="HSeparator" parent="TabContainer/Guns/GridContainer/GunInfo"]
+layout_mode = 2
+
+[node name="HSeparator20" type="HSeparator" parent="TabContainer/Guns/GridContainer/GunInfo"]
+layout_mode = 2
+
+[node name="Spacer" type="Control" parent="TabContainer/Guns/GridContainer/GunInfo"]
+layout_mode = 2
+
+[node name="Special_info" type="GridContainer" parent="TabContainer/Guns/GridContainer/GunInfo"]
+layout_mode = 2
+size_flags_horizontal = 8
+columns = 3
+
+[node name="Auto_displ" type="TextureRect" parent="TabContainer/Guns/GridContainer/GunInfo/Special_info"]
+layout_mode = 2
+texture = ExtResource("3_3brj2")
+stretch_mode = 3
+
+[node name="Pierce_displ" type="TextureRect" parent="TabContainer/Guns/GridContainer/GunInfo/Special_info"]
+layout_mode = 2
+texture = ExtResource("4_u5gh5")
+stretch_mode = 3
+
+[node name="Control" type="Control" parent="TabContainer/Guns/GridContainer/GunInfo/Special_info"]
+custom_minimum_size = Vector2(30, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Exit_btn" type="Button" parent="TabContainer/Guns/GridContainer/GunInfo"]
+layout_mode = 2
+text = "EXIT"
+
+[node name="Buy_btn" type="Button" parent="TabContainer/Guns/GridContainer/GunInfo"]
+layout_mode = 2
+text = "BUY"
+
+[node name="Special Guns" type="GridContainer" parent="TabContainer"]
+visible = false
+layout_mode = 2
+
+[connection signal="tree_exiting" from="." to="." method="_on_tree_exiting"]
+[connection signal="item_selected" from="TabContainer/Guns/Guns_list" to="TabContainer/Guns" method="OnSelected"]
+[connection signal="pressed" from="TabContainer/Guns/GridContainer/GunInfo/Exit_btn" to="TabContainer/Guns" method="Close"]
+[connection signal="pressed" from="TabContainer/Guns/GridContainer/GunInfo/Buy_btn" to="TabContainer/Guns" method="Buy"]

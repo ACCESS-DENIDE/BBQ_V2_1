@@ -288,7 +288,8 @@ func GetMultiplayerMode()->MULTIPLAYER_MODE:
 ## args-аргументы в виде массива
 ## peers- пиры, на которых нужно вызвать процедуру
 func URPC(caller:Node ,procedure_name:String, args:Array, peers:Array=[], is_reliable:bool=true)->void:
-	
+	if(!is_online):
+		return
 	var packet:Dictionary={}
 	
 	packet["function"]=procedure_name

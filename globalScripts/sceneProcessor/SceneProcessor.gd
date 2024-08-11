@@ -71,11 +71,8 @@ func ClearMouse()->void:
 	loaded_mouse=null
 
 
-func _process(delta):
+func _process(delta:float)->void:
 	if(loaded_mouse!=null):
 		for i in mouse_layer.get_children():
 			i.position=get_viewport().get_mouse_position()
 
-
-func OnInputEvent(event):
-	$SubViewportContainer/SubViewport.push_input(event)

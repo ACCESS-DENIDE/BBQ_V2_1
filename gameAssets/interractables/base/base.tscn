@@ -1,28 +1,26 @@
-[gd_scene load_steps=7 format=3 uid="uid://bgnfsfo1n70ug"]
+[gd_scene load_steps=5 format=3 uid="uid://bgnfsfo1n70ug"]
 
 [ext_resource type="Script" path="res://gameAssets/components/interraction_component.gd" id="1_pjoil"]
 [ext_resource type="Script" path="res://gameAssets/interractables/base/base.gd" id="1_s2j77"]
-[ext_resource type="Texture2D" uid="uid://bhwqis6jhd3dj" path="res://icon.svg" id="2_2wsno"]
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_117fc"]
-albedo_texture = ExtResource("2_2wsno")
-
-[sub_resource type="BoxMesh" id="BoxMesh_e47j2"]
-material = SubResource("StandardMaterial3D_117fc")
+[ext_resource type="PackedScene" uid="uid://hchj4x1mjink" path="res://resourses/models/Transformer/Sosok_RGB.fbx" id="3_jlb41"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_qyaha"]
+size = Vector3(3.12158, 6.55635, 4.9245)
 
 [node name="Node3D" type="StaticBody3D"]
 collision_layer = 2
 collision_mask = 3
 script = ExtResource("1_s2j77")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
-mesh = SubResource("BoxMesh_e47j2")
-
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.057373, 3.32298, -0.106903)
 shape = SubResource("BoxShape3D_qyaha")
 
 [node name="InterractionComponent" type="Node" parent="."]
 script = ExtResource("1_pjoil")
 interractor_name = "Base"
+
+[node name="Root Scene" parent="." instance=ExtResource("3_jlb41")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -1.5)
+
+[connection signal="success_interract" from="InterractionComponent" to="." method="OnInterraction"]

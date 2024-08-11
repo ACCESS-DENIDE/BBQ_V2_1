@@ -5,10 +5,11 @@ class_name InterractionComponent
 
 signal success_interract(id:int)
 
-func _ready():
+func _ready()->void:
 	get_parent().add_to_group("interractive")
 	add_to_group("component")
 
-func Interract(id:int):
-	pass
+func Interract(id:int)->void:
+	success_interract.emit(id)
+
 

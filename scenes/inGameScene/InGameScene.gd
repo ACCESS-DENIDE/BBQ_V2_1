@@ -17,14 +17,18 @@ var gun_id:int=0
 
 var abil_list:Dictionary={}
 
+var alias_list:Dictionary
+
 signal world_loaded
 
-func StartGame(player_list:Array, map_name:String, start_gun_id:int, selected_abil_list:Dictionary)->void:
+func StartGame(player_list:Array, map_name:String, start_gun_id:int, selected_abil_list:Dictionary, aliases:Dictionary)->void:
 	
 	if(!Networking.is_server):
 		return
 	
-	gun_id=start_gun_id-1
+	alias_list=aliases
+	
+	gun_id=start_gun_id
 	abil_list=selected_abil_list
 	GameplayProcessor.OnStartDistribution()
 	if(map_name=="(none)"):
@@ -46,7 +50,6 @@ func StartGame(player_list:Array, map_name:String, start_gun_id:int, selected_ab
 func SuccesfullStart()->void:
 	if(!Networking.is_server):
 		return
-	SceneProcessor.ClearUI()
 	Networking.SuccessStart()
 	SceneProcessor.loaded_scene.visible=true
 	Networking.URPC(self, "GetSuccessStart", [])
@@ -65,14 +68,13 @@ func SuccesfullStart()->void:
 		if(abil_list[i.name]!=-1):
 			i.SetAbility(abil_list[i.name])
 	
-	
+	GameplayProcessor.UpdateGameInfo()
 	
 
 func GetSuccessStart(arr:Array, caller:int)->void:
 	if(caller!=Networking.GetServerID()):
 		return
 	SceneProcessor.loaded_scene.visible=true
-	SceneProcessor.ClearUI()
 	
 
 func RequestSync()->void:
@@ -133,7 +135,9 @@ func AddPlayer(id:int, team:GameplayProcessor.TEAM)->Node3D:
 		return
 	
 	var new_pl:Node3D=Spawn("player", str(id), GROUP.PLAYER)
-	new_pl.Initialize(id, team)
+	if(!alias_list.has(str(id))):
+		alias_list[str(id)]=str(id)
+	new_pl.Initialize(id, team, alias_list[str(id)])
 	Networking.URPC(self, "SyncedPlayerInitializer", [new_pl.get_path(), id, team])
 	return new_pl
 
@@ -328,7 +332,7 @@ func Spawn(OID:String, new_name:String, group:GROUP, pos:Vector3=Vector3.ZERO, r
 			$Player_holder.add_child(new_scene)
 		GROUP.PROP:
 			$Prop_holder.add_child(new_scene)
-	Networking.URPC(self, "SyncedSpawn", [OID, new_name, group, pos, rot, scl])
+	Networking.URPC(self, "SyncedSpawn", [OID, new_scene.name, group, pos, rot, scl])
 	
 	new_scene.OID=OID
 	
@@ -406,8 +410,17 @@ func NodeCreator(oid:String, new_name:String, pos:Vector3, rot:Vector3, scl:Vect
 		match oid:
 			"player":
 				scene_ref=preload("res://gameAssets/player/Player.tscn")
+			"base":
+				scene_ref=preload("res://gameAssets/interractables/base/base.tscn")
+			"gambler":
+				scene_ref=preload("res://gameAssets/interractables/gambler/Gambler.tscn")
+			"tracer":
+				scene_ref=preload("res://effects/tracer/TracerLine.tscn")
+			"item":
+				scene_ref=preload("res://gameAssets/item/base/item.tscn")
+			
 			_:
-				return null
+				ModdingApi.CriticalLoadError("Can't find spawnable.", "CORE")
 		
 	new_scene=scene_ref.instantiate()
 	

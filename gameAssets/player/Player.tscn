@@ -1,15 +1,11 @@
-[gd_scene load_steps=7 format=3 uid="uid://b6xrybcbjqv3o"]
+[gd_scene load_steps=6 format=3 uid="uid://b6xrybcbjqv3o"]
 
 [ext_resource type="Script" path="res://gameAssets/player/Player.gd" id="1_rpehs"]
-[ext_resource type="Material" uid="uid://c68vahhiuu801" path="res://shaders/ViewVinetteMaterial.tres" id="2_ildug"]
+[ext_resource type="PackedScene" uid="uid://da0ysxwjiy2e3" path="res://resourses/models/Dude/Old_TestBuddy.fbx" id="2_pjwns"]
 [ext_resource type="PackedScene" uid="uid://cndcwofutgoph" path="res://effects/shieldbreak/Shieldbreak.tscn" id="3_u0gf2"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_qbm08"]
 resource_local_to_scene = true
-
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_ntgdl"]
-resource_local_to_scene = true
-material = ExtResource("2_ildug")
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_qlm67"]
 radius = 2.0
@@ -17,15 +13,16 @@ radius = 2.0
 [node name="Player" type="CharacterBody3D"]
 collision_mask = 2
 script = ExtResource("1_rpehs")
-base_speed = 500.0
+base_speed = 1000.0
+hp_max = 100
+shield_max = 100
+shield_regen_base = 10.0
 
 [node name="Player_collision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 shape = SubResource("CapsuleShape3D_qbm08")
 
-[node name="Player_mesh" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
-mesh = SubResource("CapsuleMesh_ntgdl")
+[node name="Root Scene" parent="." instance=ExtResource("2_pjwns")]
 
 [node name="Timer_folder" type="Node" parent="."]
 
@@ -36,6 +33,30 @@ one_shot = true
 one_shot = true
 
 [node name="Invisible_timer" type="Timer" parent="Timer_folder"]
+one_shot = true
+
+[node name="BlinkCD" type="Timer" parent="Timer_folder"]
+one_shot = true
+autostart = true
+
+[node name="Recharge" type="Timer" parent="Timer_folder"]
+wait_time = 3.0
+one_shot = true
+
+[node name="ReviveTimer" type="Timer" parent="Timer_folder"]
+wait_time = 5.0
+one_shot = true
+
+[node name="PoisonTime" type="Timer" parent="Timer_folder"]
+wait_time = 10.0
+one_shot = true
+
+[node name="ShockTimer" type="Timer" parent="Timer_folder"]
+wait_time = 5.0
+one_shot = true
+
+[node name="FrostTimer" type="Timer" parent="Timer_folder"]
+wait_time = 2.0
 one_shot = true
 
 [node name="Camera" type="Camera3D" parent="."]
@@ -78,3 +99,10 @@ shape = SubResource("CylinderShape3D_qlm67")
 [connection signal="timeout" from="Timer_folder/Reload_timer" to="." method="ReloadDone"]
 [connection signal="timeout" from="Timer_folder/Invincible_timer" to="." method="InvincibleEnd"]
 [connection signal="timeout" from="Timer_folder/Invisible_timer" to="." method="InvisibleEnd"]
+[connection signal="timeout" from="Timer_folder/BlinkCD" to="." method="BlinkCD"]
+[connection signal="timeout" from="Timer_folder/Recharge" to="." method="RechargeDone"]
+[connection signal="timeout" from="Timer_folder/ReviveTimer" to="." method="Spawn"]
+[connection signal="timeout" from="Timer_folder/PoisonTime" to="." method="PoisonEnd"]
+[connection signal="timeout" from="Timer_folder/ShockTimer" to="." method="ShockEnd"]
+[connection signal="timeout" from="Timer_folder/FrostTimer" to="." method="FrostEnd"]
+[connection signal="body_exited" from="InterractionArea" to="." method="OnExitInterraction"]

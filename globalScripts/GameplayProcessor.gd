@@ -4,9 +4,17 @@ enum TEAM {RED=-1, NO_TEAM=0, BLUE=1}
 enum GAMEMODES{CTF=0, BF=1, DM=2, TDM=3, CP=4, TGS=5, CK=6, BW=7, VRS=8, SND=9}
 enum SPAWNER_TYPE{BASE=-1, PLAYER=0, PROP=1, GAMEPLAY=2, GAMBLER=3}
 
+@export var game_length:float=300
+
 var red_arr:Array[Node3D]
 var blue_arr:Array[Node3D]
 var nt_arr:Array[Node3D]
+
+var red_score:int=0
+var blue_score:int=0
+
+
+var client_master:Node3D=null
 
 var red_distrib:Array[int]
 var blue_distrib:Array[int]
@@ -25,6 +33,11 @@ var shuffled_gambler_spawners:Array[Node3D]
 
 var prop_spawners:Array[Node3D]
 
+var timer:float
+var is_started:bool=false
+
+var gambler_id:int=0
+
 var CurGetAlly:Callable
 var CurGetEnemy:Callable
 var CurGetAllyID:Callable
@@ -37,7 +50,41 @@ var CurSwitchTeam:Callable
 var CurStartGame:Callable
 var CurVerification:Callable
 var CurEditPoints:Callable
+var CurEndGame:Callable
 
+
+var is_base_mod:bool=false
+
+
+func GetPlayerWithID(id:int)->Player:
+	for i in red_arr:
+		if(i.name==str(id)):
+			return i
+	for i in blue_arr:
+		if(i.name==str(id)):
+			return i
+	return null
+
+
+func ScoreTeam(val:int, scoring_team:TEAM)->void:
+	match  scoring_team:
+		TEAM.RED:
+			red_score+=val
+		TEAM.BLUE:
+			blue_score+=val
+	
+	UpdateGameInfo()
+	
+
+
+func _process(delta:float)->void:
+	if(!is_started):
+		return
+	timer-=delta
+	if(timer<0):
+		
+		EndGame()
+	
 
 func SetTeam(id:int, new_team:TEAM)->void:
 	match new_team:
@@ -75,10 +122,13 @@ func RequestRespawn(requester:Node3D)->Node3D:
 	return CurRequestRespawn.call(requester)
 
 func AddPlayer(id:int)->void:
+	for i in red_arr:
+		i.SetCompassTarget(red_base)
 	CurAddPlayer.call(id)
 
 func RemovePlayer(id:int)->void:
-	
+	for i in red_arr:
+		i.DropCompassTarget()
 	if(CurRemovePlayer!=Nothing):
 		CurRemovePlayer.call(id)
 	
@@ -115,7 +165,13 @@ func SwitchTeam()->void:
 
 func StartGame()->void:
 	var map:Node3D=SceneProcessor.loaded_scene
+	is_started=true
+	red_score=0
+	blue_score=0
+	timer=game_length
 	
+	red_arr.clear()
+	blue_arr.clear()
 	
 	for i in red_distrib:
 		red_arr.append(map.AddPlayer(i, TEAM.RED))
@@ -123,23 +179,22 @@ func StartGame()->void:
 	for i in blue_distrib:
 		blue_arr.append(map.AddPlayer(i, TEAM.RED))
 	
+	var started_gamblers:int=ceil(float(gambler_spawners.size())/2)
+	
+	for i in range(0, started_gamblers):
+		CreateGambler()
 	
 	for i in prop_spawners:
 		i.Start()
 	
 	
-	##TODO: DEBUG ZONE
-	
-	if(red_base!=null):
-		var new_base:Node3D=preload("res://gameAssets/interractables/base/base.tscn").instantiate()
-		new_base.position=red_base.position
-		add_child(new_base)
-	
-	if(blue_base!=null):
-		var new_base:Node3D=preload("res://gameAssets/interractables/base/base.tscn").instantiate()
-		new_base.position=blue_base.position
-		add_child(new_base)
-	
+	if(is_base_mod):
+		if(red_base!=null):
+			red_base=map.Spawn("base", "RedBase", 2, red_base.position, red_base.rotation)
+		
+		if(blue_base!=null):
+			blue_base=map.Spawn("base", "BlueBase", 2, blue_base.position, blue_base.rotation)
+		
 	
 	pass
 
@@ -149,6 +204,12 @@ func Verify()->bool:
 func EditPoints()->void:
 	pass
 
+
+func EndGame()->void:
+	var winer:String=CurEndGame.call()
+	is_started=false
+	Networking.StopGame()
+	GreatWinners(winer)
 
 
 func SetGamemode(new_gm:GAMEMODES)->void:
@@ -163,10 +224,22 @@ func SetGamemode(new_gm:GAMEMODES)->void:
 			CurRemovePlayer=Nothing
 			CurGetAllyID=GetFreeForAllAlly
 			CurGetEnemyID=GetFreeForAllEnemy
+			CurEndGame=GetMostKills
+			is_base_mod=true
 		GAMEMODES.BF:
 			pass
 		GAMEMODES.DM:
-			pass
+			CurGetAlly=GetFreeForAllAllyRids
+			CurGetEnemy=GetFreeForAllEnemyRids
+			CurRequestRespawn=GetRandomSpawn
+			CurVerification=CheckRespawns
+			CurOnStartDistribution=FreeForAllDistributor
+			CurAddPlayer=AddFreePlayer
+			CurRemovePlayer=Nothing
+			CurGetAllyID=GetFreeForAllAlly
+			CurGetEnemyID=GetFreeForAllEnemy
+			CurEndGame=GetMostKills
+			is_base_mod=false
 		GAMEMODES.TDM:
 			pass
 		GAMEMODES.CP:
@@ -194,6 +267,21 @@ func GetTeamedAllyRids(requestor_team:TEAM)->Array[RID]:
 			for i:Node3D in blue_arr:
 				ret.append(i)
 	return ret
+
+func GetMostKills()->String:
+	var most:int=0
+	var ret_name:String=""
+	for i in red_arr:
+		if(i.kill_count>most):
+			most=i.kill_count
+			ret_name=i.display_name
+	for i in blue_arr:
+		if(i.kill_count>most):
+			most=i.kill_count
+			ret_name=i.display_name
+	
+	return ret_name
+
 
 func GetTeamedEnemiesRids(requestor_team:TEAM)->Array[RID]:
 	var ret:Array[RID]=[]
@@ -331,3 +419,61 @@ func SingleEnemyDistributor()->void:
 
 func Nothing()->void:
 	return
+
+
+func RequestGameData()->void:
+	Networking.URPC(self, "GetDataRequest", [])
+
+func GetDataRequest(arr:Array, caller:int)->void:
+	var dat_array:Array=[]
+	dat_array.append(timer)
+	dat_array.append(red_score)
+	dat_array.append(blue_score)
+	Networking.URPC(self, "GetUpdateRequest", dat_array, [caller])
+
+func UpdateGameInfo()->void:
+	var dat_array:Array=[]
+	dat_array.append(timer)
+	dat_array.append(red_score)
+	dat_array.append(blue_score)
+	Networking.URPC(self, "GetUpdateRequest", dat_array)
+	GetUpdateRequest(dat_array, Networking.GetServerID())
+	
+
+func GetUpdateRequest(arr:Array, caller:int)->void:
+	if(Networking.GetServerID()!=caller):
+		return
+	
+	var ui:Control=SceneProcessor.loaded_ui
+	if(ui==null):
+		return
+	ui.SetMatchInfo(arr)
+
+
+func GreatWinners(winners:String)->void:
+	Networking.URPC(self, "GetGreatWinners", [winners])
+	GetGreatWinners([winners], Networking.GetServerID())
+
+
+func GetGreatWinners(arr:Array, caller:int)->void:
+	if(caller!=Networking.GetServerID()):
+		return
+	
+	SceneProcessor.ClearScene()
+	SceneProcessor.ClearMouse()
+	SceneProcessor.ClearUI()
+	var winner_screen:Control=SceneProcessor.LoadOverlay(preload("res://UI/winnerUI/winerUI.tscn"))
+	winner_screen.GreatWinner(arr[0])
+	
+
+
+
+func CreateGambler()->void:
+	var map:Node3D=SceneProcessor.loaded_scene
+	if(shuffled_gambler_spawners.size()==0):
+		for i:Node3D in gambler_spawners:
+			shuffled_gambler_spawners.append(i)
+		shuffled_gambler_spawners.shuffle()
+	gambler_id+=1
+	var spawner:Node3D=shuffled_gambler_spawners.pop_front()
+	map.Spawn("gambler", spawner.name+"#gambler#"+str(gambler_id), 2, spawner.position, spawner.rotation)
