@@ -33,6 +33,7 @@ func _ready()->void:
 	guns_list.select(0)
 
 func OnSelected(index:int)->void:
+	var player_render:Node3D=preload("res://gameAssets/player/Player.tscn").instantiate()
 	for i:Node3D in stand.get_children():
 		stand.remove_child(i)
 		i.queue_free()
@@ -41,8 +42,8 @@ func OnSelected(index:int)->void:
 	var temp_gun:Node3D=mod_list[index].instantiate()
 	
 	
-	var player_render:Node3D=preload("res://gameAssets/player/Player.tscn").instantiate()
-	stand.add_child(temp_gun)
+	
+	player_render.get_node("./Gun_holder").add_child(temp_gun)
 	stand.add_child(player_render)
 	
 	

@@ -1,8 +1,9 @@
-[gd_scene load_steps=24 format=3 uid="uid://dwg64dltg3bad"]
+[gd_scene load_steps=25 format=3 uid="uid://dwg64dltg3bad"]
 
 [ext_resource type="PackedScene" uid="uid://chdrl36uk0bio" path="res://compatability_content/Map/Map.tscn" id="1_cxnlx"]
 [ext_resource type="Texture2D" uid="uid://crvaykhkjut13" path="res://Resourses/636178319014565609.jpg" id="2_olir3"]
 [ext_resource type="PackedScene" uid="uid://bjo4bb7lric0h" path="res://compatability_content/Spawners/PlayerRespawner.tscn" id="3_tqeda"]
+[ext_resource type="PackedScene" uid="uid://pednrguck422" path="res://compatability_content/Spawners/GamblerSpawner.tscn" id="4_v54kx"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_on0bs"]
 albedo_texture = ExtResource("2_olir3")
@@ -806,3 +807,33 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.70336, 0, 18.5076)
 
 [node name="PlayerRespawner8" parent="." index="9" instance=ExtResource("3_tqeda")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.27751, 0, -62.2024)
+
+[node name="GamblerSpawner" parent="." index="10" instance=ExtResource("4_v54kx")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.8108, 0, 79.5959)
+
+[node name="GamblerSpawner2" parent="." index="11" instance=ExtResource("4_v54kx")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.4966, 0, 66.4244)
+
+[node name="GamblerSpawner3" parent="." index="12" instance=ExtResource("4_v54kx")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -66.4796, 0, 59.6184)
+
+[node name="GamblerSpawner4" parent="." index="13" instance=ExtResource("4_v54kx")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39.8994, 0, -4.1771)
+
+[node name="GamblerSpawner5" parent="." index="14" instance=ExtResource("4_v54kx")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -68.0946, 0, -67.2545)
+
+[node name="GamblerSpawner6" parent="." index="15" instance=ExtResource("4_v54kx")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50.0818, 0, -67.377)
+
+[node name="GamblerSpawner7" parent="." index="16" instance=ExtResource("4_v54kx")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40.4123, 0, -61.7513)
+
+[node name="GamblerSpawner8" parent="." index="17" instance=ExtResource("4_v54kx")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.25876, -9.53674e-07, -33.8748)
+
+[node name="GamblerSpawner9" parent="." index="18" instance=ExtResource("4_v54kx")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.979, 0, 32.5197)
+
+[node name="GamblerSpawner10" parent="." index="19" instance=ExtResource("4_v54kx")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.0323, 0, 26.8114)

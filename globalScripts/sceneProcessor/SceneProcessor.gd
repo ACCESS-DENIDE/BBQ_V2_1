@@ -44,6 +44,7 @@ func LoadOverlay(new_overlay:PackedScene)->Control:
 	var inst_ovl:Control=new_overlay.instantiate()
 	overlay_layer.add_child(inst_ovl)
 	loaded_ovl=inst_ovl
+	
 	return inst_ovl
 
 

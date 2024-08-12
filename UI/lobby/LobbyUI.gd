@@ -178,6 +178,7 @@ func Initialize(my_id:int)->void:
 		lobby_data["gamemode"]="Capture the flag"
 		lobby_data["start_weapon"]=starter_weapon_sellector.get_item_text(0)
 		Networking.URPC(self, "UpdateLobbyData", [lobby_data])
+		GetSelectedAbility([0], Networking.GetServerID())
 	else:
 		player_list.clear()
 		Networking.URPC(ModdingApi, "RequestModSync", [])
@@ -268,9 +269,9 @@ func TeamSellected(index:int)->void:
 
 func AbilSellected(index:int)->void:
 	if(Networking.is_server):
-		GetSelectedAbility([index-1], Networking.GetServerID())
+		GetSelectedAbility([index], Networking.GetServerID())
 	else:
-		Networking.URPC(self, "GetSelectedAbility", [index-1])
+		Networking.URPC(self, "GetSelectedAbility", [index])
 
 
 

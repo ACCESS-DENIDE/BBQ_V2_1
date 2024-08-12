@@ -31,7 +31,8 @@ func GetInitiation(arr:Array, caller:int)->void:
 
 func _process(delta:float)->void:
 	time+=delta
-	immediate_mesh.surface_get_material(0).set_shader_parameter("lifetime", time)
+	if(immediate_mesh!=null):
+		immediate_mesh.surface_get_material(0).set_shader_parameter("lifetime", time)
 
 func OnTimerEnd()->void:
 	get_parent().remove_child(self)

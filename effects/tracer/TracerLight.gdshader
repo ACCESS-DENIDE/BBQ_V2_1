@@ -6,18 +6,37 @@ uniform float max_lifetime;
 uniform float lifetime ;
 
 
-void fragment() {
+
+
+void light(){
+	if(ATTENUATION==0.0)
+	{
+		if(ALPHA==0.0)
+		{
+			ALPHA=0.0;
+		}
+	}
+	else
+	{
+		ALPHA=ATTENUATION;
+	}
+	
+	if(LIGHT_IS_DIRECTIONAL){
+		ALPHA=0.0;
+	}
+	
 	if(lifetime>max_lifetime)
 	{
 		ALPHA=0.0;
 	}
 	else
 	{
-	ALBEDO=base_color.xyz;
+	DIFFUSE_LIGHT=base_color.xyz;
 	float extarpolated_time=(lifetime/max_lifetime)*1.6;
 	float grad_val=cos(extarpolated_time);
-	EMISSION=emmision_color.xyz*grad_val;
-	ALPHA=grad_val;
+	SPECULAR_LIGHT=emmision_color.xyz*grad_val;
+	ALPHA=ALPHA*grad_val;
 	}
+	
+	
 }
-

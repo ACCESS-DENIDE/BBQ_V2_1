@@ -17,3 +17,4 @@ func _process(delta:float)->void:
 func OpenShop()->void:
 	SceneProcessor.ClearMouse()
 	SceneProcessor.LoadOverlay(preload("res://UI/shop/Shop.tscn"))
+

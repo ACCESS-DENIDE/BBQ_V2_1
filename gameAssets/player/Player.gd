@@ -14,6 +14,12 @@ enum PLAYER_MODE {master=0, puppet=1}
 @export var recoil_dump:float=1
 @export var base_speed:float = 50.0
 
+@export var max_fov:float=95
+@export var min_fov:float=10
+@export var fov_step:float=10
+
+@export var loadeble_models:Array[PlayerModel]
+
 var mode:PLAYER_MODE
 var team:GameplayProcessor.TEAM
 
@@ -112,7 +118,20 @@ var OID:String=""
 
 func Initialize(new_owner_id:int, team_set:GameplayProcessor.TEAM, displ_name:String="")->void:
 	kill_count=0
-	#shader_materia=$"Root Scene".get_active_material(0)
+	
+	var model_id:int=0
+	
+	match team_set:
+		GameplayProcessor.TEAM.BLUE:
+			model_id=1
+		GameplayProcessor.TEAM.RED:
+			model_id=0
+	
+	var new_model:Node3D=loadeble_models[model_id].player_scene.instantiate()
+	add_child(new_model)
+	var path_to_material:String=loadeble_models[model_id].path_to_material
+	shader_materia=new_model.get_node(path_to_material).get_active_material(0)
+	
 	
 	owner_id=new_owner_id
 	
@@ -296,8 +315,14 @@ func GetTeleporRequest(arr:Array, caller:int)->void:
 
 func Death()->void:
 	is_dead=true
+	poison_damage=0
+	is_poisoned=false
+	is_shocked=false
+	is_freezed=false
 	Networking.OneTimeSync(self, "is_dead")
-	Teleport(Vector3(0, -100, 0))
+	var tele_pos:Vector3=position
+	tele_pos.y=-100
+	Teleport(tele_pos)
 	$Timer_folder/ReviveTimer.start()
 	
 	if(owner_id==Networking.GetServerID()):
@@ -312,16 +337,21 @@ func Death()->void:
 
 
 func GetOpenDeath(arr:Array, caller:int)->void:
+	
 	if(caller!=Networking.GetServerID()):
 		return
 	SceneProcessor.ClearMouse()
+	camera.position.y+=100
 	SceneProcessor.LoadOverlay(preload("res://UI/dead/Dead.tscn"))
 	
 
 
 func GetSetMouse(arr:Array, caller:int)->void:
+	camera.position.y-=100
 	if(caller!=Networking.GetServerID()):
 		return
+	
+	
 	if(SceneProcessor.loaded_ovl==null):
 		SceneProcessor.LoadMouse(preload("res://UI/inGameCursor/InGameCursor.tscn"))
 	
@@ -386,10 +416,7 @@ func _process(delta:float)->void:
 		var mouse_ovl:Control=SceneProcessor.loaded_mouse
 		if(mouse_ovl!=null):
 			mouse_ovl.ShowInterractorTip(false)
-		else:
-			SceneProcessor.LoadMouse(preload("res://UI/inGameCursor/InGameCursor.tscn"))
-		SceneProcessor.ClearOverlay()
-			
+		
 		
 		
 	if(mode==0):
@@ -418,7 +445,12 @@ func _process(delta:float)->void:
 				is_interraction_btn=true
 			else:
 				Networking.URPC(self, "EnableInterractor", [])
-
+		if(Input.is_action_just_pressed("ZoomIn")):
+			if(camera.fov-fov_step>=min_fov):
+				camera.fov-=fov_step
+		if(Input.is_action_just_pressed("ZoomOut")):
+			if(camera.fov+fov_step<=max_fov):
+				camera.fov+=fov_step
 
 func Blinked(arr:Array, caller:int)->void:
 	if(caller!=owner_id):

@@ -67,6 +67,7 @@ func SuccesfullStart()->void:
 	for i in $Player_holder.get_children():
 		if(abil_list[i.name]!=-1):
 			i.SetAbility(abil_list[i.name])
+			print(abil_list[i.name])
 	
 	GameplayProcessor.UpdateGameInfo()
 	
