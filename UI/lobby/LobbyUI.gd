@@ -114,8 +114,11 @@ func ChecConnectionFlag()->void:
 			
 			var new_items:Array=[]
 			new_items=GenerateNameList(ModdingApi.ability_mods)
+			ability_sellector.clear()
 			for i:String in new_items:
 				ability_sellector.add_item(i)
+			ability_sellector.select(0)
+			Networking.URPC(self, "GetSelectedAbility", [0])
 	else:
 		connection_flag=true
 

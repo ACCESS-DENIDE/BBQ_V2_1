@@ -67,7 +67,6 @@ func SuccesfullStart()->void:
 	for i in $Player_holder.get_children():
 		if(abil_list[i.name]!=-1):
 			i.SetAbility(abil_list[i.name])
-			print(abil_list[i.name])
 	
 	GameplayProcessor.UpdateGameInfo()
 	
@@ -338,6 +337,64 @@ func Spawn(OID:String, new_name:String, group:GROUP, pos:Vector3=Vector3.ZERO, r
 	new_scene.OID=OID
 	
 	return new_scene
+
+func MakeHiddenByRef(ref:Node3D, ally_team:GameplayProcessor.TEAM, caller_id:int=-1)->void:
+	var arrs:Array=GameplayProcessor.GetAllyID(ally_team)
+	
+	for i:int in arrs:
+		if(i==Networking.GetServerID()):
+			GetTransperent([ref.get_path()], Networking.GetServerID())
+		else:
+			Networking.URPC(self, "GetTransperent", [ref.get_path()])
+	
+	
+	arrs=GameplayProcessor.GetEnemyID(ally_team)
+	
+	for i:int in arrs:
+		if(i==Networking.GetServerID()):
+			GetHide([ref.get_path()], Networking.GetServerID())
+		else:
+			Networking.URPC(self, "GetHide", [ref.get_path()])
+	
+	if(caller_id!=-1):
+		if(caller_id!=Networking.GetServerID()):
+			Networking.URPC(self, "GetReveal", [ref.get_path()])
+			Networking.URPC(self, "GetTransperent", [ref.get_path()])
+		else:
+			GetReveal([ref.get_path()], Networking.GetServerID())
+			GetTransperent([ref.get_path()], Networking.GetServerID())
+		
+
+func GetHide(arr:Array, caller:int)->void:
+	if(caller!=Networking.GetServerID()):
+		return
+	var ref_to_node:Node3D=get_node(arr[0])
+	
+	ref_to_node.visible=false
+	
+
+func GetTransperent(arr:Array, caller:int)->void:
+	if(caller!=Networking.GetServerID()):
+		return
+	var ref_to_node:Node3D=get_node(arr[0])
+	if(ref_to_node.has_method("Hide")):
+		ref_to_node.Hide()
+
+func MakeRevealByRef(ref:Node3D)->void:
+	if(!Networking.is_server):
+		return
+	GetReveal([ref.get_path()], Networking.GetServerID())
+	Networking.URPC(self, "GetReveal", [ref.get_path()])
+
+func GetReveal(arr:Array, caller:int)->void:
+	if(caller!=Networking.GetServerID()):
+		return
+	
+	var ref_to_node:Node3D=get_node(arr[0])
+	
+	ref_to_node.visible=true
+	if(ref_to_node.has_method("Unhide")):
+		ref_to_node.Unhide()
 
 func DespawnByRef(ref:Node3D)->void:
 	if(!Networking.is_server):

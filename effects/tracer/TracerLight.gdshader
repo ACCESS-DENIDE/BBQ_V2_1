@@ -13,7 +13,7 @@ void light(){
 	{
 		if(ALPHA==0.0)
 		{
-			ALPHA=0.0;
+			ALPHA=1.0;
 		}
 	}
 	else

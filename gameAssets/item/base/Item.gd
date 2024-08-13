@@ -12,10 +12,13 @@ var my_id:int
 var my_name:String
 var my_description:String
 
-func Initiate(id:int)->void:
+var gambler:Node3D=null
+
+func Initiate(id:int, my_gambler:Node3D)->void:
 	var model:Node3D=posible_list[id].model.instantiate()
 	add_child(model)
 	my_id=id
+	gambler=my_gambler
 	my_name=posible_list[id].display_name
 	my_description=posible_list[id].desciption
 	$InterractionComponent.interractor_name=my_name
@@ -39,4 +42,5 @@ func InitiateClient(arr:Array, caller:int)->void:
 func OnInterraction(id:int)->void:
 	GameplayProcessor.GetPlayerWithID(id).AddItem(my_id)
 	var map:Node3D=SceneProcessor.loaded_scene
+	gambler.my_item=null
 	map.DespawnByRef(self)

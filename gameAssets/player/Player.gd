@@ -92,8 +92,8 @@ var is_invisible:bool=false
 var is_initiated:bool=false
 var owner_id:int
 var recoil_force:Vector3
-var shader_materia:ShaderMaterial=null
-
+var shader_materials:Array[ShaderMaterial]=[]
+var anim_player:AnimationPlayer=null
 
 var kill_count:int=0
 
@@ -129,9 +129,10 @@ func Initialize(new_owner_id:int, team_set:GameplayProcessor.TEAM, displ_name:St
 	
 	var new_model:Node3D=loadeble_models[model_id].player_scene.instantiate()
 	add_child(new_model)
-	var path_to_material:String=loadeble_models[model_id].path_to_material
-	shader_materia=new_model.get_node(path_to_material).get_active_material(0)
+	for i:String in loadeble_models[model_id].path_to_materials:
+		shader_materials.append(new_model.get_node(i).get_active_material(0))
 	
+	anim_player=new_model.get_node(loadeble_models[model_id].path_to_anim_player)
 	
 	owner_id=new_owner_id
 	
@@ -331,6 +332,18 @@ func Death()->void:
 		Networking.URPC(self, "GetOpenDeath", [], [owner_id])
 	visible=false
 	Networking.OneTimeSync(self, "visible")
+	
+	var rng:RandomNumberGenerator=RandomNumberGenerator.new()
+	
+	var item_id:int=0
+	for i in items:
+		if(i>0):
+			if(rng.randi_range(1, 3)==1):
+				for g in range(0, i/3):
+					RemoveItem(item_id)
+		item_id+=1
+	
+	
 	on_death.emit()
 	UpdateUI()
 
@@ -507,9 +520,11 @@ func _physics_process(delta:float)->void:
 		if direction:
 			velocity.x = direction.x * calculated_speed
 			velocity.z = direction.z * calculated_speed
+			RequestPlayAnim("Main_Rig|Run")
 		else:
 			velocity.x = move_toward(velocity.x, 0, calculated_speed)
 			velocity.z = move_toward(velocity.z, 0, calculated_speed)
+			RequestPlayAnim("Idle_001")
 		velocity+=recoil_force
 		move_and_slide()
 		
@@ -556,11 +571,36 @@ func Shoot()->void:
 	if(is_dead):
 		return
 	if(is_special_gun):
-		special_gun.Shoot(self)
+		
+		var params:Array=[]
+		
+		params.append(speed_modif)
+		params.append(max_blinl_modifier)
+		params.append(blink_cd_time_decreaser)
+		params.append(max_hp_modifier)
+		params.append(max_shield_modifier)
+		params.append(shield_regen_modifier)
+		params.append(crit_chance)
+		params.append(poison_chance)
+		params.append(crit_multiplyer)
+		params.append(frost_chance)
+		params.append(shock_chance)
+		params.append(dodge_chance)
+		params.append(max_bulets_modifier)
+		params.append(rps_cd_time_decreaser)
+		params.append(reload_cd_time_decreaser)
+		
+		var ret_arr:Array[int]=special_gun.Shoot(self, params)
+		
+		bulets_in_clip=ret_arr[0]
+		clip_size=ret_arr[1]
+		
+		on_bulet_change.emit(bulets_in_clip, clip_size)
+		UpdateUI()
+		
 	else:
 		if(gun==null):
-			##TODO: Add send error to server
-			pass
+			return
 		else:
 			var dist:float=gun.effective_distance
 			var damage:float=gun.damage
@@ -848,12 +888,33 @@ func ProcessSyncRequest(arr:Array, caller:int)->void:
 		else:
 			Networking.URPC(self, "GetInvisible", [true], [caller])
 
+func RequestPlayAnim(anim_name:String)->void:
+	if(owner_id==Networking.GetServerID()):
+		PlayAnim([anim_name], owner_id)
+	else:
+		Networking.URPC(self, "PlayAnim", [anim_name])
+
+func PlayAnim(arr:Array, caller:int)->void:
+	if(caller!=owner_id):
+		return
+	if(!Networking.is_server):
+		return
+	anim_player.play(arr[0])
+	Networking.URPC(self, "AnimRec", [arr[0]])
 
 
+func AnimRec(arr:Array, caller:int)->void:
+	if(caller!=Networking.GetServerID()):
+		return
+	
+	anim_player.play(arr[0])
+	
 
 
 func MakeInvincible(time:float)->void:
-	shader_materia.set_shader_parameter("is_in_cover", true)
+	print(owner_id)
+	for i in shader_materials:
+		i.set_shader_parameter("is_in_cover", true)
 	Networking.URPC(self, "PopulateCoverRec", [true])
 	$Timer_folder/Invincible_timer.start(time)
 	is_invincible=true
@@ -861,20 +922,29 @@ func MakeInvincible(time:float)->void:
 func PopulateCoverRec(arr:Array, caller:int)->void:
 	if(Networking.GetServerID()!=caller):
 		return
-	
-	shader_materia.set_shader_parameter("is_in_cover", arr[0])
+	for i in shader_materials:
+		i.set_shader_parameter("is_in_cover", arr[0])
 
 
 
 func InvincibleEnd()->void:
 	is_invincible=false
-	shader_materia.set_shader_parameter("is_in_cover", false)
+	for i in shader_materials:
+		i.set_shader_parameter("is_in_cover", false)
 	Networking.URPC(self, "PopulateCoverRec", [false])
 	
 
 func AddItem(item_id:int)->void:
 	items[item_id]+=1
 	RecalculateBonuses()
+
+func RemoveItem(item_id:int)->void:
+	items[item_id]-=1
+	if(items[item_id]<0):
+		items[item_id]=0
+	RecalculateBonuses()
+
+
 
 func MakeInvisible(time:float)->void:
 	for i in GameplayProcessor.GetAllyID(team):
@@ -902,8 +972,8 @@ func MakeInvisible(time:float)->void:
 func GetTransperent(arr:Array, caller:int)->void:
 	if(Networking.GetServerID()!=caller):
 		return
-	
-	shader_materia.set_shader_parameter("is_in_transperent", arr[0])
+	for i in shader_materials:
+		i.set_shader_parameter("is_in_transperent", arr[0])
 	
 
 func GetInvisible(arr:Array, caller:int)->void:
@@ -917,7 +987,8 @@ func GetInvisible(arr:Array, caller:int)->void:
 func InvisibleEnd()->void:
 	is_invincible=false
 	visible=true
-	shader_materia.set_shader_parameter("is_in_transperent", false)
+	for i in shader_materials:
+		i.set_shader_parameter("is_in_transperent", false)
 	Networking.URPC(self, "GetInvisible", [false])
 	Networking.URPC(self, "GetTransperent", [false])
 	
