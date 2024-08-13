@@ -1,0 +1,19 @@
+[gd_scene load_steps=3 format=3 uid="uid://xomiiwymmgcm"]
+
+[ext_resource type="Script" path="res://testingContent/debugLine/DebugLine.gd" id="1_y7ifu"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_pxb6q"]
+size = Vector3(0.1, 0.1, 0.1)
+
+[node name="DebugLine" type="Node3D"]
+script = ExtResource("1_y7ifu")
+
+[node name="Timer" type="Timer" parent="."]
+one_shot = true
+autostart = true
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("BoxMesh_pxb6q")
+
+[connection signal="timeout" from="Timer" to="." method="OnTimerEnd"]

@@ -1,0 +1,12 @@
+[gd_scene load_steps=4 format=3 uid="uid://b3xf13ily540h"]
+
+[ext_resource type="PackedScene" uid="uid://e11omn746chg" path="res://resourses/models/Nado/GOD.fbx" id="1_e67jx"]
+[ext_resource type="Script" path="res://resourses/models/Nado/spinning_fat.gd" id="2_c3aqi"]
+[ext_resource type="Material" uid="uid://c68vahhiuu801" path="res://shaders/ViewVinetteMaterial.tres" id="3_nk34k"]
+
+[node name="Root Scene" instance=ExtResource("1_e67jx")]
+transform = Transform3D(0.665122, 0.00109818, 0.0321621, 0.0321621, -0.0453947, -0.663572, 0.00109818, 0.66435, -0.0453947, 0, 0, 0)
+script = ExtResource("2_c3aqi")
+
+[node name="Steve" parent="RootNode" index="0"]
+surface_material_override/0 = ExtResource("3_nk34k")

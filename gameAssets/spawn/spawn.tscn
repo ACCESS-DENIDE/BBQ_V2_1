@@ -1,0 +1,16 @@
+[gd_scene load_steps=4 format=3 uid="uid://bnr3voa1jxaq7"]
+
+[ext_resource type="Script" path="res://gameAssets/spawn/Spawn.gd" id="1_06b60"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fbxkw"]
+albedo_color = Color(1, 0, 1, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_asv1d"]
+material = SubResource("StandardMaterial3D_fbxkw")
+
+[node name="Spawn" type="Node3D" groups=["core"]]
+script = ExtResource("1_06b60")
+
+[node name="Spawner_mesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.978466, 0, 0, 0, 0.978466, 0, 0, 0, 0.978466, 0, 1, 0)
+mesh = SubResource("CylinderMesh_asv1d")

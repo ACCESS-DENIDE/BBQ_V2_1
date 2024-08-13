@@ -1,0 +1,87 @@
+[gd_scene load_steps=15 format=3 uid="uid://cl6ti7yp2poed"]
+
+[ext_resource type="PackedScene" uid="uid://chdrl36uk0bio" path="res://compatability_content/Map/Map.tscn" id="1_qb1hj"]
+[ext_resource type="PackedScene" uid="uid://bjo4bb7lric0h" path="res://compatability_content/Spawners/PlayerRespawner.tscn" id="3_ara2x"]
+[ext_resource type="PackedScene" uid="uid://b80vw2ywtv7jm" path="res://compatability_content/Spawners/GameplaySpawner.tscn" id="4_sl2yb"]
+[ext_resource type="PackedScene" uid="uid://cvs07tt41dcif" path="res://compatability_content/Spawners/PropSpawner.tscn" id="5_mvpej"]
+[ext_resource type="Script" path="res://compatability_content/data_res/SpawnerData.gd" id="6_ktmav"]
+[ext_resource type="PackedScene" uid="uid://djnp526rymqfa" path="res://compatability_content/Spawners/Base.tscn" id="7_gakvm"]
+[ext_resource type="PackedScene" uid="uid://pednrguck422" path="res://compatability_content/Spawners/GamblerSpawner.tscn" id="8_8sk2e"]
+[ext_resource type="Texture2D" uid="uid://dplbbgsr4n0pc" path="res://testingContent/2.png" id="9_3mn7u"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_jgusg"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ggjwp"]
+size = Vector3(11.3404, 3.99158, 1.30035)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2fkmp"]
+albedo_texture = ExtResource("9_3mn7u")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0id8d"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_s8rik"]
+resource_local_to_scene = true
+material = SubResource("StandardMaterial3D_0id8d")
+size = Vector2(200, 200)
+
+[sub_resource type="Resource" id="Resource_pkt2e"]
+script = ExtResource("6_ktmav")
+spawnable_id = "player"
+spawn_weight = 1.0
+team = 0
+health_override = 0.0
+respawn_timer = 10.0
+is_invincible = false
+
+[node name="Map" instance=ExtResource("1_qb1hj")]
+is_Capture_the_flag = true
+is_Boss_fight = true
+
+[node name="StaticBody3D" type="StaticBody3D" parent="." index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0167799, -0.154834, -0.000981331)
+collision_layer = 2
+collision_mask = 3
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="StaticBody3D" index="0"]
+transform = Transform3D(11.0703, 0, 0, 0, 4.76952, 0, 0, 0, 1, 0, 1.52378, 0)
+mesh = SubResource("BoxMesh_jgusg")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" index="1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.00450754, 1.90894, -0.0357971)
+shape = SubResource("BoxShape3D_ggjwp")
+
+[node name="PlayerRespawner" parent="." index="1" instance=ExtResource("3_ara2x")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.165, 0, 3.163)
+
+[node name="PlayerRespawner2" parent="." index="2" instance=ExtResource("3_ara2x")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.248, 0, -3.937)
+
+[node name="GameplaySpawner" parent="." index="3" instance=ExtResource("4_sl2yb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.325, 0, -3.13)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." index="4"]
+material_override = SubResource("StandardMaterial3D_2fkmp")
+mesh = SubResource("PlaneMesh_s8rik")
+
+[node name="PropSpawner" parent="." index="5" instance=ExtResource("5_mvpej")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.44042, 0, -0.441537)
+spawn_list = Array[ExtResource("6_ktmav")]([SubResource("Resource_pkt2e")])
+
+[node name="PropSpawner2" parent="." index="6" instance=ExtResource("5_mvpej")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.44042, 0, -4.69702)
+spawn_list = Array[ExtResource("6_ktmav")]([SubResource("Resource_pkt2e")])
+
+[node name="Base" parent="." index="7" instance=ExtResource("7_gakvm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.39886, 0, 15.9347)
+
+[node name="Base2" parent="." index="8" instance=ExtResource("7_gakvm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.228479, 0, -15.3796)
+
+[node name="GamblerSpawner" parent="." index="9" instance=ExtResource("8_8sk2e")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.09367, 0, -9.80689)
+
+[node name="GamblerSpawner2" parent="." index="10" instance=ExtResource("8_8sk2e")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.3101, 9.53674e-07, -12.6588)
+
+[node name="GamblerSpawner3" parent="." index="11" instance=ExtResource("8_8sk2e")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.42846, 9.53674e-07, -17.0034)

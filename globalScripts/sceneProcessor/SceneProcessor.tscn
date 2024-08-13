@@ -1,6 +1,7 @@
-[gd_scene load_steps=4 format=3 uid="uid://dg6ualdemd8r6"]
+[gd_scene load_steps=5 format=3 uid="uid://dg6ualdemd8r6"]
 
 [ext_resource type="Script" path="res://globalScripts/sceneProcessor/SceneProcessor.gd" id="1_tptjd"]
+[ext_resource type="Material" uid="uid://dv64847ajtb4p" path="res://shaders/ViewPortShader.tres" id="2_fdo3w"]
 
 [sub_resource type="Environment" id="Environment_qp4hx"]
 
@@ -9,10 +10,34 @@
 [node name="SceneProcessor" type="Node"]
 script = ExtResource("1_tptjd")
 
-[node name="World" type="Node3D" parent="."]
+[node name="SubViewportContainer" type="SubViewportContainer" parent="."]
+material = ExtResource("2_fdo3w")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+metadata/_edit_use_anchors_ = true
+
+[node name="SubViewport" type="SubViewport" parent="SubViewportContainer"]
+handle_input_locally = false
+size = Vector2i(1920, 1080)
+render_target_update_mode = 4
+
+[node name="World" type="Node3D" parent="SubViewportContainer/SubViewport"]
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="SubViewportContainer/SubViewport"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 0, 0, 0)
+light_color = Color(0, 0, 0, 1)
+
+[node name="Mouse_layer" type="CanvasLayer" parent="."]
 
 [node name="UI_layer" type="CanvasLayer" parent="."]
+
+[node name="OverlayLayer" type="CanvasLayer" parent="."]
 
 [node name="Enviroment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_qp4hx")
 camera_attributes = SubResource("CameraAttributesPractical_7kns4")
+
+[connection signal="gui_input" from="SubViewportContainer" to="." method="OnInputEvent"]

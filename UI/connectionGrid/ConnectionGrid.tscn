@@ -49,5 +49,39 @@ text = "HOST_BUTTON"
 layout_mode = 2
 text = "CONNECT_BUTTON"
 
+[node name="SteamConnector" type="GridContainer" parent="."]
+layout_mode = 0
+offset_right = 378.0
+offset_bottom = 311.0
+
+[node name="TextEdit" type="TextEdit" parent="SteamConnector"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+placeholder_text = "LOBBY NAME"
+
+[node name="GridContainer" type="GridContainer" parent="SteamConnector"]
+layout_mode = 2
+columns = 2
+
+[node name="Button" type="Button" parent="SteamConnector/GridContainer"]
+layout_mode = 2
+text = "Create"
+
+[node name="Button2" type="Button" parent="SteamConnector/GridContainer"]
+layout_mode = 2
+text = "Search"
+
+[node name="ItemList" type="ItemList" parent="SteamConnector"]
+custom_minimum_size = Vector2(0, 200)
+layout_mode = 2
+
+[node name="Button" type="Button" parent="SteamConnector"]
+layout_mode = 2
+text = "Connect"
+
 [connection signal="pressed" from="GridContainer/GridContainer/Host_button" to="." method="OnHostPress"]
 [connection signal="pressed" from="GridContainer/GridContainer/Connect_button" to="." method="OnConnectPress"]
+[connection signal="pressed" from="SteamConnector/GridContainer/Button" to="." method="OnCreatePress"]
+[connection signal="pressed" from="SteamConnector/GridContainer/Button2" to="." method="OnSearchPress"]
+[connection signal="pressed" from="SteamConnector/Button" to="." method="OnConnectSteamPress"]

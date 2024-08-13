@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3 uid="uid://bjh4w8chle685"]
+
+[ext_resource type="Shader" path="res://effects/tracer/TracerLight.gdshader" id="1_3r2uo"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_3r2uo")
+shader_parameter/base_color = Color(0.407843, 0.0156863, 0, 1)
+shader_parameter/emmision_color = Color(0.92549, 0.321569, 0, 1)
+shader_parameter/max_lifetime = 0.3
+shader_parameter/lifetime = 0.0

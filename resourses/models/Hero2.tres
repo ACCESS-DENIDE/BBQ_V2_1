@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3 uid="uid://b3xy4ux5anfgt"]
+
+[ext_resource type="Shader" path="res://resourses/models/Hero2.gdshader" id="1_077d7"]
+[ext_resource type="Texture2D" uid="uid://c5s20cmowbw40" path="res://resourses/models/o9lC5T9MeA4.jpg" id="2_qo5s2"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_077d7")
+shader_parameter/object_texture = ExtResource("2_qo5s2")

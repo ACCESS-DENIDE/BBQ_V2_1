@@ -1,0 +1,114 @@
+[gd_scene load_steps=21 format=3 uid="uid://ci0pg83f6ilw1"]
+
+[ext_resource type="Script" path="res://gameAssets/item/base/Item.gd" id="1_tlreq"]
+[ext_resource type="Script" path="res://gameAssets/components/interraction_component.gd" id="2_gyewd"]
+[ext_resource type="PackedScene" uid="uid://b3xf13ily540h" path="res://resourses/models/Nado/Spinning_fat.tscn" id="2_rdxib"]
+[ext_resource type="Script" path="res://gameAssets/item/ItemInfo.gd" id="3_3hvjn"]
+
+[sub_resource type="Resource" id="Resource_l5p5b"]
+script = ExtResource("3_3hvjn")
+model = ExtResource("2_rdxib")
+display_name = "Black monster"
+desciption = "aaa"
+
+[sub_resource type="Resource" id="Resource_mcfse"]
+script = ExtResource("3_3hvjn")
+model = ExtResource("2_rdxib")
+display_name = "Fart"
+desciption = "ads"
+
+[sub_resource type="Resource" id="Resource_k5wub"]
+script = ExtResource("3_3hvjn")
+model = ExtResource("2_rdxib")
+display_name = "Chadium"
+desciption = "ads"
+
+[sub_resource type="Resource" id="Resource_h0hyu"]
+script = ExtResource("3_3hvjn")
+model = ExtResource("2_rdxib")
+display_name = "Red shugar"
+desciption = ""
+
+[sub_resource type="Resource" id="Resource_6qfbs"]
+script = ExtResource("3_3hvjn")
+model = ExtResource("2_rdxib")
+display_name = "Fortnite potion"
+desciption = ""
+
+[sub_resource type="Resource" id="Resource_rx55r"]
+script = ExtResource("3_3hvjn")
+model = ExtResource("2_rdxib")
+display_name = "Fortnite card"
+desciption = ""
+
+[sub_resource type="Resource" id="Resource_skbp1"]
+script = ExtResource("3_3hvjn")
+model = ExtResource("2_rdxib")
+display_name = "Crowbar"
+desciption = ""
+
+[sub_resource type="Resource" id="Resource_qqcuy"]
+script = ExtResource("3_3hvjn")
+model = ExtResource("2_rdxib")
+display_name = "K.R.O.T.O.V.U.H.A."
+desciption = ""
+
+[sub_resource type="Resource" id="Resource_wvfik"]
+script = ExtResource("3_3hvjn")
+model = ExtResource("2_rdxib")
+display_name = "Glass shards"
+desciption = ""
+
+[sub_resource type="Resource" id="Resource_syywy"]
+script = ExtResource("3_3hvjn")
+model = ExtResource("2_rdxib")
+display_name = "Icikle"
+desciption = ""
+
+[sub_resource type="Resource" id="Resource_k6iap"]
+script = ExtResource("3_3hvjn")
+model = ExtResource("2_rdxib")
+display_name = "Battery"
+desciption = ""
+
+[sub_resource type="Resource" id="Resource_56ymk"]
+script = ExtResource("3_3hvjn")
+model = ExtResource("2_rdxib")
+display_name = "Tough times"
+desciption = ""
+
+[sub_resource type="Resource" id="Resource_8m2lb"]
+script = ExtResource("3_3hvjn")
+model = ExtResource("2_rdxib")
+display_name = "Belt"
+desciption = ""
+
+[sub_resource type="Resource" id="Resource_rwuqi"]
+script = ExtResource("3_3hvjn")
+model = ExtResource("2_rdxib")
+display_name = "Lube"
+desciption = ""
+
+[sub_resource type="Resource" id="Resource_s0ehk"]
+script = ExtResource("3_3hvjn")
+model = ExtResource("2_rdxib")
+display_name = "Gnome"
+desciption = ""
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_7ri53"]
+
+[node name="Item" type="RigidBody3D"]
+collision_layer = 2
+collision_mask = 3
+gravity_scale = 0.0
+script = ExtResource("1_tlreq")
+posible_list = Array[ExtResource("3_3hvjn")]([SubResource("Resource_l5p5b"), SubResource("Resource_mcfse"), SubResource("Resource_k5wub"), SubResource("Resource_h0hyu"), SubResource("Resource_6qfbs"), SubResource("Resource_rx55r"), SubResource("Resource_skbp1"), SubResource("Resource_qqcuy"), SubResource("Resource_wvfik"), SubResource("Resource_syywy"), SubResource("Resource_k6iap"), SubResource("Resource_56ymk"), SubResource("Resource_8m2lb"), SubResource("Resource_rwuqi"), SubResource("Resource_s0ehk")])
+
+[node name="InterractionComponent" type="Node" parent="."]
+script = ExtResource("2_gyewd")
+interractor_name = "Item"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("SphereShape3D_7ri53")
+
+[connection signal="success_interract" from="InterractionComponent" to="." method="OnInterraction"]

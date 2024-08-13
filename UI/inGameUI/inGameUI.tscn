@@ -1,0 +1,298 @@
+[gd_scene load_steps=5 format=3 uid="uid://cg8swwbwrplbp"]
+
+[ext_resource type="Script" path="res://UI/inGameUI/inGameUI.gd" id="1_1g0bc"]
+[ext_resource type="Texture2D" uid="uid://btjoee5b4k3sw" path="res://resourses/icons/plain-arrow.svg" id="2_yqr8l"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ql0lq"]
+bg_color = Color(1, 0, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ombp7"]
+bg_color = Color(0, 1, 1, 1)
+
+[node name="InGameUi" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(1373, 93)
+script = ExtResource("1_1g0bc")
+
+[node name="HealthInfo" type="GridContainer" parent="."]
+layout_mode = 0
+anchor_right = 0.173958
+anchor_bottom = 0.0787037
+offset_right = -294.0
+offset_bottom = -45.0
+columns = 2
+metadata/_edit_use_anchors_ = true
+
+[node name="Label" type="Label" parent="HealthInfo"]
+layout_mode = 2
+text = "HP:"
+
+[node name="HP_bar" type="ProgressBar" parent="HealthInfo"]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/fill = SubResource("StyleBoxFlat_ql0lq")
+value = 12.6
+
+[node name="Label2" type="Label" parent="HealthInfo"]
+layout_mode = 2
+text = "SHIELD:"
+
+[node name="Shield_bar" type="ProgressBar" parent="HealthInfo"]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/fill = SubResource("StyleBoxFlat_ombp7")
+value = 8.07
+
+[node name="Label3" type="Label" parent="HealthInfo"]
+layout_mode = 2
+text = "SUPER ROUBLES:"
+
+[node name="Gold" type="Label" parent="HealthInfo"]
+layout_mode = 2
+text = "    0p"
+horizontal_alignment = 2
+
+[node name="MatchInfo" type="GridContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.368229
+anchor_right = 0.631771
+anchor_bottom = 0.037037
+grow_horizontal = 2
+columns = 3
+metadata/_edit_use_anchors_ = true
+
+[node name="RedScore" type="Label" parent="MatchInfo"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0, 0, 1)
+text = "adsad"
+
+[node name="Timer" type="Label" parent="MatchInfo"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "asd"
+horizontal_alignment = 1
+
+[node name="BlueScore" type="Label" parent="MatchInfo"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0, 1, 1, 1)
+text = "dada"
+horizontal_alignment = 2
+
+[node name="GunInfo" type="GridContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.85
+anchor_top = 0.916667
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 0
+grow_vertical = 0
+metadata/_edit_use_anchors_ = true
+
+[node name="GunName" type="Label" parent="GunInfo"]
+layout_mode = 2
+text = "(none)"
+
+[node name="GunAmo" type="Label" parent="GunInfo"]
+layout_mode = 2
+horizontal_alignment = 2
+
+[node name="Ability_info" type="GridContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.962963
+anchor_right = 0.0208333
+anchor_bottom = 1.0
+grow_vertical = 0
+metadata/_edit_use_anchors_ = true
+
+[node name="AbilityCD" type="Label" parent="Ability_info"]
+layout_mode = 2
+
+[node name="KillFeed" type="RichTextLabel" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.806771
+anchor_right = 1.0
+anchor_bottom = 0.0842593
+grow_horizontal = 0
+pivot_offset = Vector2(246, -210)
+scroll_active = false
+scroll_following = true
+metadata/_edit_use_anchors_ = true
+
+[node name="Compass" type="Control" parent="."]
+layout_mode = 1
+anchor_left = 0.31875
+anchor_top = 0.177778
+anchor_right = 0.68125
+anchor_bottom = 0.822222
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(348, 348)
+metadata/_edit_use_anchors_ = true
+
+[node name="TextureRect" type="TextureRect" parent="Compass"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.463362
+anchor_right = 0.537
+anchor_bottom = 0.073
+offset_right = -0.252014
+offset_bottom = 0.191994
+grow_horizontal = 2
+rotation = 3.14159
+pivot_offset = Vector2(25.5, 25.5)
+texture = ExtResource("2_yqr8l")
+metadata/_edit_use_anchors_ = true
+
+[node name="QuickStats" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -108.0
+offset_top = -201.0
+offset_right = 108.0
+offset_bottom = 201.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ColorRect" type="ColorRect" parent="QuickStats"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+metadata/_edit_use_anchors_ = true
+
+[node name="GridContainer" type="GridContainer" parent="QuickStats"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+columns = 2
+metadata/_edit_use_anchors_ = true
+
+[node name="Speed_label" type="Label" parent="QuickStats/GridContainer"]
+layout_mode = 2
+text = "Speed: "
+
+[node name="speed" type="Label" parent="QuickStats/GridContainer"]
+layout_mode = 2
+text = "100%"
+
+[node name="Dash_label" type="Label" parent="QuickStats/GridContainer"]
+layout_mode = 2
+text = "Dashes: "
+
+[node name="dash" type="Label" parent="QuickStats/GridContainer"]
+layout_mode = 2
+
+[node name="DashCD_label" type="Label" parent="QuickStats/GridContainer"]
+layout_mode = 2
+text = "Dash CD: "
+
+[node name="dash_cd" type="Label" parent="QuickStats/GridContainer"]
+layout_mode = 2
+
+[node name="Hp_Label" type="Label" parent="QuickStats/GridContainer"]
+layout_mode = 2
+text = "HP: "
+
+[node name="hp" type="Label" parent="QuickStats/GridContainer"]
+layout_mode = 2
+
+[node name="Shield_label" type="Label" parent="QuickStats/GridContainer"]
+layout_mode = 2
+text = "Shield: "
+
+[node name="shield" type="Label" parent="QuickStats/GridContainer"]
+layout_mode = 2
+
+[node name="Shield_regen_label" type="Label" parent="QuickStats/GridContainer"]
+layout_mode = 2
+text = "Shield regen: "
+
+[node name="shield_regen" type="Label" parent="QuickStats/GridContainer"]
+layout_mode = 2
+
+[node name="Crit_chance_label" type="Label" parent="QuickStats/GridContainer"]
+layout_mode = 2
+text = "Crit chance: "
+
+[node name="crit_chance" type="Label" parent="QuickStats/GridContainer"]
+layout_mode = 2
+
+[node name="Crit_multiplyer_label" type="Label" parent="QuickStats/GridContainer"]
+layout_mode = 2
+text = "Crit multiplyer: "
+
+[node name="crit_multipluer" type="Label" parent="QuickStats/GridContainer"]
+layout_mode = 2
+
+[node name="Poison_chance_label" type="Label" parent="QuickStats/GridContainer"]
+layout_mode = 2
+text = "Poison chance: "
+
+[node name="poison" type="Label" parent="QuickStats/GridContainer"]
+layout_mode = 2
+
+[node name="Shock_chance_label" type="Label" parent="QuickStats/GridContainer"]
+layout_mode = 2
+text = "Shock chance: "
+
+[node name="shock" type="Label" parent="QuickStats/GridContainer"]
+layout_mode = 2
+
+[node name="Frost_chance_label" type="Label" parent="QuickStats/GridContainer"]
+layout_mode = 2
+text = "Frost chance: "
+
+[node name="frost" type="Label" parent="QuickStats/GridContainer"]
+layout_mode = 2
+
+[node name="Dodge_chance_label" type="Label" parent="QuickStats/GridContainer"]
+layout_mode = 2
+text = "Dodge chance: "
+
+[node name="dodge" type="Label" parent="QuickStats/GridContainer"]
+layout_mode = 2
+
+[node name="Mag_increaser_label" type="Label" parent="QuickStats/GridContainer"]
+layout_mode = 2
+text = "Mag increaser: "
+
+[node name="mag_increaser" type="Label" parent="QuickStats/GridContainer"]
+layout_mode = 2
+
+[node name="RPS_speed_label" type="Label" parent="QuickStats/GridContainer"]
+layout_mode = 2
+text = "RPS speed: "
+
+[node name="rps" type="Label" parent="QuickStats/GridContainer"]
+layout_mode = 2
+
+[node name="Reload_speed_label" type="Label" parent="QuickStats/GridContainer"]
+layout_mode = 2
+text = "Reload speed: "
+
+[node name="reload" type="Label" parent="QuickStats/GridContainer"]
+layout_mode = 2

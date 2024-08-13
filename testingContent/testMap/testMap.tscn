@@ -1,0 +1,35 @@
+[gd_scene load_steps=7 format=3 uid="uid://ff3vqibjvfdk"]
+
+[ext_resource type="Texture2D" uid="uid://bhwqis6jhd3dj" path="res://icon.svg" id="1_yfyqe"]
+[ext_resource type="PackedScene" uid="uid://bnr3voa1jxaq7" path="res://gameAssets/spawn/spawn.tscn" id="2_wut3b"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6hvwa"]
+albedo_texture = ExtResource("1_yfyqe")
+
+[sub_resource type="QuadMesh" id="QuadMesh_s3qdj"]
+material = SubResource("StandardMaterial3D_6hvwa")
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cswpm"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_4d7ur"]
+
+[node name="Node3D" type="Node3D"]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+transform = Transform3D(23.1867, 0, 0, 0, -9.54354e-07, 1, 0, -21.8331, -4.37114e-08, 0, 0, 0)
+mesh = SubResource("QuadMesh_s3qdj")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D"]
+shape = SubResource("BoxShape3D_cswpm")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="StaticBody3D"]
+transform = Transform3D(4.97274, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.410556, 0)
+mesh = SubResource("BoxMesh_4d7ur")
+
+[node name="Spawn" parent="." instance=ExtResource("2_wut3b")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.25088, 0, 2.44846)
+
+[node name="Spawn2" parent="." instance=ExtResource("2_wut3b")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.02364, -1.19209e-07, -6.19061)

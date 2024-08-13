@@ -1,0 +1,31 @@
+[gd_scene load_steps=5 format=3 uid="uid://c4aw6wgnh2dfj"]
+
+[ext_resource type="Script" path="res://gameAssets/interractables/gambler/Gambler.gd" id="1_rhfhc"]
+[ext_resource type="PackedScene" uid="uid://cdga6m5djbsij" path="res://resourses/models/Nado/gambler_model.tscn" id="1_xw8jl"]
+[ext_resource type="Script" path="res://gameAssets/components/interraction_component.gd" id="2_ftp3d"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3qopa"]
+size = Vector3(1, 2.46289, 1)
+
+[node name="Gambler" type="StaticBody3D"]
+collision_layer = 2
+collision_mask = 3
+script = ExtResource("1_rhfhc")
+lose_chance = null
+roll_price = 15
+
+[node name="GamblerModel" parent="." instance=ExtResource("1_xw8jl")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 1.23435, 0)
+
+[node name="InterractionComponent" type="Node" parent="."]
+script = ExtResource("2_ftp3d")
+interractor_name = "Gambler"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4658, 0)
+shape = SubResource("BoxShape3D_3qopa")
+
+[node name="SpawnPos" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 2)
+
+[connection signal="success_interract" from="InterractionComponent" to="." method="OnInterract"]
