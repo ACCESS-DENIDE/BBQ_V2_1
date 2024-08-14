@@ -59,29 +59,35 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.248, 0, -3.937)
 [node name="GameplaySpawner" parent="." index="3" instance=ExtResource("4_sl2yb")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.325, 0, -3.13)
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="." index="4"]
+[node name="GameplaySpawner2" parent="." index="4" instance=ExtResource("4_sl2yb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.7172, 0, 11.6148)
+
+[node name="GameplaySpawner3" parent="." index="5" instance=ExtResource("4_sl2yb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.722, 1.90735e-06, -9.72869)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." index="6"]
 material_override = SubResource("StandardMaterial3D_2fkmp")
 mesh = SubResource("PlaneMesh_s8rik")
 
-[node name="PropSpawner" parent="." index="5" instance=ExtResource("5_mvpej")]
+[node name="PropSpawner" parent="." index="7" instance=ExtResource("5_mvpej")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.44042, 0, -0.441537)
 spawn_list = Array[ExtResource("6_ktmav")]([SubResource("Resource_pkt2e")])
 
-[node name="PropSpawner2" parent="." index="6" instance=ExtResource("5_mvpej")]
+[node name="PropSpawner2" parent="." index="8" instance=ExtResource("5_mvpej")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.44042, 0, -4.69702)
 spawn_list = Array[ExtResource("6_ktmav")]([SubResource("Resource_pkt2e")])
 
-[node name="Base" parent="." index="7" instance=ExtResource("7_gakvm")]
+[node name="Base" parent="." index="9" instance=ExtResource("7_gakvm")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.39886, 0, 15.9347)
 
-[node name="Base2" parent="." index="8" instance=ExtResource("7_gakvm")]
+[node name="Base2" parent="." index="10" instance=ExtResource("7_gakvm")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.228479, 0, -15.3796)
 
-[node name="GamblerSpawner" parent="." index="9" instance=ExtResource("8_8sk2e")]
+[node name="GamblerSpawner" parent="." index="11" instance=ExtResource("8_8sk2e")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.09367, 0, -9.80689)
 
-[node name="GamblerSpawner2" parent="." index="10" instance=ExtResource("8_8sk2e")]
+[node name="GamblerSpawner2" parent="." index="12" instance=ExtResource("8_8sk2e")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.3101, 9.53674e-07, -12.6588)
 
-[node name="GamblerSpawner3" parent="." index="11" instance=ExtResource("8_8sk2e")]
+[node name="GamblerSpawner3" parent="." index="13" instance=ExtResource("8_8sk2e")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.42846, 9.53674e-07, -17.0034)

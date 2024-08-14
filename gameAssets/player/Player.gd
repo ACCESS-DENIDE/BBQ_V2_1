@@ -339,7 +339,7 @@ func Death()->void:
 	for i in items:
 		if(i>0):
 			if(rng.randi_range(1, 3)==1):
-				for g in range(0, i/3):
+				for g in range(0, ceil(float(i)/3)):
 					RemoveItem(item_id)
 		item_id+=1
 	

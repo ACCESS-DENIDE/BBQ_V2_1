@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3 uid="uid://pvkbggla6hsp"]
+
+[ext_resource type="Shader" path="res://shaders/HexsaShader.gdshader" id="1_348tp"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_348tp")
+shader_parameter/scale = 5.0
+shader_parameter/time_scale = 0.01
+shader_parameter/radius = 0.1
+shader_parameter/offset = 0.02
+shader_parameter/color = Color(1, 1, 1, 1)

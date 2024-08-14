@@ -55,6 +55,7 @@ var CurEndGame:Callable
 
 var is_base_mod:bool=false
 
+var cur_gamemode:GAMEMODES
 
 func GetPlayerWithID(id:int)->Player:
 	for i in red_arr:
@@ -170,6 +171,8 @@ func StartGame()->void:
 	blue_score=0
 	timer=game_length
 	
+	ScoreTeam(0, TEAM.RED)
+	
 	red_arr.clear()
 	blue_arr.clear()
 	
@@ -188,13 +191,45 @@ func StartGame()->void:
 		i.Start()
 	
 	
+	
 	if(is_base_mod):
 		if(red_base!=null):
 			red_base=map.Spawn("base", "RedBase", 2, red_base.position, red_base.rotation)
+			
+		
 		
 		if(blue_base!=null):
 			blue_base=map.Spawn("base", "BlueBase", 2, blue_base.position, blue_base.rotation)
+			
 		
+		
+	
+	
+	match cur_gamemode:
+		GAMEMODES.CTF:
+			pass
+		GAMEMODES.BF:
+			pass
+		GAMEMODES.DM:
+			pass
+		GAMEMODES.TDM:
+			pass
+		GAMEMODES.CP:
+			var flags_cou:int=ceil(float(game_obj_spawners.size())/2)
+			game_obj_spawners.shuffle()
+			for i in range(0, flags_cou):
+				map.Spawn("flag", "NewFlag"+str(randi()), 2, game_obj_spawners[i].position, game_obj_spawners[i].rotation)
+		GAMEMODES.TGS:
+			pass
+		GAMEMODES.CK:
+			pass
+		GAMEMODES.BW:
+			blue_base.Initialize(TEAM.BLUE)
+			red_base.Initialize(TEAM.RED)
+		GAMEMODES.VRS:
+			pass
+		GAMEMODES.SND:
+			pass
 	
 	pass
 
@@ -213,6 +248,7 @@ func EndGame()->void:
 
 
 func SetGamemode(new_gm:GAMEMODES)->void:
+	cur_gamemode=new_gm
 	match  new_gm:
 		GAMEMODES.CTF:
 			CurGetAlly=GetTeamedAllyRids
@@ -447,7 +483,8 @@ func GetUpdateRequest(arr:Array, caller:int)->void:
 	var ui:Control=SceneProcessor.loaded_ui
 	if(ui==null):
 		return
-	ui.SetMatchInfo(arr)
+	if(ui.has_method("SetMatchInfo")):
+		ui.SetMatchInfo(arr)
 
 
 func GreatWinners(winners:String)->void:

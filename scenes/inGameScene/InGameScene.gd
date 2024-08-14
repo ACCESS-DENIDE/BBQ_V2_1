@@ -280,7 +280,8 @@ func RegistrateSpawners(ref_to_parent:Node3D, is_recursive:bool=false)->void:
 			if(i.has_method("_ready")):
 				i._ready()
 		else:
-			RegistrateSpawners(i, true)
+			if(i is Node3D):
+				RegistrateSpawners(i, true)
 
 
 func RemovePlayer(id:int)->void:
@@ -476,6 +477,8 @@ func NodeCreator(oid:String, new_name:String, pos:Vector3, rot:Vector3, scl:Vect
 				scene_ref=preload("res://effects/tracer/TracerLine.tscn")
 			"item":
 				scene_ref=preload("res://gameAssets/item/base/item.tscn")
+			"flag":
+				scene_ref=preload("res://gameAssets/flag/Flag.tscn")
 			
 			_:
 				ModdingApi.CriticalLoadError("Can't find spawnable.", "CORE")

@@ -43,7 +43,7 @@ window/stretch/mode="canvas_items"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/ScreenSwitcher/plugin.cfg", "res://addons/Todo_Manager/plugin.cfg", "res://addons/diagnosticlist/plugin.cfg")
+enabled=PackedStringArray("res://addons/ScreenSwitcher/plugin.cfg", "res://addons/Todo_Manager/plugin.cfg", "res://addons/diagnosticlist/plugin.cfg", "res://addons/radial_progress/plugin.cfg")
 
 [filesystem]
 
