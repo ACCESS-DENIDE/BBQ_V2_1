@@ -2,7 +2,7 @@ extends Node
 class_name InterractionComponent
 
 @export var interractor_name:String
-
+@export var priority:int=0
 signal success_interract(id:int)
 
 func _ready()->void:
@@ -11,5 +11,3 @@ func _ready()->void:
 
 func Interract(id:int)->void:
 	success_interract.emit(id)
-
-

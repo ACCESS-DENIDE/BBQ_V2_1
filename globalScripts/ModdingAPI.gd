@@ -110,9 +110,9 @@ func RequestModSync(arr:Array, caller:int)->void:
 
 func LoadModsFromDir(dir:String)->void:
 	
+	
 	var mod_folder:DirAccess=DirAccess.open(dir)
 	var files:PackedStringArray=mod_folder.get_files()
-	
 	
 	
 	for file_path:String in files:
@@ -166,7 +166,6 @@ func LoadModsFromDir(dir:String)->void:
 				OID_descriptor[mod_info["MID"]+"/"+test_probe.display_name]=new_load
 			
 			mod_loaded.emit(file_path)
-			
 
 func GetSceneRef(oid:String)->PackedScene:
 	if(OID_descriptor.has(oid)):
@@ -328,7 +327,3 @@ func NextSyncMod(arr:Array, caller:int)->void:
 	
 	
 	Networking.URPC(self, "CheckMod", [arr[0], mod_folder[arr[0]+"."+mod_file_format], content.hash()], [caller])
-
-
-
-

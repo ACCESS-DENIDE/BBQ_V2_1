@@ -28,4 +28,3 @@ func _process(delta:float)->void:
 	if(compilable_shaders.size()<=counter):
 		get_parent().remove_child(self)
 		queue_free()
-

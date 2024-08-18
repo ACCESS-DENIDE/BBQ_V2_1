@@ -15,8 +15,6 @@ script/source = "extends Node3D
 @export var is_Base_wars:bool
 @export var is_Virus:bool
 @export var is_Search_and_deploy:bool
-
-
 "
 
 [node name="Map" type="Node3D"]

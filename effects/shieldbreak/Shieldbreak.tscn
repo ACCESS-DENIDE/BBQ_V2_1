@@ -1,7 +1,7 @@
 [gd_scene load_steps=16 format=3 uid="uid://cndcwofutgoph"]
 
 [ext_resource type="Script" path="res://effects/shieldbreak/Shieldbreak.gd" id="1_tqimd"]
-[ext_resource type="Shader" path="res://shaders/ViewVinete.gdshader" id="2_isw6y"]
+[ext_resource type="Shader" path="res://shaders/ViewVinette/ViewVinete.gdshader" id="2_isw6y"]
 
 [sub_resource type="Curve" id="Curve_7n74n"]
 _data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.227907, 0.758242), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]

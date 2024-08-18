@@ -30,11 +30,11 @@ vec2 calculate_local_center(vec2 uv, float r) {
 	float y_coord_1 = snap_to_center(uv.y, r);
 	float x_coord_1 = snap_to_center(uv.x, r*sqrt(3));
 	vec2 point_1 = vec2(x_coord_1, y_coord_1);
-	
+
 	float x_coord_2 = snap_to_center(uv.x - r*sqrt(3), r*sqrt(3));
 	float y_coord_2 = snap_to_center(uv.y - r, r);
 	vec2 point_2 = vec2(x_coord_2, y_coord_2) + vec2(r*sqrt(3), r);
-	
+
 	if (length(uv - point_1) < length(uv - point_2)) {
 		return point_1;
 	} else {

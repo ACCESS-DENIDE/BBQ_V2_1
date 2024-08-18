@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3 uid="uid://ff3vqibjvfdk"]
+[gd_scene load_steps=7 format=3 uid="uid://2ef3ciu54hs7"]
 
 [ext_resource type="Texture2D" uid="uid://bhwqis6jhd3dj" path="res://icon.svg" id="1_yfyqe"]
 [ext_resource type="PackedScene" uid="uid://bnr3voa1jxaq7" path="res://gameAssets/spawn/spawn.tscn" id="2_wut3b"]

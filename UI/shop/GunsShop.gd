@@ -44,6 +44,14 @@ func OnSelected(index:int)->void:
 	
 	
 	player_render.get_node("./Gun_holder").add_child(temp_gun)
+	var byer_team:GameplayProcessor.TEAM=GameplayProcessor.client_master.team
+	var model_id:int=0
+	match byer_team:
+		GameplayProcessor.TEAM.BLUE:
+			model_id=1
+		GameplayProcessor.TEAM.RED:
+			model_id=0
+	player_render.LoadModel(model_id)
 	stand.add_child(player_render)
 	
 	

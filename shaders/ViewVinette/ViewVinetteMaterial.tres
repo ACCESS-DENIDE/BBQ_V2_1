@@ -1,6 +1,6 @@
 [gd_resource type="ShaderMaterial" load_steps=5 format=3 uid="uid://c68vahhiuu801"]
 
-[ext_resource type="Shader" path="res://shaders/ViewVinete.gdshader" id="1_pu4uw"]
+[ext_resource type="Shader" path="res://shaders/ViewVinette/ViewVinete.gdshader" id="1_pu4uw"]
 [ext_resource type="Texture2D" uid="uid://mbewg4j8qjjj" path="res://resourses/models/Nado/GOD-aeb6e5ce72ff2e227744c5925a4cad4d_GOD.png" id="2_o52y2"]
 
 [sub_resource type="FastNoiseLite" id="FastNoiseLite_chdff"]

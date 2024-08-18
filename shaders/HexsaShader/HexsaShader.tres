@@ -1,8 +1,9 @@
 [gd_resource type="ShaderMaterial" load_steps=2 format=3 uid="uid://pvkbggla6hsp"]
 
-[ext_resource type="Shader" path="res://shaders/HexsaShader.gdshader" id="1_348tp"]
+[ext_resource type="Shader" path="res://shaders/HexsaShader/HexsaShader.gdshader" id="1_348tp"]
 
 [resource]
+resource_local_to_scene = true
 render_priority = 0
 shader = ExtResource("1_348tp")
 shader_parameter/scale = 5.0

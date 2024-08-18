@@ -67,6 +67,14 @@ func GetPlayerWithID(id:int)->Player:
 	return null
 
 
+func GetPlayers()->Array[Player]:
+	var ret:Array[Player]=[]
+	for i in red_arr:
+		ret.append(i)
+	for i in blue_arr:
+		ret.append(i)
+	return ret
+
 func ScoreTeam(val:int, scoring_team:TEAM)->void:
 	match  scoring_team:
 		TEAM.RED:
@@ -123,8 +131,6 @@ func RequestRespawn(requester:Node3D)->Node3D:
 	return CurRequestRespawn.call(requester)
 
 func AddPlayer(id:int)->void:
-	for i in red_arr:
-		i.SetCompassTarget(red_base)
 	CurAddPlayer.call(id)
 
 func RemovePlayer(id:int)->void:
@@ -180,7 +186,7 @@ func StartGame()->void:
 		red_arr.append(map.AddPlayer(i, TEAM.RED))
 	
 	for i in blue_distrib:
-		blue_arr.append(map.AddPlayer(i, TEAM.RED))
+		blue_arr.append(map.AddPlayer(i, TEAM.BLUE))
 	
 	var started_gamblers:int=ceil(float(gambler_spawners.size())/2)
 	
@@ -229,7 +235,11 @@ func StartGame()->void:
 		GAMEMODES.VRS:
 			pass
 		GAMEMODES.SND:
-			pass
+			blue_base.Initialize(TEAM.BLUE)
+			red_base.Initialize(TEAM.RED)
+			shuffled_game_obj_spawners.append_array(game_obj_spawners)
+			shuffled_game_obj_spawners.shuffle()
+			map.Spawn("core", "core"+str(randi()), 2, shuffled_game_obj_spawners.pop_front().position)
 	
 	pass
 
@@ -279,7 +289,17 @@ func SetGamemode(new_gm:GAMEMODES)->void:
 		GAMEMODES.TDM:
 			pass
 		GAMEMODES.CP:
-			pass
+			CurGetAlly=GetTeamedAllyRids
+			CurGetEnemy=GetTeamedEnemiesRids
+			CurRequestRespawn=GetRandomSpawn
+			CurVerification=CheckRespawns
+			CurOnStartDistribution=TeamDistributor
+			CurAddPlayer=AddTeamPlayer
+			CurRemovePlayer=Nothing
+			CurGetAllyID=GetTeamAlly
+			CurGetEnemyID=GetTeamEnemy
+			CurEndGame=GetMostScore
+			is_base_mod=false
 		GAMEMODES.TGS:
 			pass
 		GAMEMODES.CK:
@@ -317,6 +337,12 @@ func GetMostKills()->String:
 			ret_name=i.display_name
 	
 	return ret_name
+
+func GetMostScore()->String:
+	if(red_score>blue_score):
+		return "RED TEAM"
+	
+	return "BLUE TEAM"
 
 
 func GetTeamedEnemiesRids(requestor_team:TEAM)->Array[RID]:
@@ -434,6 +460,33 @@ func GetFreeForAllEnemy(requestor_team:TEAM)->Array[int]:
 
 func GetFreeForAllAlly(requestor_team:TEAM)->Array[int]:
 	return []
+
+
+func GetTeamAlly(requestor_team:TEAM)->Array[int]:
+	var ret:Array[int]=[]
+	match requestor_team:
+		TEAM.RED:
+			for i in red_arr:
+				ret.append(int(i.name.substr(0)))
+		TEAM.BLUE:
+			for i in blue_arr:
+				ret.append(int(i.name.substr(0)))
+	
+	return ret
+
+
+func GetTeamEnemy(requestor_team:TEAM)->Array[int]:
+	var ret:Array[int]=[]
+	match requestor_team:
+		TEAM.RED:
+			for i in blue_arr:
+				ret.append(int(i.name.substr(0)))
+		TEAM.BLUE:
+			for i in red_arr:
+				ret.append(int(i.name.substr(0)))
+	
+	return ret
+
 
 
 func AddFreePlayer(id:int)->void:

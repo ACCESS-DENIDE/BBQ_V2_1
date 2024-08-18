@@ -154,14 +154,14 @@ func RecieverEmergencyGameStop(arr:Array, caller:int)->void:
 	SceneProcessor.ClearScene()
 	if(Networking.is_server):
 		Networking.StopGame()
-		var temp:Control=SceneProcessor.LoadUI(preload("res://UI/lobby/LobbyUI.tscn"))
+		var temp:Control=SceneProcessor.LoadUI(preload("res://UI/lobby/LobbyUI2.tscn"))
 		temp.Initialize(Networking.net_id)
 		temp.UpdatePlayerList(Networking.GetConnectedPeers())
 
 	
 	OS.alert(arr[0], "Match error")
 	if(!Networking.is_server):
-		var temp:Control=SceneProcessor.LoadUI(preload("res://UI/lobby/LobbyUI.tscn"))
+		var temp:Control=SceneProcessor.LoadUI(preload("res://UI/lobby/LobbyUI2.tscn"))
 		temp.Initialize(Networking.net_id)
 	
 
@@ -254,34 +254,36 @@ func RegistrateSpawners(ref_to_parent:Node3D, is_recursive:bool=false)->void:
 		GameplayProcessor.shuffled_gambler_spawners.clear()
 		
 	
-	for i:Node3D in ref_to_parent.get_children():
-		if(i.is_in_group("spawners")):
-			match i.spawner_type:
-				GameplayProcessor.SPAWNER_TYPE.PLAYER:
-					GameplayProcessor.respawns.append(i)
-				GameplayProcessor.SPAWNER_TYPE.PROP:
-					GameplayProcessor.prop_spawners.append(i)
-				GameplayProcessor.SPAWNER_TYPE.GAMEPLAY:
-					GameplayProcessor.game_obj_spawners.append(i)
-				GameplayProcessor.SPAWNER_TYPE.GAMBLER:
-					GameplayProcessor.gambler_spawners.append(i)
-				GameplayProcessor.SPAWNER_TYPE.BASE:
-					
-					if(GameplayProcessor.red_base!=null):
-						if(GameplayProcessor.blue_base!=null):
-							ModdingApi.CriticalLoadError("Base duplication", "map loading")
+	for i:Node in ref_to_parent.get_children():
+		if(i is Node3D):
+			
+			if(i.is_in_group("spawners")):
+				match i.spawner_type:
+					GameplayProcessor.SPAWNER_TYPE.PLAYER:
+						GameplayProcessor.respawns.append(i)
+					GameplayProcessor.SPAWNER_TYPE.PROP:
+						GameplayProcessor.prop_spawners.append(i)
+					GameplayProcessor.SPAWNER_TYPE.GAMEPLAY:
+						GameplayProcessor.game_obj_spawners.append(i)
+					GameplayProcessor.SPAWNER_TYPE.GAMBLER:
+						GameplayProcessor.gambler_spawners.append(i)
+					GameplayProcessor.SPAWNER_TYPE.BASE:
+						
+						if(GameplayProcessor.red_base!=null):
+							if(GameplayProcessor.blue_base!=null):
+								ModdingApi.CriticalLoadError("Base duplication", "map loading")
+							else:
+								GameplayProcessor.blue_base=i
 						else:
-							GameplayProcessor.blue_base=i
-					else:
-						GameplayProcessor.red_base=i
-			for g in i.get_children():
-				i.remove_child(g)
-				g.queue_free()
-			if(i.has_method("_ready")):
-				i._ready()
-		else:
-			if(i is Node3D):
-				RegistrateSpawners(i, true)
+							GameplayProcessor.red_base=i
+				for g in i.get_children():
+					i.remove_child(g)
+					g.queue_free()
+				if(i.has_method("_ready")):
+					i._ready()
+			else:
+				if(i is Node3D):
+					RegistrateSpawners(i, true)
 
 
 func RemovePlayer(id:int)->void:
@@ -479,7 +481,8 @@ func NodeCreator(oid:String, new_name:String, pos:Vector3, rot:Vector3, scl:Vect
 				scene_ref=preload("res://gameAssets/item/base/item.tscn")
 			"flag":
 				scene_ref=preload("res://gameAssets/flag/Flag.tscn")
-			
+			"core":
+				scene_ref=preload("res://gameAssets/core/Core.tscn")
 			_:
 				ModdingApi.CriticalLoadError("Can't find spawnable.", "CORE")
 		
@@ -507,4 +510,3 @@ func RefreshPlayers(new_pers:Array)->void:
 func LoadRuntimeScene(path:String)->Node3D:
 	var new_inst:Node3D=load(path).instantiate()
 	return new_inst
-

@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://e11omn746chg" path="res://resourses/models/Nado/GOD.fbx" id="1_e67jx"]
 [ext_resource type="Script" path="res://resourses/models/Nado/spinning_fat.gd" id="2_c3aqi"]
-[ext_resource type="Material" uid="uid://c68vahhiuu801" path="res://shaders/ViewVinetteMaterial.tres" id="3_nk34k"]
+[ext_resource type="Material" uid="uid://c68vahhiuu801" path="res://shaders/ViewVinette/ViewVinetteMaterial.tres" id="3_nk34k"]
 
 [node name="Root Scene" instance=ExtResource("1_e67jx")]
 transform = Transform3D(0.665122, 0.00109818, 0.0321621, 0.0321621, -0.0453947, -0.663572, 0.00109818, 0.66435, -0.0453947, 0, 0, 0)

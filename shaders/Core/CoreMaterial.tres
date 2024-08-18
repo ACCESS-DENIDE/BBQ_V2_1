@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3 uid="uid://df3bejnimthk3"]
+
+[ext_resource type="Shader" path="res://shaders/Core/Core.gdshader" id="1_bxtps"]
+
+[resource]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("1_bxtps")
+shader_parameter/modelColor = Color(0.00784314, 1, 1, 1)
+shader_parameter/radialVertex = 16
+shader_parameter/timeScale = 25.0
+shader_parameter/maxRings = 8
+shader_parameter/delta = 0.05
+shader_parameter/width = 15.0

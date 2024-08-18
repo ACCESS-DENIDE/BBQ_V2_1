@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3 uid="uid://bmr10m74h4mdy"]
+[gd_scene load_steps=2 format=3 uid="uid://dtwos0efe6c8f"]
 
-[ext_resource type="Script" path="res://UI/lobby/LobbyUI.gd" id="1_7k5ku"]
+[ext_resource type="Script" path="res://UI/lobby/LobbyUI.gd" id="1_h534i"]
 
 [node name="LobbyUi" type="Control"]
 layout_mode = 3
@@ -9,7 +9,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_7k5ku")
+script = ExtResource("1_h534i")
 
 [node name="Controls" type="GridContainer" parent="."]
 visible = false
@@ -34,11 +34,10 @@ text = "Map:"
 
 [node name="Map_sellector" type="OptionButton" parent="Controls"]
 layout_mode = 2
-item_count = 1
 selected = 0
 allow_reselect = true
+item_count = 1
 popup/item_0/text = "(none)"
-popup/item_0/id = 0
 
 [node name="Label_gamemode" type="Label" parent="Controls"]
 layout_mode = 2
@@ -46,11 +45,10 @@ text = "Gamemode:"
 
 [node name="Gamemode_sellector" type="OptionButton" parent="Controls"]
 layout_mode = 2
-item_count = 10
 selected = 0
 allow_reselect = true
+item_count = 10
 popup/item_0/text = "Capture the flag"
-popup/item_0/id = 0
 popup/item_1/text = "Boss fight"
 popup/item_1/id = 1
 popup/item_2/text = "Death match"
@@ -76,11 +74,10 @@ text = "Starting weapon:"
 
 [node name="Starter_weapon_sellector" type="OptionButton" parent="Controls"]
 layout_mode = 2
-item_count = 1
 selected = 0
 allow_reselect = true
+item_count = 1
 popup/item_0/text = "(none)"
-popup/item_0/id = 0
 
 [node name="Label_team" type="Label" parent="Controls"]
 layout_mode = 2
@@ -88,11 +85,10 @@ text = "Team:"
 
 [node name="Team_sellector" type="OptionButton" parent="Controls"]
 layout_mode = 2
-item_count = 3
 selected = 1
 allow_reselect = true
+item_count = 3
 popup/item_0/text = "Red"
-popup/item_0/id = 0
 popup/item_1/text = "Random"
 popup/item_1/id = 1
 popup/item_2/text = "Blue"
@@ -104,11 +100,10 @@ text = "Ability:"
 
 [node name="Ability_sellector" type="OptionButton" parent="Controls"]
 layout_mode = 2
-item_count = 1
 selected = 0
 allow_reselect = true
+item_count = 1
 popup/item_0/text = "(none)"
-popup/item_0/id = 0
 
 [node name="Label_alias" type="Label" parent="Controls"]
 layout_mode = 2

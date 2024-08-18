@@ -76,4 +76,3 @@ func _process(delta:float)->void:
 	if(loaded_mouse!=null):
 		for i in mouse_layer.get_children():
 			i.position=get_viewport().get_mouse_position()
-

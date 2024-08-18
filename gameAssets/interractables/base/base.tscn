@@ -8,7 +8,7 @@
 size = Vector3(3.12158, 6.55635, 4.9245)
 
 [node name="Node3D" type="StaticBody3D"]
-collision_layer = 2
+collision_layer = 6
 collision_mask = 3
 script = ExtResource("1_s2j77")
 max_hp = 5000.0
@@ -20,6 +20,7 @@ shape = SubResource("BoxShape3D_qyaha")
 [node name="InterractionComponent" type="Node" parent="."]
 script = ExtResource("1_pjoil")
 interractor_name = "Base"
+priority = 2
 
 [node name="Root Scene" parent="." instance=ExtResource("3_jlb41")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -1.5)

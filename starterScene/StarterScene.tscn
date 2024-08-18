@@ -1,21 +1,23 @@
-[gd_scene load_steps=9 format=3 uid="uid://0ey6lchgik47"]
+[gd_scene load_steps=10 format=3 uid="uid://0ey6lchgik47"]
 
 [ext_resource type="Script" path="res://starterScene/StarterScene.gd" id="1_0k8a0"]
 [ext_resource type="Material" uid="uid://bjh4w8chle685" path="res://effects/tracer/TracerLightMaterial.tres" id="2_erspf"]
-[ext_resource type="Material" uid="uid://c68vahhiuu801" path="res://shaders/ViewVinetteMaterial.tres" id="3_onuos"]
+[ext_resource type="Material" uid="uid://c68vahhiuu801" path="res://shaders/ViewVinette/ViewVinetteMaterial.tres" id="3_onuos"]
 [ext_resource type="Material" uid="uid://gfmet230ryib" path="res://resourses/models/Fryazin/fryazin_material.tres" id="4_xslvc"]
 [ext_resource type="Material" uid="uid://b3xy4ux5anfgt" path="res://resourses/models/Hero2.tres" id="5_tw6iy"]
-[ext_resource type="Material" uid="uid://dv64847ajtb4p" path="res://shaders/FlagKeyer.tres" id="6_dvm3p"]
-[ext_resource type="Material" uid="uid://pvkbggla6hsp" path="res://shaders/HexsaShader.tres" id="7_l0yg0"]
+[ext_resource type="Material" uid="uid://dv64847ajtb4p" path="res://shaders/FlagKeyer/FlagKeyer.tres" id="6_dvm3p"]
+[ext_resource type="Material" uid="uid://pvkbggla6hsp" path="res://shaders/HexsaShader/HexsaShader.tres" id="7_l0yg0"]
+[ext_resource type="Material" uid="uid://df3bejnimthk3" path="res://shaders/Core/CoreMaterial.tres" id="8_f8xpy"]
 
-[sub_resource type="BoxMesh" id="BoxMesh_dm08w"]
+[sub_resource type="SphereMesh" id="SphereMesh_ggjft"]
 
 [node name="StarterScene" type="Node"]
 script = ExtResource("1_0k8a0")
 compilable_shaders = Array[ShaderMaterial]([ExtResource("2_erspf"), ExtResource("3_onuos"), ExtResource("4_xslvc"), ExtResource("5_tw6iy"), ExtResource("6_dvm3p"), ExtResource("7_l0yg0")])
 
 [node name="ShaderCore" type="MeshInstance3D" parent="."]
-mesh = SubResource("BoxMesh_dm08w")
+mesh = SubResource("SphereMesh_ggjft")
+surface_material_override/0 = ExtResource("8_f8xpy")
 
 [node name="Camera3D" type="Camera3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.35046)

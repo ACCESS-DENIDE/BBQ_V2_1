@@ -1,6 +1,6 @@
 [gd_resource type="ShaderMaterial" load_steps=2 format=3 uid="uid://dv64847ajtb4p"]
 
-[ext_resource type="Shader" path="res://shaders/FlagKeyer.gdshader" id="1_glw18"]
+[ext_resource type="Shader" path="res://shaders/FlagKeyer/FlagKeyer.gdshader" id="1_glw18"]
 
 [resource]
 resource_local_to_scene = true

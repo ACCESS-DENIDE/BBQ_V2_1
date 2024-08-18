@@ -11,6 +11,8 @@ enum PLAYER_MODE {master=0, puppet=1}
 @onready var ability_holder:Node3D = $Ability_holder
 @onready var interraction_area:Area3D = $InterractionArea
 
+@onready var backpack: Node3D = $BackPack
+
 @export var recoil_dump:float=1
 @export var base_speed:float = 50.0
 
@@ -104,7 +106,7 @@ var items:Array[int]
 
 var display_name:String
 
-
+var item_in_store:Node3D=null
 
 signal on_hp_change(hp:float, hp_max:int)
 signal on_shield_change(shield:float, shield_max:int)
@@ -115,6 +117,15 @@ signal on_gold_change(cur:int)
 signal on_blink_change(cur:int, max:int)
 
 var OID:String=""
+
+func LoadModel(id:int)->void:
+	var new_model:Node3D=loadeble_models[id].player_scene.instantiate()
+	add_child(new_model)
+	for i:String in loadeble_models[id].path_to_materials:
+		shader_materials.append(new_model.get_node(i).get_active_material(0))
+	
+	anim_player=new_model.get_node(loadeble_models[id].path_to_anim_player)
+	
 
 func Initialize(new_owner_id:int, team_set:GameplayProcessor.TEAM, displ_name:String="")->void:
 	kill_count=0
@@ -127,13 +138,7 @@ func Initialize(new_owner_id:int, team_set:GameplayProcessor.TEAM, displ_name:St
 		GameplayProcessor.TEAM.RED:
 			model_id=0
 	
-	var new_model:Node3D=loadeble_models[model_id].player_scene.instantiate()
-	add_child(new_model)
-	for i:String in loadeble_models[model_id].path_to_materials:
-		shader_materials.append(new_model.get_node(i).get_active_material(0))
-	
-	anim_player=new_model.get_node(loadeble_models[model_id].path_to_anim_player)
-	
+	LoadModel(model_id)
 	owner_id=new_owner_id
 	
 	if(new_owner_id==Networking.GetNetworkID()):
@@ -320,6 +325,7 @@ func Death()->void:
 	is_poisoned=false
 	is_shocked=false
 	is_freezed=false
+	DropBP()
 	Networking.OneTimeSync(self, "is_dead")
 	var tele_pos:Vector3=position
 	tele_pos.y=-100
@@ -399,11 +405,18 @@ func _process(delta:float)->void:
 		UpdateUI()
 	var closest_dist:float=999999999
 	var closest_interr:Node3D=null
+	var highest_prior:int=-999999
 	for i in interraction_area.get_overlapping_bodies():
 		if(i.is_in_group("interractive")):
-			if((i.position-position).length()<closest_dist):
-				closest_dist=(i.position-position).length()
-				closest_interr=i
+			for g in i.get_children():
+				if(g.is_in_group("component")):
+					if(g.priority>=highest_prior):
+						if(highest_prior<g.priority):
+							highest_prior=g.priority
+							closest_dist=999999999
+						if((i.position-position).length()<closest_dist):
+							closest_dist=(i.position-position).length()
+							closest_interr=i
 	
 	if(closest_interr!=null):
 		var displ_name:String=""
@@ -541,6 +554,12 @@ func _physics_process(delta:float)->void:
 		
 		rotation=new_rot
 		camera.rotation.y=0-new_rot.y
+	
+	
+	if(Networking.is_server):
+		if(item_in_store!=null):
+			item_in_store.position=backpack.global_position
+	
 
 
 func SetCompassTarget(new_target:Node3D)->void:
@@ -1042,3 +1061,18 @@ func GetUIUpdate(arr:Array, caller:int)->void:
 	
 	
 
+
+func DropBP()->void:
+	if(item_in_store==null):
+		return
+	
+	var item:Node3D=item_in_store
+	
+	
+	item.position.y=0
+	item_in_store=null
+	
+
+func AddToBP(item:Node3D)->void:
+	DropBP()
+	item_in_store=item

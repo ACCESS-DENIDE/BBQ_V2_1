@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode depth_prepass_alpha;
+render_mode depth_prepass_alpha, unshaded;
 
 uniform sampler2D object_texture;
 uniform vec4 key_color : source_color;

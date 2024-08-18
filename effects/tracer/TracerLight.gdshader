@@ -11,10 +11,7 @@ uniform float lifetime ;
 void light(){
 	if(ATTENUATION==0.0)
 	{
-		if(ALPHA==0.0)
-		{
-			ALPHA=1.0;
-		}
+		ALPHA=0.0;
 	}
 	else
 	{

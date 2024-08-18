@@ -5,5 +5,5 @@ func GreatWinner(winner:String)->void:
 
 func OnClose()->void:
 	SceneProcessor.ClearOverlay()
-	SceneProcessor.LoadUI(preload("res://UI/lobby/LobbyUI.tscn"))
+	SceneProcessor.LoadUI(preload("res://UI/lobby/LobbyUI2.tscn"))
 	pass # Replace with function body.

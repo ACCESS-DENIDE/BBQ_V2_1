@@ -21,13 +21,14 @@ func OnInterract(id:int)->void:
 func Roll(inp:int)->void:
 	var rng:RandomNumberGenerator=RandomNumberGenerator.new()
 	var map:Node3D=SceneProcessor.loaded_scene
+	if(my_item!=null):
+		map.DespawnByRef(my_item)
 	if(rng.randi_range(1, 100)<lose_chance):
 		SelfDistruct()
 		map.DespawnByRef(self)
 		return
 	
-	if(my_item!=null):
-		map.DespawnByRef(my_item)
+	
 	
 	var id:int=rng.randi_range(0, Item.max_id)
 	id_holder+=1
@@ -40,5 +41,3 @@ func Roll(inp:int)->void:
 
 func SelfDistruct()->void:
 	GameplayProcessor.CreateGambler()
-
-

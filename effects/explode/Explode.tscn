@@ -1,0 +1,3 @@
+[gd_scene format=3 uid="uid://cpwkf178lgo33"]
+
+[node name="Explode" type="Node3D"]

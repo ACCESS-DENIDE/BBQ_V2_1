@@ -98,8 +98,8 @@ desciption = ""
 [sub_resource type="SphereShape3D" id="SphereShape3D_7ri53"]
 
 [node name="Item" type="RigidBody3D"]
-collision_layer = 2
-collision_mask = 3
+collision_layer = 4
+collision_mask = 0
 gravity_scale = 0.0
 script = ExtResource("1_tlreq")
 posible_list = Array[ExtResource("3_3hvjn")]([SubResource("Resource_l5p5b"), SubResource("Resource_mcfse"), SubResource("Resource_k5wub"), SubResource("Resource_h0hyu"), SubResource("Resource_6qfbs"), SubResource("Resource_rx55r"), SubResource("Resource_skbp1"), SubResource("Resource_qqcuy"), SubResource("Resource_wvfik"), SubResource("Resource_syywy"), SubResource("Resource_k6iap"), SubResource("Resource_56ymk"), SubResource("Resource_8m2lb"), SubResource("Resource_rwuqi"), SubResource("Resource_s0ehk")])
@@ -107,6 +107,7 @@ posible_list = Array[ExtResource("3_3hvjn")]([SubResource("Resource_l5p5b"), Sub
 [node name="InterractionComponent" type="Node" parent="."]
 script = ExtResource("2_gyewd")
 interractor_name = "Item"
+priority = 1
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 shape = SubResource("SphereShape3D_7ri53")

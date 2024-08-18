@@ -63,7 +63,7 @@ func UnlockReady()->void:
 	ChecConnectionFlag()
 
 func StartGame()->void:
-	var in_game_scene:Node3D=SceneProcessor.LoadScene(preload("res://scenes/inGameScene/InGameScene.tscn"))
+	var in_game_scene:Node3D=SceneProcessor.LoadScene(load("res://scenes/inGameScene/InGameScene.tscn"))
 	var selected_gm:GameplayProcessor.GAMEMODES=gamemode_sellector.selected
 	
 	var name_aliases:Dictionary={}
@@ -89,7 +89,8 @@ func ChecConnectionFlag()->void:
 		if(Networking.is_server):
 			return
 		if(Networking.is_started):
-				var in_game_scene:Node3D=SceneProcessor.LoadScene(preload("res://scenes/inGameScene/InGameScene.tscn"))
+				pass
+				var in_game_scene:Node3D=SceneProcessor.LoadScene(load("res://scenes/inGameScene/InGameScene.tscn"))
 				in_game_scene.PostStartConnect()
 		else:
 			connecting_grid.visible=false
@@ -283,7 +284,7 @@ func RenameLobby()->void:
 
 func LeaveLobby()->void:
 	Networking.Leave()
-	SceneProcessor.LoadUI(preload("res://UI/connectionGrid/ConnectionGrid.tscn"))
+	SceneProcessor.LoadUI(load("res://UI/connectionGrid/ConnectionGrid.tscn"))
 
 func  ConnectionError(code:int)->void:
 	label.text="Connection error!"

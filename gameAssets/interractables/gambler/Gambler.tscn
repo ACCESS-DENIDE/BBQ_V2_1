@@ -8,11 +8,11 @@
 size = Vector3(1, 2.46289, 1)
 
 [node name="Gambler" type="StaticBody3D"]
-collision_layer = 2
+collision_layer = 6
 collision_mask = 3
 script = ExtResource("1_rhfhc")
-lose_chance = null
-roll_price = 15
+lose_chance = 15.0
+roll_price = 100
 
 [node name="GamblerModel" parent="." instance=ExtResource("1_xw8jl")]
 transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 1.23435, 0)
