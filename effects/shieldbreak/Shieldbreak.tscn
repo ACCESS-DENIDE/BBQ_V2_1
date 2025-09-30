@@ -1,7 +1,7 @@
 [gd_scene load_steps=16 format=3 uid="uid://cndcwofutgoph"]
 
-[ext_resource type="Script" path="res://effects/shieldbreak/Shieldbreak.gd" id="1_tqimd"]
-[ext_resource type="Shader" path="res://shaders/ViewVinette/ViewVinete.gdshader" id="2_isw6y"]
+[ext_resource type="Script" uid="uid://dpmyocvwkf03p" path="res://effects/shieldbreak/Shieldbreak.gd" id="1_tqimd"]
+[ext_resource type="Shader" uid="uid://ce0uvxe3bnl4j" path="res://shaders/ViewVinette/ViewVinete.gdshader" id="2_isw6y"]
 
 [sub_resource type="Curve" id="Curve_7n74n"]
 _data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.227907, 0.758242), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
@@ -17,7 +17,7 @@ colors = PackedColorArray(0, 0.815686, 0.858824, 1, 0, 0, 0.858824, 1)
 gradient = SubResource("Gradient_8eou7")
 
 [sub_resource type="Curve" id="Curve_s1gql"]
-max_value = 2.0
+_limits = [0.0, 2.0, 0.0, 1.0]
 _data = [Vector2(0, 2), 0.0, 0.0, 0, 0]
 point_count = 1
 
@@ -58,6 +58,8 @@ gradient = SubResource("Gradient_0wing")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_pk0ia"]
 render_priority = 0
 shader = ExtResource("2_isw6y")
+shader_parameter/object_texture = SubResource("GradientTexture1D_p7ng0")
+shader_parameter/noise = SubResource("NoiseTexture2D_aebcl")
 shader_parameter/is_in_fog = true
 shader_parameter/is_in_transperent = false
 shader_parameter/is_in_cover = false
@@ -65,8 +67,6 @@ shader_parameter/cover_color = Color(0, 1, 0, 1)
 shader_parameter/distortion_scale = Vector2(1, 1)
 shader_parameter/distortion_trashhold = 0.0
 shader_parameter/speed = 0.2
-shader_parameter/object_texture = SubResource("GradientTexture1D_p7ng0")
-shader_parameter/noise = SubResource("NoiseTexture2D_aebcl")
 
 [sub_resource type="SphereMesh" id="SphereMesh_jot0g"]
 material = SubResource("ShaderMaterial_pk0ia")

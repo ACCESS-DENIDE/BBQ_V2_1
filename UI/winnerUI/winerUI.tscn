@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3 uid="uid://dfvhid63pkju7"]
 
-[ext_resource type="Script" path="res://UI/winnerUI/winerUI.gd" id="1_cvd68"]
+[ext_resource type="Script" uid="uid://20bv5klorltn" path="res://UI/winnerUI/winerUI.gd" id="1_cvd68"]
 
 [node name="WinerUi" type="Control"]
 layout_mode = 3

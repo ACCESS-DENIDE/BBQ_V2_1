@@ -28,7 +28,7 @@ enum ERROR_CODES_STEAM {Ok=1, common_err=-1, not_an_owner=-2, not_connected=-3, 
 func Initiate(err:Dictionary, app_id:int)->int:
 	err.clear()
 	
-	var init:Dictionary=Steam.steamInit(true, app_id)
+	var init:Dictionary##=Steam.steamInit(true, app_id)
 	
 	if(!Steam.isSteamRunning()):
 		return ERROR_CODES_STEAM.steam_not_started

@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3 uid="uid://dndrqo6csespb"]
 
-[ext_resource type="Script" path="res://UI/dead/Dead.gd" id="1_fbuih"]
+[ext_resource type="Script" uid="uid://djh2l2q1kcmpr" path="res://UI/dead/Dead.gd" id="1_fbuih"]
 
 [node name="Dead" type="Control"]
 layout_mode = 3

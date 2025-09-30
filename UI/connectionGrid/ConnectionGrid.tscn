@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3 uid="uid://cm7vu432tmx0g"]
 
-[ext_resource type="Script" path="res://UI/connectionGrid/ConnectionGrid.gd" id="1_rc6nq"]
+[ext_resource type="Script" uid="uid://bvsvm0mmxye8" path="res://UI/connectionGrid/ConnectionGrid.gd" id="1_rc6nq"]
 
 [node name="ConnectionGrid" type="Control"]
 layout_mode = 3

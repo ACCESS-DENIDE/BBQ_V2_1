@@ -1,8 +1,8 @@
 [gd_scene load_steps=7 format=3 uid="uid://cp65j8kt5brxd"]
 
-[ext_resource type="Script" path="res://UI/shop/StandRotator.gd" id="1_iytis"]
-[ext_resource type="Script" path="res://UI/shop/Shop.gd" id="1_oxxa6"]
-[ext_resource type="Script" path="res://UI/shop/GunsShop.gd" id="1_ri4kt"]
+[ext_resource type="Script" uid="uid://14y5pwapo2sv" path="res://UI/shop/StandRotator.gd" id="1_iytis"]
+[ext_resource type="Script" uid="uid://bu03kyflopwr5" path="res://UI/shop/Shop.gd" id="1_oxxa6"]
+[ext_resource type="Script" uid="uid://83agepqdabvf" path="res://UI/shop/GunsShop.gd" id="1_ri4kt"]
 [ext_resource type="Texture2D" uid="uid://dlmejdfn3asj4" path="res://resourses/icons/machine-gun-magazine.svg" id="3_3brj2"]
 [ext_resource type="Texture2D" uid="uid://hwb54clclpk3" path="res://resourses/icons/shield-impact.svg" id="4_u5gh5"]
 

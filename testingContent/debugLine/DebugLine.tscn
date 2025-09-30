@@ -1,6 +1,6 @@
 [gd_scene load_steps=3 format=3 uid="uid://xomiiwymmgcm"]
 
-[ext_resource type="Script" path="res://testingContent/debugLine/DebugLine.gd" id="1_y7ifu"]
+[ext_resource type="Script" uid="uid://dxaiirj3hw4cm" path="res://testingContent/debugLine/DebugLine.gd" id="1_y7ifu"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_pxb6q"]
 size = Vector3(0.1, 0.1, 0.1)

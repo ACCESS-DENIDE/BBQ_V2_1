@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3 uid="uid://dtwos0efe6c8f"]
 
-[ext_resource type="Script" path="res://UI/lobby/LobbyUI.gd" id="1_h534i"]
+[ext_resource type="Script" uid="uid://vg02yshv5aov" path="res://UI/lobby/LobbyUI.gd" id="1_h534i"]
 
 [node name="LobbyUi" type="Control"]
 layout_mode = 3

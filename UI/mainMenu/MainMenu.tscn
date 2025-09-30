@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3 uid="uid://b54l6233a1o56"]
 
-[ext_resource type="Script" path="res://UI/mainMenu/MainMenu.gd" id="1_lkurb"]
+[ext_resource type="Script" uid="uid://bv7e50a3bgyf2" path="res://UI/mainMenu/MainMenu.gd" id="1_lkurb"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3

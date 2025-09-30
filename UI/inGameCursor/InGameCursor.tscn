@@ -1,6 +1,6 @@
 [gd_scene load_steps=3 format=3 uid="uid://wgdwp886iquw"]
 
-[ext_resource type="Script" path="res://UI/inGameCursor/InGameCursor.gd" id="1_iy158"]
+[ext_resource type="Script" uid="uid://fmml2qic7n4l" path="res://UI/inGameCursor/InGameCursor.gd" id="1_iy158"]
 [ext_resource type="Texture2D" uid="uid://cg4gobyaci7is" path="res://resourses/icons/crosshair.png" id="2_bbllf"]
 
 [node name="InGameCursor" type="Control"]

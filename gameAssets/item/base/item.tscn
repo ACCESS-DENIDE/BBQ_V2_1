@@ -1,9 +1,9 @@
 [gd_scene load_steps=21 format=3 uid="uid://ci0pg83f6ilw1"]
 
-[ext_resource type="Script" path="res://gameAssets/item/base/Item.gd" id="1_tlreq"]
-[ext_resource type="Script" path="res://gameAssets/components/interraction_component.gd" id="2_gyewd"]
+[ext_resource type="Script" uid="uid://b6dif7w4wh1mv" path="res://gameAssets/item/base/Item.gd" id="1_tlreq"]
+[ext_resource type="Script" uid="uid://cvshhipk6uvg4" path="res://gameAssets/components/interraction_component.gd" id="2_gyewd"]
 [ext_resource type="PackedScene" uid="uid://b3xf13ily540h" path="res://resourses/models/Nado/Spinning_fat.tscn" id="2_rdxib"]
-[ext_resource type="Script" path="res://gameAssets/item/ItemInfo.gd" id="3_3hvjn"]
+[ext_resource type="Script" uid="uid://ljlagv0dsvvo" path="res://gameAssets/item/ItemInfo.gd" id="3_3hvjn"]
 
 [sub_resource type="Resource" id="Resource_l5p5b"]
 script = ExtResource("3_3hvjn")

@@ -70,7 +70,7 @@ colors = PackedColorArray(0.966337, 0.695313, 0, 1, 0.905269, 3.34509e-06, 1.155
 gradient = SubResource("Gradient_e5k6a")
 
 [sub_resource type="Curve" id="Curve_vhgfo"]
-max_value = 2.0
+_limits = [0.0, 2.0, 0.0, 1.0]
 _data = [Vector2(0, 2), 0.0, 0.0, 0, 0, Vector2(1, 1.01099), 0.0, 0.0, 0, 0]
 point_count = 2
 

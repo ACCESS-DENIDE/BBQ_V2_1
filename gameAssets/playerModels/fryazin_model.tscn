@@ -1,11 +1,13 @@
 [gd_scene load_steps=3 format=3 uid="uid://nvl1rjljdq7x"]
 
-[ext_resource type="PackedScene" uid="uid://be6ocxbbkflsw" path="res://resourses/models/Fryazin/Svidetel_iz_Frazino_Final.fbx" id="1_p315g"]
 [ext_resource type="Material" uid="uid://gfmet230ryib" path="res://resourses/models/Fryazin/fryazin_material.tres" id="2_jyoth"]
+
+[sub_resource type="Resource" id="Resource_tpnr7"]
+metadata/__load_path__ = "res://resourses/models/Fryazin/Svidetel_iz_Frazino_Final.fbx"
 
 [node name="FryazinModel" type="Node3D"]
 
-[node name="Root Scene" parent="." instance=ExtResource("1_p315g")]
+[node name="Root Scene" parent="."]
 transform = Transform3D(-0.2, 0, -1.74846e-08, 0, 0.2, 0, 1.74846e-08, 0, -0.2, 0, 0, 0)
 
 [node name="Svidetel_iz_Frazino" parent="Root Scene/RootNode/Main_Rig/Skeleton3D" index="0"]

@@ -4,12 +4,11 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://da0ysxwjiy2e3"
-path="res://.godot/imported/Old_TestBuddy.fbx-811b8c5623e1397fb80eb87b806a62cb.scn"
+valid=false
 
 [deps]
 
 source_file="res://resourses/models/Dude/Old_TestBuddy.fbx"
-dest_files=["res://.godot/imported/Old_TestBuddy.fbx-811b8c5623e1397fb80eb87b806a62cb.scn"]
 
 [params]
 
@@ -17,6 +16,8 @@ nodes/root_type=""
 nodes/root_name=""
 nodes/apply_root_scale=true
 nodes/root_scale=1.0
+nodes/import_as_skeleton_bones=false
+nodes/use_node_type_suffixes=true
 meshes/ensure_tangents=true
 meshes/generate_lods=true
 meshes/create_shadow_meshes=true
@@ -28,6 +29,7 @@ animation/import=true
 animation/fps=30
 animation/trimming=false
 animation/remove_immutable_tracks=true
+animation/import_rest_as_RESET=false
 import_script/path=""
 _subresources={
 "animations": {
@@ -1850,5 +1852,6 @@ _subresources={
 }
 }
 }
-gltf/naming_version=1
-gltf/embedded_image_handling=1
+fbx/importer=1
+fbx/allow_geometry_helper_nodes=false
+fbx/embedded_image_handling=1

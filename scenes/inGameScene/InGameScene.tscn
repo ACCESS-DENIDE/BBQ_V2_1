@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3 uid="uid://d3kvuretsxkda"]
 
-[ext_resource type="Script" path="res://scenes/inGameScene/InGameScene.gd" id="1_osu5d"]
+[ext_resource type="Script" uid="uid://17pwbrtxuxdp" path="res://scenes/inGameScene/InGameScene.gd" id="1_osu5d"]
 
 [node name="InGameScene" type="Node3D"]
 script = ExtResource("1_osu5d")

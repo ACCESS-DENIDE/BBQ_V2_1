@@ -1,8 +1,8 @@
 [gd_scene load_steps=9 format=3 uid="uid://b6xrybcbjqv3o"]
 
-[ext_resource type="Script" path="res://gameAssets/player/Player.gd" id="1_rpehs"]
+[ext_resource type="Script" uid="uid://cspmyd8tly6b" path="res://gameAssets/player/Player.gd" id="1_rpehs"]
 [ext_resource type="PackedScene" uid="uid://nvl1rjljdq7x" path="res://gameAssets/playerModels/fryazin_model.tscn" id="2_cmrpa"]
-[ext_resource type="Script" path="res://gameAssets/playerModels/Player_model.gd" id="3_513bn"]
+[ext_resource type="Script" uid="uid://cc4sirngllejd" path="res://gameAssets/playerModels/Player_model.gd" id="3_513bn"]
 [ext_resource type="PackedScene" uid="uid://cndcwofutgoph" path="res://effects/shieldbreak/Shieldbreak.tscn" id="3_u0gf2"]
 
 [sub_resource type="Resource" id="Resource_q5g25"]

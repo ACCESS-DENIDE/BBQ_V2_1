@@ -1,8 +1,8 @@
 [gd_scene load_steps=5 format=3 uid="uid://c4aw6wgnh2dfj"]
 
-[ext_resource type="Script" path="res://gameAssets/interractables/gambler/Gambler.gd" id="1_rhfhc"]
+[ext_resource type="Script" uid="uid://dno7n02xsdao5" path="res://gameAssets/interractables/gambler/Gambler.gd" id="1_rhfhc"]
 [ext_resource type="PackedScene" uid="uid://cdga6m5djbsij" path="res://resourses/models/Nado/gambler_model.tscn" id="1_xw8jl"]
-[ext_resource type="Script" path="res://gameAssets/components/interraction_component.gd" id="2_ftp3d"]
+[ext_resource type="Script" uid="uid://cvshhipk6uvg4" path="res://gameAssets/components/interraction_component.gd" id="2_ftp3d"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_3qopa"]
 size = Vector3(1, 2.46289, 1)

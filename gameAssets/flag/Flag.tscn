@@ -1,9 +1,9 @@
 [gd_scene load_steps=10 format=3 uid="uid://h4wh5ycswmqx"]
 
-[ext_resource type="Script" path="res://gameAssets/flag/Flag.gd" id="1_ocm3a"]
+[ext_resource type="Script" uid="uid://nxromu6swfaa" path="res://gameAssets/flag/Flag.gd" id="1_ocm3a"]
 [ext_resource type="Material" uid="uid://pvkbggla6hsp" path="res://shaders/HexsaShader/HexsaShader.tres" id="2_wy45p"]
-[ext_resource type="Script" path="res://addons/radial_progress/RadialProgress.gd" id="4_5owg8"]
-[ext_resource type="Shader" path="res://shaders/FlagKeyer/FlagKeyer.gdshader" id="4_fkvsu"]
+[ext_resource type="Script" uid="uid://d3y0v1a3bpg5v" path="res://addons/radial_progress/RadialProgress.gd" id="4_5owg8"]
+[ext_resource type="Shader" uid="uid://d2y622ib61ira" path="res://shaders/FlagKeyer/FlagKeyer.gdshader" id="4_fkvsu"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_j7s1l"]
 radius = 5.0
@@ -24,8 +24,8 @@ viewport_path = NodePath("MeshInstance3D/SubViewport")
 resource_local_to_scene = true
 render_priority = 0
 shader = ExtResource("4_fkvsu")
-shader_parameter/key_color = Color(0.501961, 0.501961, 0.501961, 1)
 shader_parameter/object_texture = SubResource("ViewportTexture_bbjk2")
+shader_parameter/key_color = Color(0.501961, 0.501961, 0.501961, 1)
 
 [node name="Flag" type="Node3D"]
 script = ExtResource("1_ocm3a")

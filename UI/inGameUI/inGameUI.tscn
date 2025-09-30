@@ -1,6 +1,6 @@
 [gd_scene load_steps=5 format=3 uid="uid://cg8swwbwrplbp"]
 
-[ext_resource type="Script" path="res://UI/inGameUI/inGameUI.gd" id="1_1g0bc"]
+[ext_resource type="Script" uid="uid://cxuov8ibnm0xj" path="res://UI/inGameUI/inGameUI.gd" id="1_1g0bc"]
 [ext_resource type="Texture2D" uid="uid://btjoee5b4k3sw" path="res://resourses/icons/plain-arrow.svg" id="2_yqr8l"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ql0lq"]

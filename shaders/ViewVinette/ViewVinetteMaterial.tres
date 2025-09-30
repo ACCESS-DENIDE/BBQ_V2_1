@@ -1,6 +1,6 @@
 [gd_resource type="ShaderMaterial" load_steps=5 format=3 uid="uid://c68vahhiuu801"]
 
-[ext_resource type="Shader" path="res://shaders/ViewVinette/ViewVinete.gdshader" id="1_pu4uw"]
+[ext_resource type="Shader" uid="uid://ce0uvxe3bnl4j" path="res://shaders/ViewVinette/ViewVinete.gdshader" id="1_pu4uw"]
 [ext_resource type="Texture2D" uid="uid://mbewg4j8qjjj" path="res://resourses/models/Nado/GOD-aeb6e5ce72ff2e227744c5925a4cad4d_GOD.png" id="2_o52y2"]
 
 [sub_resource type="FastNoiseLite" id="FastNoiseLite_chdff"]
@@ -14,6 +14,8 @@ noise = SubResource("FastNoiseLite_chdff")
 resource_local_to_scene = true
 render_priority = 0
 shader = ExtResource("1_pu4uw")
+shader_parameter/object_texture = ExtResource("2_o52y2")
+shader_parameter/noise = SubResource("NoiseTexture2D_aebcl")
 shader_parameter/is_in_fog = false
 shader_parameter/is_in_transperent = false
 shader_parameter/is_in_cover = false
@@ -21,5 +23,3 @@ shader_parameter/cover_color = Color(0, 1, 0, 1)
 shader_parameter/distortion_scale = Vector2(0.5, 0.5)
 shader_parameter/distortion_trashhold = 0.5
 shader_parameter/speed = 0.2
-shader_parameter/object_texture = ExtResource("2_o52y2")
-shader_parameter/noise = SubResource("NoiseTexture2D_aebcl")

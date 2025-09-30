@@ -1,6 +1,6 @@
 [gd_scene load_steps=4 format=3 uid="uid://b73p6jq3kbbcg"]
 
-[ext_resource type="Script" path="res://effects/tracer/TracerLine.gd" id="1_q6rwb"]
+[ext_resource type="Script" uid="uid://cn85qvya1n8xd" path="res://effects/tracer/TracerLine.gd" id="1_q6rwb"]
 [ext_resource type="Material" uid="uid://bjh4w8chle685" path="res://effects/tracer/TracerLightMaterial.tres" id="2_awwfm"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_pxb6q"]

@@ -1,6 +1,6 @@
 [gd_scene load_steps=10 format=3 uid="uid://0ey6lchgik47"]
 
-[ext_resource type="Script" path="res://starterScene/StarterScene.gd" id="1_0k8a0"]
+[ext_resource type="Script" uid="uid://561ymexm8f7" path="res://starterScene/StarterScene.gd" id="1_0k8a0"]
 [ext_resource type="Material" uid="uid://bjh4w8chle685" path="res://effects/tracer/TracerLightMaterial.tres" id="2_erspf"]
 [ext_resource type="Material" uid="uid://c68vahhiuu801" path="res://shaders/ViewVinette/ViewVinetteMaterial.tres" id="3_onuos"]
 [ext_resource type="Material" uid="uid://gfmet230ryib" path="res://resourses/models/Fryazin/fryazin_material.tres" id="4_xslvc"]

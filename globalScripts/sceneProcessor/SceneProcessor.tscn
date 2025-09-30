@@ -1,6 +1,6 @@
 [gd_scene load_steps=4 format=3 uid="uid://dg6ualdemd8r6"]
 
-[ext_resource type="Script" path="res://globalScripts/sceneProcessor/SceneProcessor.gd" id="1_tptjd"]
+[ext_resource type="Script" uid="uid://dc3bqmrjjnci3" path="res://globalScripts/sceneProcessor/SceneProcessor.gd" id="1_tptjd"]
 
 [sub_resource type="Environment" id="Environment_qp4hx"]
 

@@ -1,6 +1,6 @@
 [gd_scene load_steps=3 format=3 uid="uid://x1ud7saaloky"]
 
-[ext_resource type="Script" path="res://testingContent/testExportedScene/SpinnyCube.gd" id="1_oouue"]
+[ext_resource type="Script" uid="uid://butrdllocchxc" path="res://testingContent/testExportedScene/SpinnyCube.gd" id="1_oouue"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_hm77m"]
 

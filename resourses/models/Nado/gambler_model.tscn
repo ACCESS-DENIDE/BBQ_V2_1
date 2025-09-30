@@ -1,9 +1,11 @@
 [gd_scene load_steps=3 format=3 uid="uid://cdga6m5djbsij"]
 
-[ext_resource type="PackedScene" uid="uid://e11omn746chg" path="res://resourses/models/Nado/GOD.fbx" id="1_shrvh"]
 [ext_resource type="Material" uid="uid://c68vahhiuu801" path="res://shaders/ViewVinette/ViewVinetteMaterial.tres" id="2_r6ge5"]
 
-[node name="GamblerModel" instance=ExtResource("1_shrvh")]
+[sub_resource type="Resource" id="Resource_7tnq3"]
+metadata/__load_path__ = "res://resourses/models/Nado/GOD.fbx"
+
+[node name="GamblerModel"]
 
 [node name="Steve" parent="RootNode" index="0"]
 surface_material_override/0 = ExtResource("2_r6ge5")

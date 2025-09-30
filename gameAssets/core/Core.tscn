@@ -1,11 +1,11 @@
 [gd_scene load_steps=13 format=3 uid="uid://dqk6cu0kbljo5"]
 
-[ext_resource type="Script" path="res://gameAssets/core/core.gd" id="1_mkqhx"]
+[ext_resource type="Script" uid="uid://8ujglyjtaakc" path="res://gameAssets/core/core.gd" id="1_mkqhx"]
 [ext_resource type="Material" uid="uid://df3bejnimthk3" path="res://shaders/Core/CoreMaterial.tres" id="1_simxi"]
-[ext_resource type="Script" path="res://gameAssets/core/core_spinner.gd" id="3_qmyrs"]
-[ext_resource type="Shader" path="res://shaders/FlagKeyer/FlagKeyer.gdshader" id="4_dkeyg"]
-[ext_resource type="Script" path="res://addons/radial_progress/RadialProgress.gd" id="5_bcolb"]
-[ext_resource type="Script" path="res://gameAssets/components/interraction_component.gd" id="6_qwf6d"]
+[ext_resource type="Script" uid="uid://crhkjc0itt0u1" path="res://gameAssets/core/core_spinner.gd" id="3_qmyrs"]
+[ext_resource type="Shader" uid="uid://d2y622ib61ira" path="res://shaders/FlagKeyer/FlagKeyer.gdshader" id="4_dkeyg"]
+[ext_resource type="Script" uid="uid://d3y0v1a3bpg5v" path="res://addons/radial_progress/RadialProgress.gd" id="5_bcolb"]
+[ext_resource type="Script" uid="uid://cvshhipk6uvg4" path="res://gameAssets/components/interraction_component.gd" id="6_qwf6d"]
 
 [sub_resource type="Gradient" id="Gradient_dnsea"]
 offsets = PackedFloat32Array(0, 0.503472, 1)
@@ -26,8 +26,8 @@ viewport_path = NodePath("TimerView/SubViewport")
 resource_local_to_scene = true
 render_priority = 0
 shader = ExtResource("4_dkeyg")
-shader_parameter/key_color = Color(0.501961, 0.501961, 0.501961, 1)
 shader_parameter/object_texture = SubResource("ViewportTexture_imbwx")
+shader_parameter/key_color = Color(0.501961, 0.501961, 0.501961, 1)
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_dria2"]
 
